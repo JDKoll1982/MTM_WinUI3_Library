@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>MTM_WinUI3_Library.Workflow_Screenshots.Tests</RootNamespace>
+    <AssemblyName>MTM_WinUI3_Library.Workflow_Screenshots.Tests</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <PlatformTarget>x64</PlatformTarget>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="FluentAssertions" Version="8.10.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.7.0" />
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MTM_WinUI3_Library.Workflow_Screenshots.Core\MTM_WinUI3_Library.Workflow_Screenshots.Core.csproj" />
+    <ProjectReference Include="..\MTM_WinUI3_Library.Workflow_Screenshots.Cli\MTM_WinUI3_Library.Workflow_Screenshots.Cli.csproj" />
+  </ItemGroup>
+</Project>

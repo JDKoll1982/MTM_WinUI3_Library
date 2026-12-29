@@ -1,0 +1,17 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="MTM_WinUI3_Library.Workflow_Screenshots.Core/MTM_WinUI3_Library.Workflow_Screenshots.Core.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="MTM_WinUI3_Library.Workflow_Screenshots/MTM_WinUI3_Library.Workflow_Screenshots.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="MTM_WinUI3_Library.Workflow_Screenshots.Cli/MTM_WinUI3_Library.Workflow_Screenshots.Cli.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj">
+    <Platform Project="x64" />
+  </Project>
+</Solution>
