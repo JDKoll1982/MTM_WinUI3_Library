@@ -1,0 +1,163 @@
+<Page
+    x:Class="MTM_WinUI3_Library.Workflow_Screenshots.Views.View_WorkflowScreenshots_Settings"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Loaded="OnLoaded">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel
+            MaxWidth="960"
+            Padding="24"
+            HorizontalAlignment="Left"
+            Spacing="16">
+            <TextBlock
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource BodyTextBlockStyle}"
+                Text="Configure the global hotkeys, automatic capture during a workflow, and where screenshots are saved. Settings are stored per user."
+                TextWrapping="Wrap" />
+
+            <InfoBar
+                IsClosable="False"
+                IsOpen="{x:Bind ViewModel.IsStatusOpen, Mode=OneWay}"
+                Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                Severity="{x:Bind ViewModel.StatusSeverity, Mode=OneWay}" />
+
+            <Border
+                Padding="16"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <StackPanel Spacing="12">
+                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Global hotkeys" />
+                    <Grid ColumnSpacing="12" RowSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            VerticalAlignment="Center"
+                            Text="Capture Now" />
+                        <ComboBox
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            Header="Modifiers"
+                            ItemsSource="{x:Bind ViewModel.ModifierOptions, Mode=OneWay}"
+                            SelectedIndex="{x:Bind ViewModel.CaptureModifierIndex, Mode=TwoWay}" />
+                        <ComboBox
+                            Grid.Row="0"
+                            Grid.Column="2"
+                            HorizontalAlignment="Stretch"
+                            Header="Key"
+                            ItemsSource="{x:Bind ViewModel.KeyOptions, Mode=OneWay}"
+                            SelectedIndex="{x:Bind ViewModel.CaptureKeyIndex, Mode=TwoWay}" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            VerticalAlignment="Center"
+                            Text="Start / Stop session" />
+                        <ComboBox
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            Header="Modifiers"
+                            ItemsSource="{x:Bind ViewModel.ModifierOptions, Mode=OneWay}"
+                            SelectedIndex="{x:Bind ViewModel.ToggleModifierIndex, Mode=TwoWay}" />
+                        <ComboBox
+                            Grid.Row="1"
+                            Grid.Column="2"
+                            HorizontalAlignment="Stretch"
+                            Header="Key"
+                            ItemsSource="{x:Bind ViewModel.KeyOptions, Mode=OneWay}"
+                            SelectedIndex="{x:Bind ViewModel.ToggleKeyIndex, Mode=TwoWay}" />
+                    </Grid>
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{x:Bind ViewModel.HotkeySummary, Mode=OneWay}" />
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{x:Bind ViewModel.HotkeyStatus, Mode=OneWay}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border
+                Padding="16"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <StackPanel Spacing="12">
+                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Automatic capture" />
+                    <ToggleSwitch
+                        Header="Capture automatically when the screen changes during a workflow"
+                        IsOn="{x:Bind ViewModel.AutoCaptureOnUiChange, Mode=TwoWay}" />
+                    <NumberBox
+                        Header="Settle delay before automatic capture (milliseconds)"
+                        LargeChange="100"
+                        Maximum="5000"
+                        Minimum="100"
+                        SmallChange="50"
+                        SpinButtonPlacementMode="Compact"
+                        Value="{x:Bind ViewModel.AutoCaptureSettleDelayMs, Mode=TwoWay}" />
+                    <NumberBox
+                        Header="Minimum screen change to trigger a capture (percent)"
+                        LargeChange="1"
+                        Maximum="100"
+                        Minimum="0"
+                        SmallChange="0.5"
+                        SpinButtonPlacementMode="Compact"
+                        Value="{x:Bind ViewModel.AutoCaptureMinimumChangePercent, Mode=TwoWay}" />
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="Workflow steps reported by the host application are always captured. This threshold only filters incidental screen changes."
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border
+                Padding="16"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <StackPanel Spacing="12">
+                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Output location" />
+                    <TextBox
+                        Header="Repository root override (leave blank to auto-detect from .git)"
+                        Text="{x:Bind ViewModel.RepoRootOverride, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{x:Bind ViewModel.ResolvedRepoRootText, Mode=OneWay}"
+                        TextWrapping="Wrap" />
+                    <TextBox
+                        Header="Output folder (relative to the repository root)"
+                        Text="{x:Bind ViewModel.OutputFolderRelativePath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{x:Bind ViewModel.OutputPreviewText, Mode=OneWay}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Command="{x:Bind ViewModel.SaveCommand}" Content="Save" Style="{StaticResource AccentButtonStyle}" />
+                <Button Command="{x:Bind ViewModel.ResetToDefaultsCommand}" Content="Reset to Defaults" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
