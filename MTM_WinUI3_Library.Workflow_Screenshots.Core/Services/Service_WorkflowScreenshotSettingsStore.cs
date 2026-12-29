@@ -1,0 +1,81 @@
+using System.Text.Json;
+using MTM_WinUI3_Library.Workflow_Screenshots.Core.Models;
+using MTM_WinUI3_Library.Workflow_Screenshots.Core.Serialization;
+
+namespace MTM_WinUI3_Library.Workflow_Screenshots.Core.Services;
+
+public interface IService_WorkflowScreenshotSettingsStore
+{
+    string SettingsFilePath { get; }
+
+    Model_WorkflowScreenshotSettings Load();
+
+    void Save(Model_WorkflowScreenshotSettings settings);
+}
+
+public sealed class Service_WorkflowScreenshotSettingsStore : IService_WorkflowScreenshotSettingsStore
+{
+    private readonly object _sync = new();
+
+    public Service_WorkflowScreenshotSettingsStore(string? settingsFilePath = null)
+    {
+        SettingsFilePath = settingsFilePath ?? GetDefaultSettingsFilePath();
+    }
+
+    public string SettingsFilePath { get; }
+
+    public static string GetDefaultSettingsFilePath()
+    {
+        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        return Path.Combine(localAppData, "MTM_WinUI3_Library", "Workflow_Screenshots", "settings.json");
+    }
+
+    public Model_WorkflowScreenshotSettings Load()
+    {
+        lock (_sync)
+        {
+            try
+            {
+                if (File.Exists(SettingsFilePath))
+                {
+                    var json = File.ReadAllText(SettingsFilePath);
+                    var loaded = JsonSerializer.Deserialize<Model_WorkflowScreenshotSettings>(
+                        json,
+                        WorkflowScreenshotJson.Options);
+                    if (loaded is not null)
+                    {
+                        loaded.Normalize();
+                        return loaded;
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+            {
+                // Fall back to defaults when the settings file is unreadable or corrupt.
+            }
+
+            var defaults = Model_WorkflowScreenshotSettings.CreateDefault();
+            defaults.Normalize();
+            return defaults;
+        }
+    }
+
+    public void Save(Model_WorkflowScreenshotSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        lock (_sync)
+        {
+            settings.Normalize();
+            var directory = Path.GetDirectoryName(SettingsFilePath);
+            if (!string.IsNullOrEmpty(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            var json = JsonSerializer.Serialize(settings, WorkflowScreenshotJson.Options);
+            var tempPath = SettingsFilePath + ".tmp";
+            File.WriteAllText(tempPath, json);
+            File.Move(tempPath, SettingsFilePath, overwrite: true);
+        }
+    }
+}
