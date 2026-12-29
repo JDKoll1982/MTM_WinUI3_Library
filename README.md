@@ -6,9 +6,152 @@ Reusable WinUI 3 libraries shared across MTM desktop applications.
 
 | Project | Purpose |
 | --- | --- |
-| `MTM_WinUI3_Library.Workflow_Screenshots` | WinUI 3 library: workflow screenshot capture button, initialize window, global hotkeys, auto-capture, and embedded settings page. |
+| `MTM_WinUI3_Library.Workflow_Screenshots` | WinUI 3 library: top-bar button, initialize window, global hotkeys, automatic and explicit capture, and an embeddable settings page. |
 | `MTM_WinUI3_Library.Workflow_Screenshots.Core` | Platform-neutral core: workflow naming, repo root resolution, settings store, session manifest, image diff, annotation spec and SkiaSharp renderer. |
 | `MTM_WinUI3_Library.Workflow_Screenshots.Cli` | Command-line annotation renderer (`workflow-shots render`). |
 | `MTM_WinUI3_Library.Workflow_Screenshots.Tests` | xUnit + FluentAssertions unit tests. |
 
-Full usage and annotation schema documentation will live under `docs/`.
+## Requirements
+
+- Windows 10 1809 or later (x64)
+- .NET 10 SDK and Windows App SDK 2.7.0
+- Repository root auto-detected by walking up to `.git`, or set in settings / `MTM_WORKFLOW_SCREENSHOTS_REPO_ROOT`
+
+## Host integration
+
+1. Add a `ProjectReference` to `MTM_WinUI3_Library.Workflow_Screenshots.csproj`.
+2. Register the services in your DI composition root:
+
+   ```csharp
+   using MTM_WinUI3_Library.Workflow_Screenshots.Infrastructure;
+
+   services.AddWorkflowScreenshots(options => options.AppName = "My WinUI 3 App");
+   ```
+
+3. Place the top-bar button in your title bar markup:
+
+   ```xml
+   xmlns:wfs="using:MTM_WinUI3_Library.Workflow_Screenshots.Controls"
+
+   <wfs:WorkflowScreenshotTitleBarButton x:Name="WorkflowScreenshotButton" />
+   ```
+
+4. Attach the service on the UI thread once the window content exists:
+
+   ```csharp
+   WorkflowScreenshotButton.Service = workflowScreenshotService;
+   workflowScreenshotService.Attach(this);
+   ```
+
+   The service opens the initialize window from the button, registers the global hotkeys, and observes
+   the host window for UI changes.
+
+5. Add the settings page to your settings module (the Receiving app adds a tile to the Configuration
+   hub that navigates to `View_WorkflowScreenshots_Settings`):
+
+   ```csharp
+   // Requires the page to be created through DI so its ViewModel is injected.
+   var page = ActivatorUtilities.CreateInstance<View_WorkflowScreenshots_Settings>(serviceProvider);
+   settingsFrame.Content = page;
+   ```
+
+   Add a header mapping in your settings window for `View_WorkflowScreenshots_Settings` if your
+   settings shell looks up page headers by type name.
+
+6. Optional: report workflow steps explicitly and auto-stop on completion:
+
+   ```csharp
+   _ = workflowScreenshotService.NotifyWorkflowStepAsync(
+       "Receiving - Enter PO Number",
+       isWorkflowComplete: false);
+   ```
+
+   Pass `isWorkflowComplete: true` on the final step. The call is a no-op while no capture session
+   is active.
+
+## Capture behaviour
+
+- **Top-bar button / Start-Stop hotkey:** opens the initialize window. Enter a file-name-safe workflow
+  name and select **Start Capture**. An existing workflow name is rejected; use **Start Over** to
+  permanently delete that workflow's folder and restart at step 1.
+- **Initial capture:** step 1 is taken shortly after the session starts (trigger `SessionStart`).
+- **Automatic capture:** after a UI change settles (`AutoCaptureSettleDelayMs`, default 700 ms), the
+  app window is captured and compared with the previous capture. It is saved only when the changed-pixel
+  percentage meets `AutoCaptureMinimumChangePercent` (default 1.5%). Trigger `UiChange`.
+- **Explicit step API:** `NotifyWorkflowStepAsync` captures after a short settle (trigger `WorkflowStep`);
+  passing `isWorkflowComplete: true` stops the session after capturing.
+- **Manual capture:** `Capture Now` hotkey (default `Ctrl+Shift+F9`) or the **Capture Now** button in the
+  active initialize window captures immediately (trigger `Manual`).
+- **Stop:** `Start / Stop` hotkey (default `Ctrl+Shift+F10`) or **Stop Capture** ends the session.
+- Hotkey registration failures (for example another app owns the chord) are reported in the settings
+  page status and in the initialize window.
+
+## Output layout
+
+Everything is written under the resolved repo root:
+
+```text
+docs/Tutorial Screenshots/{WorkflowName}/
+  {WorkflowName}.json                 # manifest: workflow, app, timestamps, steps
+  {WorkflowName}.annotations.json     # agent-authored markup spec (written separately)
+  raw/
+    {WorkflowName}-001.png
+    {WorkflowName}-002.png
+    ...
+  annotated/
+    {WorkflowName}-001.png            # rendered by workflow-shots
+    ...
+```
+
+The manifest records each step's number, file name, UTC timestamp, trigger
+(`SessionStart`, `WorkflowStep`, `UiChange`, `Manual`), optional step name, and window title.
+
+## Settings
+
+The embedded settings page edits the per-user settings file
+`%LOCALAPPDATA%\MTM_WinUI3_Library\Workflow_Screenshots\settings.json`:
+
+| Setting | Default | Notes |
+| --- | --- | --- |
+| Capture Now hotkey | `Ctrl+Shift+F9` | Modifier combination + key |
+| Start / Stop hotkey | `Ctrl+Shift+F10` | Must differ from Capture Now |
+| Auto capture on UI change | on | Toggle |
+| Auto capture settle delay | 700 ms | 100–5000 ms |
+| Minimum screen change | 1.5 % | 0–100 % |
+| Repository root override | blank | Blank uses env var / `.git` auto-detection |
+| Output folder | `docs/Tutorial Screenshots` | Relative to repo root |
+
+Repository root resolution order:
+
+1. Repository root override in settings (must exist)
+2. `MTM_WORKFLOW_SCREENSHOTS_REPO_ROOT` environment variable (must exist)
+3. Walk up from the application folder to find `.git`
+4. Walk up from the current working directory to find `.git`
+
+## Annotation workflow
+
+Raw captures are intentionally unmarked. After a workflow run:
+
+1. Scaffold a starter spec:
+
+   ```powershell
+   dotnet run --project MTM_WinUI3_Library.Workflow_Screenshots.Cli -- scaffold-spec --workflow-dir "<repo>\docs\Tutorial Screenshots\<WorkflowName>"
+   ```
+
+2. Inspect each raw PNG and fill in `{WorkflowName}.annotations.json`.
+3. Validate and render into `annotated/`:
+
+   ```powershell
+   dotnet run --project MTM_WinUI3_Library.Workflow_Screenshots.Cli -- validate --workflow-dir "<workflow dir>"
+   dotnet run --project MTM_WinUI3_Library.Workflow_Screenshots.Cli -- render --workflow-dir "<workflow dir>"
+   ```
+
+See [`docs/annotation-spec.md`](docs/annotation-spec.md) for the full spec and an example, and
+[`docs/examples/annotations.example.json`](docs/examples/annotations.example.json) for a ready-to-edit sample.
+
+## Build and test
+
+```powershell
+dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx
+dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj
+```

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "workflow": "Receiving Guided",
+  "images": [
+    {
+      "source": "Receiving Guided-001.png",
+      "output": "Receiving Guided-001.png",
+      "titleBar": {
+        "text": "Step 1 - Enter the PO number",
+        "subtitle": "Receiving Guided"
+      },
+      "redactions": [
+        {
+          "box": [1100, 420, 320, 44],
+          "mode": "pixelate"
+        }
+      ],
+      "highlights": [
+        {
+          "box": [350, 180, 420, 48],
+          "color": "#4FA8FF"
+        }
+      ],
+      "zooms": [
+        {
+          "source": [350, 180, 420, 48],
+          "target": [1100, 260, 420, 48],
+          "label": "PO number field",
+          "connector": true
+        }
+      ],
+      "callouts": [
+        {
+          "box": [350, 180, 420, 48],
+          "number": 1
+        }
+      ],
+      "arrows": [
+        {
+          "from": [700, 260],
+          "to": [540, 200],
+          "label": "PO number field"
+        }
+      ],
+      "captions": [
+        {
+          "text": "Type the PO number, then select Lookup.",
+          "anchor": "bottom-left"
+        }
+      ]
+    }
+  ]
+}
