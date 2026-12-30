@@ -1,0 +1,61 @@
+--- a/MTM_WinUI3_Library.Factory_Wayfinding.Core/Services/Service_AssetSearch.cs
++++ b/MTM_WinUI3_Library.Factory_Wayfinding.Core/Services/Service_AssetSearch.cs
+@@ -40,6 +40,8 @@
+             list.Add(new Entry(asset, BuildFields(asset), floorName));
+         }
+ 
++        // Pre-sort stable tie breakers once per map snapshot.
++        list.Sort((left, right) => CompareCandidates(new Candidate(left, 0), new Candidate(right, 0)));
+         entries = list.ToArray();
+     }
+ 
+@@ -59,7 +61,7 @@
+         }
+ 
+         var floorFilter = options?.FloorId;
+-        var matches = new List<Candidate>();
++        List<Entry>[] ranked = [new(), new(), new()];
+         foreach (var entry in entries)
+         {
+             cancellationToken.ThrowIfCancellationRequested();
+@@ -70,18 +72,18 @@
+             }
+ 
+             var rank = BestRank(entry.Fields, term);
+-            if (rank < NoMatch)
++            if (rank < NoMatch && ranked[rank].Count < limit)
+             {
+-                matches.Add(new Candidate(entry, rank));
++                ranked[rank].Add(entry);
+             }
+         }
+ 
+-        matches.Sort(CompareCandidates);
+-        var count = Math.Min(limit, matches.Count);
++        var matches = ranked.SelectMany(bucket => bucket).Take(limit).ToArray();
++        var count = matches.Length;
+         var results = new AssetSearchResult[count];
+         for (var i = 0; i < count; i++)
+         {
+-            var entry = matches[i].Entry;
++            var entry = matches[i];
+             var asset = entry.Asset;
+             var location = new LocationText(asset.Code, asset.Location, entry.FloorName);
+             double? distance = null;
+--- a/MTM_WinUI3_Library.Factory_Wayfinding.Tests/AssetSearchTests.cs
++++ b/MTM_WinUI3_Library.Factory_Wayfinding.Tests/AssetSearchTests.cs
+@@ -5,6 +5,14 @@
+ 
+ public sealed class AssetSearchTests
+ {
++    [Fact]
++    public void LimitedResultsKeepLaterExactMatchesAheadOfEarlierSubstrings()
++    {
++        var service = new Service_AssetSearch(TestMaps.Demo());
++        Assert.Equal("p4", Assert.Single(service.Search("Press", new SearchOptions(Limit: 1))).Id);
++        Assert.Equal(["p4", "z"], service.Search("Press", new SearchOptions(Limit: 2)).Select(r => r.Id));
++    }
++
+     [Theory]
+     [InlineData("Rack A-12", "a12")]
+     [InlineData("Die storage", "a12")]

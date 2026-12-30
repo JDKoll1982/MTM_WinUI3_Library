@@ -1,0 +1,11 @@
+--- a/MTM_WinUI3_Library.Factory_Wayfinding.Tests/MTM_WinUI3_Library.Factory_Wayfinding.Tests.csproj
++++ b/MTM_WinUI3_Library.Factory_Wayfinding.Tests/MTM_WinUI3_Library.Factory_Wayfinding.Tests.csproj
+@@ -20,7 +20,7 @@
+     <ProjectReference Include="..\MTM_WinUI3_Library.Factory_Wayfinding.Cli\MTM_WinUI3_Library.Factory_Wayfinding.Cli.csproj" />
+   </ItemGroup>
+   <ItemGroup>
+-    <None Update="demo.json" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="..\maps\demo\map.json" Link="demo.json" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="..\maps\demo\floor.svg" Link="floor.svg" CopyToOutputDirectory="PreserveNewest" />
+     <None Include="..\maps\demo\import.csv" Link="import.csv" CopyToOutputDirectory="PreserveNewest" />
+   </ItemGroup>

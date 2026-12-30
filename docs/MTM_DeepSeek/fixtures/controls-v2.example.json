@@ -1,0 +1,1 @@
+{"schemaVersion":2,"controls":{"c1":{"t":"Button","n":"Preview","id":"Training.Preview","c":"Button","r":[40,80,120,36],"w":"Training"},"c2":{"t":"Edit","n":"Protected field","id":"Training.Private","c":"PasswordBox","r":[40,140,240,36],"w":"Training"}}}

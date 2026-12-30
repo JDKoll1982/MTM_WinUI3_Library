@@ -1,0 +1,7 @@
+task_id,commit,build,os,hardware,workload,fixture,iterations,metric,scope,p50_ms,p95_ms,max_ms,allocated_bytes,working_set_peak,failures,result,evidence
+W08,,,,,10000 assets,,200,search,service only,,,,,,,pending,
+W09,,,,,1000 nodes,,200,route,service only,,,,,,,pending,
+W11,,,,,representative floor,,20,load,first interactive frame,,,,,,,pending,
+S04,,,,,30 minutes,,1,activity,session and final flush,,,,,,,pending,
+S05,,,,,500 frames,,20,review,hash and matching,,,,,,,pending,
+S07,,,,,4 windows,,200,capture,poll through comparison,,,,,,,pending,

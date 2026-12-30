@@ -1,0 +1,35 @@
+--- a/MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotReview.cs
++++ b/MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotReview.cs
+@@ -58,7 +58,9 @@
+         var frames = new List<Model_WorkflowScreenshotReviewFrame>();
+         // Consume each saved decision at most once. A new copy must never steal
+         // a choice from an existing file with identical pixels.
+-        var available = sidecar.Frames.ToList();
++        var available = sidecar.Frames
++            .GroupBy(item => item.SourceSha256 ?? string.Empty, StringComparer.OrdinalIgnoreCase)
++            .ToDictionary(group => group.Key, group => group.ToList(), StringComparer.OrdinalIgnoreCase);
+         var existingNames = rawFiles.Select(file => Path.GetFileName(file))
+             .ToHashSet(StringComparer.OrdinalIgnoreCase);
+ 
+@@ -66,8 +68,10 @@
+         {
+             var sourceFileName = Path.GetFileName(rawFile);
+             var hash = ComputeSha256(rawFile);
+-            var candidates = available.Where(item =>
+-                string.Equals(item.SourceSha256, hash, StringComparison.OrdinalIgnoreCase)).ToList();
++            if (!available.TryGetValue(hash, out var candidates))
++            {
++                candidates = [];
++            }
+             var choice = candidates.FirstOrDefault(item =>
+                 string.Equals(item.Source, sourceFileName, StringComparison.OrdinalIgnoreCase));
+             if (choice is null && candidates.Count == 1 && !existingNames.Contains(candidates[0].Source))
+@@ -76,7 +80,7 @@
+             }
+             if (choice is not null)
+             {
+-                available.Remove(choice);
++                candidates.Remove(choice);
+             }
+             if (choice is null)
+             {

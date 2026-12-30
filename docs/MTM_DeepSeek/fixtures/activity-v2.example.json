@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 2,
+  "workflowName": "Training",
+  "events": [
+    {"sequence": 1, "timestampUtc": "2026-12-30T12:00:00Z", "elapsedMs": 0, "category": "App", "action": "sessionStarted"},
+    {"sequence": 2, "timestampUtc": "2026-12-30T12:00:01Z", "elapsedMs": 1000, "category": "Interaction", "action": "invoke", "controlId": "c1"},
+    {"sequence": 3, "timestampUtc": "2026-12-30T12:00:02Z", "elapsedMs": 2000, "category": "Interaction", "action": "commit", "controlId":"c2", "redacted":true},
+    {"sequence": 4, "timestampUtc": "2026-12-30T12:00:03Z", "elapsedMs": 3000, "category": "App", "action": "workflowIncomplete"},
+    {"sequence": 5, "timestampUtc": "2026-12-30T12:00:03Z", "elapsedMs": 3000, "category": "App", "action": "sessionStopped"}
+  ]
+}

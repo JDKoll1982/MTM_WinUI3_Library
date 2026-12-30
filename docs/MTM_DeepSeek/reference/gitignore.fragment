@@ -1,0 +1,7 @@
+# Review first. Install in each repository where captures actually land.
+# Keep authored, approved documentation in a separate directory.
+/docs/Tutorial Screenshots/
+/scratch/
+/artifacts/
+__pycache__/
+*.pyc

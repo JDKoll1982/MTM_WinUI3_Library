@@ -1,0 +1,9 @@
+[
+  {"id":"five","delay":700,"diff":[null,0,0,0,0],"frame":5,"time":3500,"warning":false},
+  {"id":"equality","delay":100,"diff":[null,0.05,0.05,0,0],"frame":5,"time":500,"warning":false},
+  {"id":"break","delay":700,"diff":[null,0,0.05001,0,0,0,0],"frame":7,"time":4900,"warning":false},
+  {"id":"count","delay":100,"diff":[null,1],"frame":20,"time":2000,"warning":true},
+  {"id":"deadline","delay":700,"diff":[null,1],"frame":14,"time":10000,"warning":true},
+  {"id":"long-delay","delay":5000,"diff":[null,0],"frame":2,"time":10000,"warning":true},
+  {"id":"tie","delay":2000,"diff":[null,0],"frame":5,"time":10000,"warning":false}
+]

@@ -1,0 +1,32 @@
+--- a/MTM_WinUI3_Library.Factory_Wayfinding/ViewModels/ViewModel_FactoryWayfinding.cs
++++ b/MTM_WinUI3_Library.Factory_Wayfinding/ViewModels/ViewModel_FactoryWayfinding.cs
+@@ -1177,6 +1177,12 @@
+         var floor = _map.Floors!.First(item =>
+             item is not null && string.Equals(item.Id, sample.FloorId, StringComparison.Ordinal));
+ 
++        if (sample.X < 0d || sample.X > floor.Width || sample.Y < 0d || sample.Y > floor.Height)
++        {
++            rejection = "Location outside the floor. Choose a checkpoint.";
++            return false;
++        }
++
+         switch (sample.Source)
+         {
+             case Source.Manual:
+@@ -1253,7 +1259,15 @@
+ 
+                 var beaconAsset = _map.Assets?.FirstOrDefault(asset =>
+                     asset is not null &&
+-                    string.Equals(asset.Id, sample.BeaconId, StringComparison.Ordinal));
++                    string.Equals(asset.Id, sample.BeaconId, StringComparison.Ordinal) &&
++                    string.Equals(asset.Type, AssetTypes.Beacon, StringComparison.Ordinal) &&
++                    string.Equals(asset.FloorId, floor.Id, StringComparison.Ordinal));
++                if (beaconAsset is null || !(_map.Beacons?.Any(binding =>
++                    binding is not null && string.Equals(binding.AssetId, beaconAsset.Id, StringComparison.Ordinal)) ?? false))
++                {
++                    rejection = "Beacon is not mapped on this floor. Choose a checkpoint.";
++                    return false;
++                }
+                 var zoneLabel = beaconAsset?.Location ?? sample.Zone ?? "approximate zone";
+                 sourceLabel = $"Beacon · {beaconAsset?.Code ?? sample.BeaconId} approx. {zoneLabel}";
+                 var nearest = FindNodesWithin(floor, sample.X, sample.Y, 12d);
