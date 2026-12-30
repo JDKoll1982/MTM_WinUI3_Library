@@ -47,6 +47,8 @@ public sealed class Service_WorkflowScreenshotSettingsStoreTests
             OutputFolderRelativePath = "docs/captures",
             StepNumberPadding = 2,
         };
+        settings.SetAutoDetectForRepo(@"C:\work\repo", true);
+        settings.SetAutoDetectForRepo(@"C:\work\other-repo", false);
 
         store.Save(settings);
         var loaded = store.Load();
@@ -61,6 +63,27 @@ public sealed class Service_WorkflowScreenshotSettingsStoreTests
         loaded.RepoRootOverride.Should().Be(@"C:\work\repo");
         loaded.OutputFolderRelativePath.Should().Be(Path.Combine("docs", "captures"));
         loaded.StepNumberPadding.Should().Be(2);
+        loaded.IsAutoDetectEnabledForRepo(@"C:\work\repo").Should().BeTrue();
+        loaded.IsAutoDetectEnabledForRepo(@"c:\WORK\REPO\").Should().BeTrue();
+        loaded.IsAutoDetectEnabledForRepo(@"C:\work\other-repo").Should().BeFalse();
+        loaded.IsAutoDetectEnabledForRepo(@"C:\work\unconfigured").Should().BeFalse();
+    }
+
+    [Fact]
+    public void SetAutoDetectForRepo_ShouldKeepIndependentSettingsPerRepo()
+    {
+        var settings = new Model_WorkflowScreenshotSettings();
+        settings.SetAutoDetectForRepo(@"C:\work\repo-a", true);
+        settings.SetAutoDetectForRepo(@"C:\work\repo-b", false);
+        settings.SetAutoDetectForRepo(@"C:\work\repo-a\", true);
+
+        settings.IsAutoDetectEnabledForRepo(@"C:\work\repo-a").Should().BeTrue();
+        settings.IsAutoDetectEnabledForRepo(@"C:\work\repo-b").Should().BeFalse();
+
+        var clone = settings.Clone();
+        clone.SetAutoDetectForRepo(@"C:\work\repo-c", true);
+        settings.IsAutoDetectEnabledForRepo(@"C:\work\repo-c").Should().BeFalse();
+        clone.IsAutoDetectEnabledForRepo(@"C:\work\repo-a").Should().BeTrue();
     }
 
     [Fact]

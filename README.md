@@ -67,7 +67,14 @@ Reusable WinUI 3 libraries shared across MTM desktop applications.
    ```
 
    Pass `isWorkflowComplete: true` on the final step. The call is a no-op while no capture session
-   is active.
+   is active. Even while idle, the call is reported as a `hostCall` trigger signal for repo
+   auto-detection. Hosts can report other auto-detection signals explicitly:
+
+   ```csharp
+   workflowScreenshotService.NotifyWorkflowTrigger(
+       Enum_WorkflowScreenshotTriggerKind.PageNavigation,
+       "ReceivingPage");
+   ```
 
 ## Capture behaviour
 
@@ -106,6 +113,49 @@ docs/Tutorial Screenshots/{WorkflowName}/
 The manifest records each step's number, file name, UTC timestamp, trigger
 (`SessionStart`, `WorkflowStep`, `UiChange`, `Manual`), optional step name, and window title.
 
+## Repo auto-detection
+
+The initialize window has an **Auto-detect workflow from this repo** toggle. The choice is
+remembered per repository root in `settings.json`. When it is on, the library reads
+`workflow-triggers.json` from the screenshots output folder (by default
+`docs/Tutorial Screenshots/workflow-triggers.json`):
+
+```json
+{
+  "schemaVersion": 1,
+  "workflows": [
+    {
+      "name": "Receiving Guided",
+      "triggers": [
+        { "kind": "windowTitle", "value": "Receiving*" },
+        { "kind": "pageNavigation", "value": "ReceivingPage" },
+        { "kind": "hostCall", "value": "Receiving.Start" },
+        { "kind": "uiChange" },
+        { "kind": "hotkey" }
+      ]
+    }
+  ]
+}
+```
+
+- **Trigger kinds:** `windowTitle`, `pageNavigation`, `hostCall`, `uiChange`, and `hotkey`.
+  `value` is an optional case-insensitive wildcard pattern (`*`, `?`); omit it to match any
+  signal of that kind.
+- **Signals:** window titles come from the host window; `pageNavigation` and `hostCall` come from
+  `NotifyWorkflowTrigger(kind, value)` (and `NotifyWorkflowStepAsync` also raises `hostCall`);
+  `uiChange` comes from the UI observer and input activity; `hotkey` comes from the Start / Stop
+  hotkey.
+- **Recent context:** the most recent `windowTitle`, `pageNavigation`, and `hostCall` signals are
+  remembered, so opening the initialize window (or turning auto-detect on) after navigating or
+  stepping through a workflow still proposes the matching workflow.
+- **Suggest-only:** the detected workflow name is prefilled and the name field is read-only while
+  auto-detection is active. Capture still starts only when you click **Start Capture**.
+- **Existing workflows are skipped:** a configured workflow whose folder already exists is never
+  detected; the next matching available workflow is proposed instead.
+- **Fallback:** when no recent signal matches, the first configured workflow whose folder does not
+  exist is proposed. When the repo has no `workflow-triggers.json`, the file is invalid, or every
+  configured workflow already exists, the name field becomes editable for manual naming.
+
 ## Settings
 
 The embedded settings page edits the per-user settings file
@@ -120,6 +170,7 @@ The embedded settings page edits the per-user settings file
 | Minimum screen change | 1.5 % | 0–100 % |
 | Repository root override | blank | Blank uses env var / `.git` auto-detection |
 | Output folder | `docs/Tutorial Screenshots` | Relative to repo root |
+| Auto-detect workflow | per repo | Toggled in the initialize window; keyed by repo root |
 
 Repository root resolution order:
 

@@ -22,6 +22,11 @@ public interface IService_WorkflowScreenshotService
 
     event EventHandler? StateChanged;
 
+    /// <summary>
+    /// Raised when a workflow-start signal occurs (window title, page navigation, UI change, host call, hotkey).
+    /// </summary>
+    event EventHandler<Model_WorkflowScreenshotTriggerSignal>? WorkflowTriggerSignal;
+
     /// <summary>Attaches the service to the host window (call once on the UI thread after the window content is set).</summary>
     void Attach(Window hostWindow);
 
@@ -41,6 +46,18 @@ public interface IService_WorkflowScreenshotService
 
     /// <summary>Explicit step hook for host workflows; pass <c>true</c> for the final step to auto-stop.</summary>
     Task NotifyWorkflowStepAsync(string stepName, bool isWorkflowComplete = false);
+
+    /// <summary>
+    /// Reports a workflow-start signal so the initialize window can auto-detect the workflow from
+    /// the repo's <c>workflow-triggers.json</c>. Also raised while no capture session is active.
+    /// </summary>
+    void NotifyWorkflowTrigger(Enum_WorkflowScreenshotTriggerKind kind, string? value = null);
+
+    /// <summary>
+    /// Returns the recent contextual signals (<c>WindowTitle</c>, <c>PageNavigation</c>,
+    /// <c>HostCall</c>) recorded by the service in chronological order, newest last.
+    /// </summary>
+    IReadOnlyList<Model_WorkflowScreenshotTriggerSignal> GetRecentWorkflowTriggerSignals();
 
     Model_WorkflowScreenshotWorkspaceState GetWorkspaceState(string? workflowName);
 

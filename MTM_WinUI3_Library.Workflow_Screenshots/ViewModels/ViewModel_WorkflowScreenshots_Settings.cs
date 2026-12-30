@@ -272,6 +272,9 @@ public partial class ViewModel_WorkflowScreenshots_Settings : ObservableObject
                 ? Model_WorkflowScreenshotSettings.DefaultOutputFolderRelativePath
                 : OutputFolderRelativePath,
             StepNumberPadding = _service.CurrentSettings.StepNumberPadding,
+            AutoDetectWorkflowsByRepo = new Dictionary<string, bool>(
+                _service.CurrentSettings.AutoDetectWorkflowsByRepo,
+                StringComparer.OrdinalIgnoreCase),
         };
         settings.Normalize();
         return settings;

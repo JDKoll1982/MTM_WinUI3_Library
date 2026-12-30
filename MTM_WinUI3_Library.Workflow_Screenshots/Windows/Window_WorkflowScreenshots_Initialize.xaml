@@ -27,8 +27,19 @@
                 <StackPanel
                     Spacing="12"
                     Visibility="{x:Bind ViewModel.IdleVisibility, Mode=OneWay}">
+                    <ToggleSwitch
+                        Header="Auto-detect workflow from this repo"
+                        IsOn="{x:Bind ViewModel.AutoDetectEnabled, Mode=TwoWay}"
+                        OffContent="Off"
+                        OnContent="On" />
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{x:Bind ViewModel.AutoDetectStatusMessage, Mode=OneWay}"
+                        TextWrapping="Wrap" />
                     <TextBox
                         Header="Workflow name"
+                        IsReadOnly="{x:Bind ViewModel.IsWorkflowNameReadOnly, Mode=OneWay}"
                         PlaceholderText="e.g. Receiving Guided"
                         Text="{x:Bind ViewModel.WorkflowName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                     <TextBlock

@@ -28,6 +28,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     private readonly Service_WorkflowScreenshotWindowHooks _hooks;
     private readonly Service_WorkflowScreenshotUiObserver _uiObserver;
     private readonly Model_WorkflowScreenshotLibraryOptions _options;
+    private readonly Service_WorkflowScreenshotTriggerSignalHistory _triggerSignalHistory = new();
     private readonly SemaphoreSlim _captureGate = new(1, 1);
     private readonly object _debounceSync = new();
     private readonly PointerEventHandler _pointerReleasedHandler;
@@ -44,6 +45,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     private bool _initialCapturePending;
     private int _sessionGeneration;
     private bool _rootHandlersAttached;
+    private string? _lastSignaledWindowTitle;
 
     public Service_WorkflowScreenshots(
         IService_WorkflowScreenshotSettingsStore settingsStore,
@@ -77,6 +79,8 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     }
 
     public event EventHandler? StateChanged;
+
+    public event EventHandler<Model_WorkflowScreenshotTriggerSignal>? WorkflowTriggerSignal;
 
     public bool IsCapturing => _session.IsActive;
 
@@ -246,6 +250,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
 
     public async Task NotifyWorkflowStepAsync(string stepName, bool isWorkflowComplete = false)
     {
+        NotifyWorkflowTrigger(Enum_WorkflowScreenshotTriggerKind.HostCall, stepName);
         if (!_session.IsActive)
         {
             return;
@@ -282,6 +287,16 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             await StopSessionAsync();
         }
     }
+
+    public void NotifyWorkflowTrigger(Enum_WorkflowScreenshotTriggerKind kind, string? value = null)
+    {
+        var signal = new Model_WorkflowScreenshotTriggerSignal(kind, value);
+        _triggerSignalHistory.Record(signal);
+        RaiseWorkflowTriggerSignal(signal);
+    }
+
+    public IReadOnlyList<Model_WorkflowScreenshotTriggerSignal> GetRecentWorkflowTriggerSignals() =>
+        _triggerSignalHistory.Snapshot();
 
     public void ApplySettings()
     {
@@ -322,6 +337,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         _suppressObserver = true;
         window.Closed += (_, _) =>
         {
+            _lastSignaledWindowTitle = null;
             if (ReferenceEquals(_initializeWindow, window))
             {
                 _initializeWindow = null;
@@ -340,6 +356,8 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
 
         PositionInitializeWindow(window);
         window.Activate();
+        _lastSignaledWindowTitle = null;
+        _ = SignalHostWindowTitle();
     }
 
     public void Dispose()
@@ -541,17 +559,26 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         if (_session.IsActive)
         {
             _ = StopSessionAsync();
+            return;
         }
-        else
-        {
-            OpenInitializeWindow();
-        }
+
+        OpenInitializeWindow();
+        NotifyWorkflowTrigger(Enum_WorkflowScreenshotTriggerKind.Hotkey);
     }
 
     private void OnUiActivityDetected()
     {
-        if (!_session.IsActive
-            || _suppressObserver
+        if (!_session.IsActive)
+        {
+            if (_initializeWindow is not null && !SignalHostWindowTitle())
+            {
+                NotifyWorkflowTrigger(Enum_WorkflowScreenshotTriggerKind.UiChange);
+            }
+
+            return;
+        }
+
+        if (_suppressObserver
             || !_settings.AutoCaptureOnUiChange
             || _hostWindow is null
             || _initializeWindow is not null)
@@ -616,6 +643,28 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
 
         _hooks.RegisterHotkeys(_settings.CaptureNowHotkey, _settings.ToggleSessionHotkey);
     }
+
+    private bool SignalHostWindowTitle()
+    {
+        if (_initializeWindow is null || _hwnd == IntPtr.Zero)
+        {
+            return false;
+        }
+
+        var title = _windowCapture.GetWindowTitle(_hwnd);
+        if (string.IsNullOrWhiteSpace(title)
+            || string.Equals(title, _lastSignaledWindowTitle, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        _lastSignaledWindowTitle = title;
+        NotifyWorkflowTrigger(Enum_WorkflowScreenshotTriggerKind.WindowTitle, title);
+        return true;
+    }
+
+    private void RaiseWorkflowTriggerSignal(Model_WorkflowScreenshotTriggerSignal signal) =>
+        WorkflowTriggerSignal?.Invoke(this, signal);
 
     private void OnRootPointerReleased(object sender, PointerRoutedEventArgs e) => OnUiActivityDetected();
 
