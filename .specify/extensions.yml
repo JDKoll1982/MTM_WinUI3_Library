@@ -50,6 +50,14 @@ hooks:
     prompt: Commit outstanding changes before clarification?
     description: Auto-commit before spec clarification
     condition: null
+  - extension: companion
+    command: speckit.companion.before-step
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.before-step?
+    description: Record the clarify start
+    condition: null
   before_plan:
   - extension: git
     command: speckit.git.commit
@@ -93,14 +101,6 @@ hooks:
     prompt: Commit outstanding changes before implementation?
     description: Auto-commit before implementation
     condition: null
-  - extension: companion
-    command: speckit.companion.before-step
-    enabled: true
-    optional: false
-    priority: 10
-    prompt: Execute speckit.companion.before-step?
-    description: Record the implement start
-    condition: null
   - extension: tdd
     command: speckit.tdd.run
     enabled: true
@@ -112,6 +112,14 @@ hooks:
       completes so /speckit.implement then covers only the work that is not a behavior
       change
     condition: null
+  - extension: companion
+    command: speckit.companion.before-step
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.before-step?
+    description: Record the implement start
+    condition: null
   before_checklist:
   - extension: git
     command: speckit.git.commit
@@ -121,6 +129,14 @@ hooks:
     prompt: Commit outstanding changes before checklist?
     description: Auto-commit before checklist generation
     condition: null
+  - extension: companion
+    command: speckit.companion.before-step
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.before-step?
+    description: Record the checklist start
+    condition: null
   before_analyze:
   - extension: git
     command: speckit.git.commit
@@ -129,6 +145,14 @@ hooks:
     priority: 10
     prompt: Commit outstanding changes before analysis?
     description: Auto-commit before analysis
+    condition: null
+  - extension: companion
+    command: speckit.companion.before-step
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.before-step?
+    description: Record the analyze start
     condition: null
   before_taskstoissues:
   - extension: git
@@ -182,6 +206,14 @@ hooks:
     prompt: Commit clarification changes?
     description: Auto-commit after spec clarification
     condition: null
+  - extension: companion
+    command: speckit.companion.after-step
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.after-step?
+    description: Record the clarify finish
+    condition: null
   after_plan:
   - extension: git
     command: speckit.git.commit
@@ -199,14 +231,6 @@ hooks:
     prompt: Execute speckit.agent-context.update?
     description: Refresh agent context after planning
     condition: null
-  - extension: companion
-    command: speckit.companion.after-plan
-    enabled: true
-    optional: false
-    priority: 10
-    prompt: Execute speckit.companion.after-plan?
-    description: Record the plan finish
-    condition: null
   - extension: security-review
     command: speckit.security-review.plan
     enabled: true
@@ -216,6 +240,14 @@ hooks:
       plan?
     description: ''
     condition: null
+  - extension: companion
+    command: speckit.companion.after-plan
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.after-plan?
+    description: Record the plan finish
+    condition: null
   after_tasks:
   - extension: git
     command: speckit.git.commit
@@ -224,14 +256,6 @@ hooks:
     priority: 10
     prompt: Commit task changes?
     description: Auto-commit after task generation
-    condition: null
-  - extension: companion
-    command: speckit.companion.after-tasks
-    enabled: true
-    optional: false
-    priority: 10
-    prompt: Execute speckit.companion.after-tasks?
-    description: Record the tasks finish
     condition: null
   - extension: security-review
     command: speckit.security-review.tasks
@@ -251,6 +275,14 @@ hooks:
     description: Generate specs/<feature>/tdd/test-list.md from spec.md and plan.md,
       then reorder tasks.md so every behavior has a failing test before its implementation
     condition: null
+  - extension: companion
+    command: speckit.companion.after-tasks
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.after-tasks?
+    description: Record the tasks finish
+    condition: null
   after_implement:
   - extension: git
     command: speckit.git.commit
@@ -259,14 +291,6 @@ hooks:
     priority: 10
     prompt: Commit implementation changes?
     description: Auto-commit after implementation
-    condition: null
-  - extension: companion
-    command: speckit.companion.after-implement
-    enabled: true
-    optional: false
-    priority: 10
-    prompt: Execute speckit.companion.after-implement?
-    description: Sync implement progress from tasks.md
     condition: null
   - extension: verify-tasks
     command: speckit.verify-tasks.run
@@ -317,6 +341,14 @@ hooks:
     prompt: Run PR review on implemented changes?
     description: Comprehensive review after implementation
     condition: null
+  - extension: companion
+    command: speckit.companion.after-implement
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.after-implement?
+    description: Sync implement progress from tasks.md
+    condition: null
   after_checklist:
   - extension: git
     command: speckit.git.commit
@@ -325,6 +357,14 @@ hooks:
     priority: 10
     prompt: Commit checklist changes?
     description: Auto-commit after checklist generation
+    condition: null
+  - extension: companion
+    command: speckit.companion.after-step
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.after-step?
+    description: Record the checklist finish
     condition: null
   after_analyze:
   - extension: git
@@ -335,6 +375,14 @@ hooks:
     prompt: Commit analysis results?
     description: Auto-commit after analysis
     condition: null
+  - extension: companion
+    command: speckit.companion.after-step
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.after-step?
+    description: Record the analyze finish
+    condition: null
   after_taskstoissues:
   - extension: git
     command: speckit.git.commit
@@ -343,6 +391,24 @@ hooks:
     priority: 10
     prompt: Commit after syncing issues?
     description: Auto-commit after tasks-to-issues conversion
+    condition: null
+  after_converge:
+  - extension: verify-tasks
+    command: speckit.verify-tasks.run
+    enabled: true
+    optional: true
+    priority: 10
+    prompt: Converged? Run verify-tasks in a fresh session as the final gate before
+      opening a PR
+    description: Post-convergence phantom completion detector
+    condition: null
+  - extension: companion
+    command: speckit.companion.after-converge
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.after-converge?
+    description: Record the converge finish
     condition: null
   before_converge:
   - extension: companion
@@ -353,21 +419,57 @@ hooks:
     prompt: Execute speckit.companion.before-converge?
     description: Record the converge start
     condition: null
-  after_converge:
+  before_bug_assess:
   - extension: companion
-    command: speckit.companion.after-converge
+    command: speckit.companion.before-bug
     enabled: true
     optional: false
     priority: 10
-    prompt: Execute speckit.companion.after-converge?
-    description: Record the converge finish
+    prompt: Execute speckit.companion.before-bug?
+    description: Record the bug assess start
     condition: null
-  - extension: verify-tasks
-    command: speckit.verify-tasks.run
+  after_bug_assess:
+  - extension: companion
+    command: speckit.companion.after-bug
     enabled: true
-    optional: true
+    optional: false
     priority: 10
-    prompt: Converged? Run verify-tasks in a fresh session as the final gate before
-      opening a PR
-    description: Post-convergence phantom completion detector
+    prompt: Execute speckit.companion.after-bug?
+    description: Record the bug assess finish and verdict
+    condition: null
+  before_bug_fix:
+  - extension: companion
+    command: speckit.companion.before-bug
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.before-bug?
+    description: Record the bug fix start
+    condition: null
+  after_bug_fix:
+  - extension: companion
+    command: speckit.companion.after-bug
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.after-bug?
+    description: Record the bug fix finish and status
+    condition: null
+  before_bug_test:
+  - extension: companion
+    command: speckit.companion.before-bug
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.before-bug?
+    description: Record the bug test start
+    condition: null
+  after_bug_test:
+  - extension: companion
+    command: speckit.companion.after-bug
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.after-bug?
+    description: Record the bug test finish and result
     condition: null

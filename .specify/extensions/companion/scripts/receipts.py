@@ -3,8 +3,9 @@
 
 Every row comes from `.spec-context.json`, not from the agent: each check with its
 command and exit code, checks the agent only reported marked as claimed, checks whose
-code changed since they ran marked out of date, then the review depth and the
-requirements that rest on an assumption. Read-only, stdlib only, never exits non-zero.
+code changed since they ran marked out of date, then the review depth, how
+the requirements check ran, what the agent is least sure about and the requirements that
+rest on an assumption. Read-only, stdlib only, never exits non-zero.
 
     python3 receipts.py --feature-dir specs/042-x
 """
@@ -20,13 +21,14 @@ from capture import _code_at, _tier_rank  # noqa: E402
 from spec_context import read_ctx  # noqa: E402
 
 LEAD = "Recorded by the run, not typed by the agent, except where marked."
-SCOPE = ["--", ":(top)", ":(top,exclude)specs", ":(top,exclude).specify"]
+#: Spec folders and changelogs never stale a check: a changelog line is often written after the checks ran, or once the PR has a number.
+SCOPE = ["--", ":(top)", ":(top,exclude)specs", ":(top,exclude).specify", ":(top,exclude,glob)**/CHANGELOG.md"]
 
 
 def cell(text) -> str:
     """Text safe inside a Markdown table cell, with no @mention that would notify anyone."""
     text = " ".join(str(text).split()).replace("\\", "\\\\").replace("|", "\\|")
-    return text.replace("@", "@​")
+    return text.replace("@", "@​").replace("<!--", "&lt;!--")
 
 
 def code(text) -> str:
@@ -37,14 +39,14 @@ def code(text) -> str:
 
 
 def changed_since(feature_dir: Path, tree: str, now: str | None) -> int | None:
-    """Files changed between a check's snapshot and now, outside the spec folders."""
+    """Files changed between a check's snapshot and now, outside the spec folders and changelogs."""
     if not now or not tree or not all(c in "0123456789abcdef" for c in tree):
         return None
     if now == tree:
         return 0
     try:
         out = subprocess.run(["git", "-C", str(feature_dir), "diff-tree", "-r", "--name-only", "-z", tree, now, *SCOPE],
-                             capture_output=True, text=True, check=True, timeout=20).stdout
+                             capture_output=True, encoding="utf-8", errors="replace", check=True, timeout=20).stdout
     except Exception:  # noqa: BLE001
         return None
     return len([n for n in out.split("\0") if n])
@@ -80,6 +82,27 @@ def result(entry: dict, now: str | None, feature_dir: Path) -> str:
     return " · ".join(parts + warnings) or "recorded"
 
 
+CHECK_RAN = {
+    "worker": "by a fresh worker",
+    "session": "by the session that wrote the code",
+    "skipped": "skipped",
+}
+
+
+def close_out_lines(ctx: dict) -> list[str]:
+    """How the requirements check ran, and what the author is least sure about."""
+    lines = []
+    check = ctx.get("requirements_check")
+    if isinstance(check, dict) and isinstance(check.get("ran"), str) and check["ran"] in CHECK_RAN:
+        left = check.get("worker_left")
+        tried = f". A worker failed first and left: {cell(left)}" if isinstance(left, str) and left.strip() else ""
+        lines += ["", f"**Requirements check, reported by the agent:** {CHECK_RAN[check['ran']]}{tried}"]
+    doubt = ctx.get("least_sure")
+    if isinstance(doubt, str) and doubt.strip():
+        lines += ["", f"**What the agent is least sure about:** {cell(doubt)}"]
+    return lines
+
+
 def receipts(feature_dir: Path) -> str:
     ctx = read_ctx(feature_dir / ".spec-context.json")
     lines = ["## Receipts", ""]
@@ -109,6 +132,7 @@ def receipts(feature_dir: Path) -> str:
         elif risk.get("reasons"):
             depth += f" ({cell('; '.join(str(r) for r in risk['reasons']))})"
         lines += ["", depth]
+    lines += close_out_lines(ctx)
     coverage = ctx.get("coverage") if isinstance(ctx.get("coverage"), dict) else {}
     assumed = [(req, e["assumes"]) for req, e in sorted(coverage.items())
                if isinstance(e, dict) and isinstance(e.get("assumes"), str) and e["assumes"].strip() and not e.get("tests")]
@@ -116,7 +140,7 @@ def receipts(feature_dir: Path) -> str:
         lines += ["", "**Assumed, not tested:** " + "; ".join(f"{cell(req)} {cell(text)}" for req, text in assumed) + "."]
     concerns = ctx.get("concerns") if isinstance(ctx.get("concerns"), list) else []
     lowered = [c["note"].removeprefix("Lowered the bar: ") for c in concerns
-               if isinstance(c, dict) and c.get("source") == "scan" and isinstance(c.get("note"), str)]
+               if isinstance(c, dict) and c.get("source") == "scan" and isinstance(c.get("note"), str) and not c.get("resolved")]
     if lowered:
         lines += ["", "**Lowered the bar:** " + "; ".join(cell(n) for n in lowered) + "."]
     return "\n".join(lines) + "\n"
@@ -137,4 +161,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    from spec_context import utf8_streams
+
+    utf8_streams()
     sys.exit(main())
