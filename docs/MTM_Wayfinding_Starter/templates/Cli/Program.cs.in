@@ -1,0 +1,21 @@
+using MTM_WinUI3_Library.Factory_Wayfinding.Core;
+if (args.Length != 3 || (args[1] != "search" && args[1] != "walk"))
+{
+    Console.Error.WriteLine("factory-map <validated-demo.json> search <text> | walk <asset-id> (from D-01)");
+    return 2;
+}
+using var input = File.OpenRead(args[0]);
+var map = FactoryMap.ReadDemo(input);
+if (args[1] == "search")
+{
+    foreach (var a in new Service_AssetSearch(map).Search(args[2]))
+        Console.WriteLine($"{a.Id}  {new LocationText(a.Code,a.Location,map.Floors.Single(f=>f.Id==a.FloorId).Name)}");
+    return 0;
+}
+var start = map.Assets.SingleOrDefault(a => a.Code == "D-01" && a.Type == "Checkpoint");
+var end = map.Assets.SingleOrDefault(a => a.Id == args[2]);
+if (start is null || end is null) return 2;
+var result = new Service_Route(map).FindRoute(new(start.FloorId,start.Node), new(end.FloorId,end.Node));
+if (result is null) { Console.Error.WriteLine("No same-floor path."); return 1; }
+Console.WriteLine($"{result.Metres} m  {string.Join(" > ",result.Polyline.Select(n=>n.Id))}");
+return 0;

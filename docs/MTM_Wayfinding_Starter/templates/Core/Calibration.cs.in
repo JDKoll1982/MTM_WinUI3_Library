@@ -1,0 +1,33 @@
+namespace MTM_WinUI3_Library.Factory_Wayfinding.Core;
+public readonly record struct Anchor(double X, double Y, double Lat, double Lon);
+/// <summary>Small-site approximation. Floor Y grows south. No dateline crossing.</summary>
+public sealed class Calibration
+{
+    private const double K = 6371008.8 * Math.PI / 180;
+    private readonly Anchor origin;
+    private readonly double eastFactor, a, b;
+    public Calibration(Anchor first, Anchor second)
+    {
+        origin = first;
+        eastFactor = K * Math.Cos(first.Lat*Math.PI/180);
+        double x = second.X-first.X, y = first.Y-second.Y;
+        double east = (second.Lon-first.Lon)*eastFactor, north = (second.Lat-first.Lat)*K;
+        double d = x*x+y*y;
+        if (!double.IsFinite(d+east+north) || d<1 || east*east+north*north<1 ||
+            Math.Abs(first.Lat)>=89 || Math.Abs(second.Lat)>=89 ||
+            Math.Abs(first.Lon)>180 || Math.Abs(second.Lon)>180 || Math.Abs(second.Lon-first.Lon)>180)
+            throw new ArgumentException("Use distinct local controls away from poles and dateline.");
+        a = (east*x+north*y)/d;
+        b = (north*x-east*y)/d;
+    }
+    public (double Lat,double Lon) ToGeo(double x,double y)
+    {
+        double u=x-origin.X,v=origin.Y-y;
+        return (origin.Lat+(b*u+a*v)/K,origin.Lon+(a*u-b*v)/eastFactor);
+    }
+    public (double X,double Y) ToLocal(double lat,double lon)
+    {
+        double e=(lon-origin.Lon)*eastFactor,n=(lat-origin.Lat)*K,d=a*a+b*b;
+        return (origin.X+(a*e+b*n)/d,origin.Y-(a*n-b*e)/d);
+    }
+}

@@ -10,6 +10,18 @@ public interface IService_WorkflowScreenshotService
 {
     bool IsCapturing { get; }
 
+    /// <summary>Whether repo-local workflow auto-detection is enabled for the resolved repository.</summary>
+    bool IsAutoDetectEnabled { get; }
+
+    /// <summary>The configured workflow matched by the latest trigger signal while auto-detect is enabled.</summary>
+    string? AutoDetectedWorkflowName { get; }
+
+    /// <summary>
+    /// True when auto-detect is enabled and a configured workflow is triggered or a capture session is
+    /// running. The title-bar button uses this to show its green auto-active dot.
+    /// </summary>
+    bool IsAutoWorkflowActive { get; }
+
     string? ActiveWorkflowName { get; }
 
     int ActiveStepCount { get; }

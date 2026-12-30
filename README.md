@@ -43,8 +43,10 @@ Reusable WinUI 3 libraries shared across MTM desktop applications.
    workflowScreenshotService.Attach(this);
    ```
 
-   The service opens the initialize window from the button, registers the global hotkeys, and observes
-   the host window for UI changes.
+   The service opens the initialize window from the button, registers the global hotkeys, observes
+   the host window for UI changes, and updates the title-bar dot: a green dot shows when repo
+   auto-detect is enabled and a configured workflow is triggered or a capture session is running;
+   a red dot shows while a manual capture session is active with auto-detect off.
 
 5. Add the settings page to your settings module (the Receiving app adds a tile to the Configuration
    hub that navigates to `View_WorkflowScreenshots_Settings`):
@@ -159,7 +161,9 @@ remembered per repository root in `settings.json`. When it is on, the library re
   hotkey.
 - **Recent context:** the most recent `windowTitle`, `pageNavigation`, and `hostCall` signals are
   remembered, so opening the initialize window (or turning auto-detect on) after navigating or
-  stepping through a workflow still proposes the matching workflow.
+  stepping through a workflow still proposes the matching workflow. The title-bar camera button
+  shows a green dot when auto-detect is on for the current repo and a workflow is triggered or a
+  capture session is running; tooltip and automation text name the triggered or captured workflow.
 - **Suggest-only:** the detected workflow name is prefilled and the name field is read-only while
   auto-detection is active. Capture still starts only when you click **Start Capture**.
 - **Existing workflows are skipped:** a configured workflow whose folder (or any `aliases` folder)

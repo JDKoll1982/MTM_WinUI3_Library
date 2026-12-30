@@ -1,0 +1,56 @@
+using MTM_WinUI3_Library.Factory_Wayfinding.Core;
+using Xunit;
+namespace MTM_WinUI3_Library.Factory_Wayfinding.Tests;
+public class StarterTests
+{
+    private static FactoryMap Demo()
+    {
+        using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory,"demo.json"));
+        return FactoryMap.ReadDemo(stream);
+    }
+
+    [Theory]
+    [InlineData("erp-A12")]
+    [InlineData("BAY 3")]
+    [InlineData("stamping")]
+    public void SearchFields(string term) =>
+        Assert.Equal("a12",Assert.Single(new Service_AssetSearch(Demo()).Search(term)).Id);
+
+    [Fact]
+    public void AisleClosure()
+    {
+        var map = Demo();
+        var svc = new Service_Route(map);
+        Endpoint start = new("F1","dock"), end = new("F1","rack");
+        Assert.Equal(100d,svc.FindRoute(start,end)!.Metres);
+        Assert.Null(svc.FindRoute(start,new("F2","rack")));
+        Assert.Equal(0d,svc.FindRoute(start,start)!.Metres);
+        var edges = map.Floors.Single().Edges;
+        int index = Array.FindIndex(edges,e=>e.B=="mid");
+        edges[index] = edges[index] with { Open=false };
+        Assert.Equal(140d,svc.FindRoute(start,end)!.Metres);
+    }
+
+    [Theory]
+    [InlineData(false,1,false)]
+    [InlineData(true,50,true)]
+    [InlineData(true,50.1,false)]
+    [InlineData(true,double.NaN,false)]
+    [InlineData(true,-1,false)]
+    public void Accuracy(bool sat,double metres,bool expected) =>
+        Assert.Equal(expected,PositionPolicy.AcceptFix(sat,metres));
+
+    [Fact]
+    public void ExpiryAndOverride()
+    {
+        var now = DateTimeOffset.UnixEpoch;
+        PositionSample gps = new(Source.Satellite,"F1",10,50,now,5);
+        PositionSample manual = new(Source.Manual,"F1",10,50,now,CheckpointId:"d");
+        PositionSample ble = new(Source.Beacon,"F1",70,30,now,BeaconId:"b");
+        Assert.Equal(gps,PositionPolicy.Resolve([manual,ble,gps],now));
+        Assert.Equal(ble,PositionPolicy.Resolve([manual,ble],now));
+        Assert.Equal(manual,PositionPolicy.Resolve([manual,ble],now.AddSeconds(9)));
+        Assert.Null(PositionPolicy.Resolve([manual,ble],now.AddSeconds(9),Source.Beacon));
+        Assert.Equal(manual,PositionPolicy.Resolve([manual,gps],now,Source.Manual));
+    }
+}

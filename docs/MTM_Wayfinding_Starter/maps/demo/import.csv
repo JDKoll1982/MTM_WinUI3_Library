@@ -1,0 +1,2 @@
+id,type,name,code,location,floorId,node,x,y,zoneId,aisleId,keywords,erpId
+a14,Rack,Spare dies,Rack A-14,Aisle 14 · Bay 5,F1,mid,65,35,E,14,dies|spares,ERP-A14

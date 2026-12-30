@@ -1,0 +1,16 @@
+using Microsoft.Extensions.DependencyInjection;
+using MTM_WinUI3_Library.Factory_Wayfinding.Core;
+namespace MTM_WinUI3_Library.Factory_Wayfinding.Infrastructure;
+
+public static class ServiceCollectionExtensions
+{
+    // Single read-only map per host in this spike. Do not register employee state as singletons.
+    public static IServiceCollection AddFactoryWayfinding(this IServiceCollection services, FactoryMap validatedMap)
+    {
+        ArgumentNullException.ThrowIfNull(validatedMap);
+        services.AddSingleton(validatedMap);
+        services.AddSingleton<IAssetSearchService, Service_AssetSearch>();
+        services.AddSingleton<IRouteService, Service_Route>();
+        return services;
+    }
+}

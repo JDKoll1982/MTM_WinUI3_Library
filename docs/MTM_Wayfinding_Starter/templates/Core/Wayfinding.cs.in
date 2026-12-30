@@ -1,0 +1,97 @@
+using System.Text.Json;
+
+namespace MTM_WinUI3_Library.Factory_Wayfinding.Core;
+
+// Read-only projection of the v1 demo. Never serialize over an authored map.
+public sealed record FactoryMap(int SchemaVersion, string Site, Floor[] Floors, Asset[] Assets,
+    Checkpoint[] Checkpoints, Beacon[] Beacons)
+{
+    public static FactoryMap ReadDemo(Stream input)
+    {
+        var map = JsonSerializer.Deserialize<FactoryMap>(input, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        if (map is not { SchemaVersion: 1 }) throw new InvalidDataException("Expected schemaVersion 1.");
+        return map;
+    }
+}
+public sealed record Floor(string Id, string Name, string Plan, double Width, double Height,
+    AisleNode[] Nodes, AisleEdge[] Edges);
+public sealed record Asset(string Id, string Type, string Name, string Code, string Location,
+    string FloorId, string Node, double X, double Y, string[] Keywords, string? ErpId);
+public sealed record Checkpoint(string AssetId, string Token);
+public sealed record Beacon(string AssetId, Guid Uuid, ushort Major, ushort Minor);
+public sealed record AisleNode(string Id, double X, double Y);
+public sealed record AisleEdge(string A, string B, double Metres, bool Open);
+public sealed record LocationText(string Code, string Location, string Floor)
+{
+    public override string ToString() => $"{Code} · {Location} · {Floor}";
+}
+public sealed record SearchOptions(string? FloorId = null, int Limit = 50);
+public sealed record Endpoint(string FloorId, string Node);
+public sealed record Route(double Metres, IReadOnlyList<AisleNode> Polyline);
+public interface IAssetSearchService
+{
+    IReadOnlyList<Asset> Search(string query, SearchOptions? options = null);
+}
+public interface IRouteService
+{
+    Route? FindRoute(Endpoint from, Endpoint to);
+}
+public sealed class Service_AssetSearch(FactoryMap map) : IAssetSearchService
+{
+    public IReadOnlyList<Asset> Search(string query, SearchOptions? options = null)
+    {
+        var q = query.Trim();
+        const StringComparison cmp = StringComparison.OrdinalIgnoreCase;
+        int Rank(string s) => s.Equals(q, cmp) ? 0 : s.StartsWith(q, cmp) ? 1 : s.Contains(q, cmp) ? 2 : 3;
+        return map.Assets.Where(a => options?.FloorId == null || a.FloorId == options.FloorId)
+            .Select(a => (Asset:a, Score:new[] { a.Code, a.Name, a.Type, a.Location, a.ErpId ?? "" }
+                .Concat(a.Keywords).Min(Rank)))
+            .Where(x => x.Score < 3).OrderBy(x => x.Score)
+            .ThenBy(x => x.Asset.Code, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(x => x.Asset.Id, StringComparer.Ordinal)
+            .Take(options?.Limit ?? 50).Select(x => x.Asset).ToArray();
+    }
+}
+public sealed class Service_Route(FactoryMap map) : IRouteService
+{
+    // Dijkstra on validated, undirected walkway edges. Start and end are approved approaches.
+    public Route? FindRoute(Endpoint from, Endpoint to)
+    {
+        if (from.FloorId != to.FloorId) return null;
+        var floor = map.Floors.SingleOrDefault(f => f.Id == from.FloorId);
+        if (floor is null) return null;
+        var nodes = floor.Nodes.ToDictionary(n => n.Id);
+        if (!nodes.ContainsKey(from.Node) || !nodes.ContainsKey(to.Node)) return null;
+        var graph = nodes.Keys.ToDictionary(k => k, _ => new List<(string Id,double Cost)>());
+        foreach (var e in floor.Edges.Where(e => e.Open))
+        {
+            if (!double.IsFinite(e.Metres) || e.Metres <= 0) throw new InvalidDataException("Invalid edge length.");
+            graph[e.A].Add((e.B,e.Metres));
+            graph[e.B].Add((e.A,e.Metres));
+        }
+        var queue = new PriorityQueue<string,double>();
+        var best = new Dictionary<string,double> { [from.Node] = 0 };
+        var parent = new Dictionary<string,string>();
+        queue.Enqueue(from.Node,0);
+        while (queue.TryDequeue(out var id,out var cost))
+        {
+            if (cost > best[id]) continue;
+            if (id == to.Node)
+            {
+                var points = new List<AisleNode> { nodes[id] };
+                while (parent.TryGetValue(id,out var prev)) { points.Add(nodes[prev]); id = prev; }
+                points.Reverse();
+                return new Route(cost,points);
+            }
+            foreach (var (next,length) in graph[id])
+            {
+                double total = cost + length;
+                if (best.TryGetValue(next,out var old) && old <= total) continue;
+                best[next] = total;
+                parent[next] = id;
+                queue.Enqueue(next,total);
+            }
+        }
+        return null;
+    }
+}

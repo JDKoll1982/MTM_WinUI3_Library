@@ -1,0 +1,19 @@
+using MTM_WinUI3_Library.Factory_Wayfinding.Core;
+using Xunit;
+namespace MTM_WinUI3_Library.Factory_Wayfinding.Tests;
+public class CalibrationTests
+{
+    [Fact]
+    public void RotatedFloorRoundTrip()
+    {
+        var c = new Calibration(new(0,0,44,-88),new(100,0,44.0009,-88));
+        var g = c.ToGeo(20,10);
+        Assert.True(g.Lat>44 && g.Lon>-88);
+        var p = c.ToLocal(g.Lat,g.Lon);
+        Assert.Equal(20d,p.X,6);
+        Assert.Equal(10d,p.Y,6);
+    }
+    [Fact]
+    public void RejectDuplicate() =>
+        Assert.Throws<ArgumentException>(() => new Calibration(new(0,0,44,-88),new(0,0,44,-88)));
+}

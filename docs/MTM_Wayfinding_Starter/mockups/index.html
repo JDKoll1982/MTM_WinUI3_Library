@@ -1,0 +1,323 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MTM • Factory wayfinding</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f6;color:#172e44;font:15px/1.5 'Segoe UI',Arial,sans-serif;--accent:#006e67;--border:#d4dfe6}header,nav,.line,.bar,footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{background:#102b42;color:white;padding:16px 24px}header strong{font-size:19px}header b{letter-spacing:2px;border-right:1px solid #527085;padding-right:20px;margin-right:8px}header span{color:#aadbd6;font-size:13px}nav{margin-left:auto}button,input,select{font:inherit;color:inherit;background:white;border:1px solid var(--border);border-radius:7px;padding:9px 14px;min-width:0}button{cursor:pointer;font-weight:600}button:hover{background:#e6f4f3;color:#054c49}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #dd8200}nav button{background:transparent;color:#dce5ec;border-color:transparent}nav .on{background:#294b63;color:white}.bar{padding:16px 24px;background:white;border-bottom:1px solid var(--border)}input{flex:1;min-width:160px;background:#f5f8fb}.chip,.label{color:#00645c;background:#daf2ec;border-radius:24px;padding:6px 12px;font-size:14px;font-weight:600}main{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;padding:20px}section,aside{border:1px solid var(--border);background:white;border-radius:12px;box-shadow:0 3px 6px #203a4c08;overflow:hidden}section{display:flex;flex-direction:column}.line,footer{padding:16px 20px}.line{border-bottom:1px solid var(--border)}.push{margin-left:auto}.canvas{display:grid;place-items:center;overflow:auto;background:#e2e9ef;padding:16px;flex:1}.canvas svg{width:100%;display:block;max-height:66vh}footer{font-size:13px;gap:18px}aside{padding:20px;max-height:75vh;overflow:auto}h1,h2,p{margin:0 0 12px}h1{font-size:25px;line-height:1.22}h2{font-size:18px}p,small{color:#526779}small{display:block;font-size:14px;font-weight:400}.eyebrow{font-size:12px;font-weight:700;letter-spacing:1.6px;color:#00746b;margin-bottom:12px}aside button{display:block;width:100%;margin:8px 0}.item{text-align:left;padding:12px}.primary{background:var(--accent);color:white;border-color:transparent}.note{background:#eff5fa;padding:14px;border-radius:8px;margin:16px 0}.metric{font-size:32px;font-weight:700}hr{border:0;border-top:1px solid var(--border);margin:20px 0}.step{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #ebeff3}.step i{background:#e1f4f1;border-radius:50%;width:32px;height:32px;text-align:center;line-height:32px;font-size:19px;font-style:normal;flex:none;color:#00665e}g[role]{cursor:pointer}g[role]:focus circle{stroke:#f08513;stroke-width:7}#notice{font-size:13px;padding:0 24px 18px;color:#4e6577}label{display:block;margin:8px 0}select{width:100%}@media(max-width:920px){main{grid-template-columns:1fr;padding:8px}.bar,header,.line,footer{padding:12px;gap:8px}.canvas{padding:4px}nav{margin:0}aside{padding:16px;max-height:none}input{order:-1;flex-basis:100%}.bar button,nav button{padding:8px;font-size:14px}}
+</style>
+<header><b>MTM</b><strong>Factory wayfinding</strong><span>Training plant • Offline</span><nav><button id="find" onclick="go('list')">Find an asset</button><button id="edit" onclick="go('editor')">Map editor</button></nav></header>
+<div class="bar"><button onclick="back()">← Back</button><input id="query" type="search" aria-label="Search assets" placeholder="Search by rack, press, aisle or ERP ID" oninput="state='list';draw()"><button onclick="clearAll()">Clear</button><span class="chip" id="status"></span><button onclick="go('location')">Change location</button></div>
+<main><section><div class="line"><strong>Building 1　 /　 Floor 1</strong><span class="push">↑ North</span><button aria-label="Zoom out" onclick="zoom(-.25)">−</button><button onclick="scale=1;draw()">Fit</button><button aria-label="Zoom in" onclick="zoom(.25)">+</button></div>
+<div class="canvas" id="canvas"></div><footer><b style="color:#28589b">R · Rack</b><b style="color:#a6550c">P · Press</b><b style="color:#6c44a4">E · Equipment</b><b style="color:#006e67">C · Checkpoint</b><span class="push">100 × 60 m</span></footer></section>
+<aside id="panel" aria-live="polite"></aside></main>
+<div id="notice">Interactive concept • Fictional floor • Simulated positioning • No device access or saved changes</div>
+<script>
+const data={
+  "schemaVersion": 1,
+  "revision": 1,
+  "site": "demo",
+  "buildings": [
+    {
+      "id": "B1",
+      "name": "Training plant"
+    }
+  ],
+  "floors": [
+    {
+      "id": "F1",
+      "buildingId": "B1",
+      "name": "Floor 1",
+      "plan": "floor.svg",
+      "width": 100,
+      "height": 60,
+      "origin": "NW",
+      "clockwiseDegrees": 0,
+      "zones": [
+        {
+          "id": "W",
+          "name": "West cell"
+        },
+        {
+          "id": "E",
+          "name": "Tooling"
+        }
+      ],
+      "aisles": [
+        {
+          "id": "14",
+          "zoneId": "E"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "dock",
+          "x": 10,
+          "y": 50
+        },
+        {
+          "id": "bend",
+          "x": 70,
+          "y": 50
+        },
+        {
+          "id": "rack",
+          "x": 70,
+          "y": 10
+        },
+        {
+          "id": "west",
+          "x": 10,
+          "y": 10
+        },
+        {
+          "id": "press",
+          "x": 40,
+          "y": 10
+        },
+        {
+          "id": "east",
+          "x": 90,
+          "y": 10
+        },
+        {
+          "id": "gate",
+          "x": 90,
+          "y": 50
+        },
+        {
+          "id": "mid",
+          "x": 70,
+          "y": 30
+        }
+      ],
+      "edges": [
+        {
+          "a": "dock",
+          "b": "bend",
+          "metres": 60,
+          "open": true
+        },
+        {
+          "a": "bend",
+          "b": "mid",
+          "metres": 20,
+          "open": true
+        },
+        {
+          "a": "mid",
+          "b": "rack",
+          "metres": 20,
+          "open": true
+        },
+        {
+          "a": "dock",
+          "b": "west",
+          "metres": 40,
+          "open": true
+        },
+        {
+          "a": "west",
+          "b": "press",
+          "metres": 30,
+          "open": true
+        },
+        {
+          "a": "rack",
+          "b": "east",
+          "metres": 20,
+          "open": true
+        },
+        {
+          "a": "east",
+          "b": "gate",
+          "metres": 40,
+          "open": true
+        },
+        {
+          "a": "gate",
+          "b": "bend",
+          "metres": 20,
+          "open": true
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "id": "a12",
+      "type": "Rack",
+      "name": "Die storage",
+      "code": "Rack A-12",
+      "location": "Aisle 14 · Bay 3",
+      "floorId": "F1",
+      "node": "rack",
+      "x": 65,
+      "y": 6,
+      "keywords": [
+        "stamping",
+        "tooling"
+      ],
+      "erpId": "ERP-A12",
+      "zoneId": "E",
+      "aisleId": "14"
+    },
+    {
+      "id": "a13",
+      "type": "Rack",
+      "name": "Spare tooling",
+      "code": "Rack A-13",
+      "location": "Aisle 14 · Bay 4",
+      "floorId": "F1",
+      "node": "mid",
+      "x": 65,
+      "y": 29,
+      "keywords": [
+        "dies"
+      ],
+      "erpId": "ERP-A13",
+      "zoneId": "E",
+      "aisleId": "14"
+    },
+    {
+      "id": "p4",
+      "type": "Press",
+      "name": "Hydraulic press",
+      "code": "Press 04",
+      "location": "West cell",
+      "floorId": "F1",
+      "node": "press",
+      "x": 40,
+      "y": 15,
+      "keywords": [
+        "forming"
+      ],
+      "erpId": "ERP-P4",
+      "zoneId": "W",
+      "aisleId": null
+    },
+    {
+      "id": "eq",
+      "type": "Equipment",
+      "name": "Air compressor",
+      "code": "AC-02",
+      "location": "Utilities",
+      "floorId": "F1",
+      "node": "east",
+      "x": 90,
+      "y": 5,
+      "keywords": [
+        "maintenance"
+      ],
+      "erpId": "ERP-EQ",
+      "zoneId": "E",
+      "aisleId": null
+    },
+    {
+      "id": "d",
+      "type": "Checkpoint",
+      "name": "Receiving dock",
+      "code": "D-01",
+      "location": "Receiving",
+      "floorId": "F1",
+      "node": "dock",
+      "x": 10,
+      "y": 50,
+      "keywords": [
+        "entrance"
+      ],
+      "erpId": "ERP-D",
+      "zoneId": "W",
+      "aisleId": null
+    },
+    {
+      "id": "g",
+      "type": "Checkpoint",
+      "name": "East gate",
+      "code": "G-02",
+      "location": "East exit",
+      "floorId": "F1",
+      "node": "gate",
+      "x": 90,
+      "y": 50,
+      "keywords": [],
+      "erpId": "ERP-G",
+      "zoneId": "E",
+      "aisleId": null
+    },
+    {
+      "id": "z",
+      "type": "Zone",
+      "name": "Press hall",
+      "code": "West",
+      "location": "West cell",
+      "floorId": "F1",
+      "node": "west",
+      "x": 10,
+      "y": 16,
+      "keywords": [],
+      "erpId": "ERP-Z",
+      "zoneId": "W",
+      "aisleId": null
+    },
+    {
+      "id": "b",
+      "type": "Beacon",
+      "name": "Tooling beacon",
+      "code": "B-14",
+      "location": "Aisle 14",
+      "floorId": "F1",
+      "node": "mid",
+      "x": 74,
+      "y": 30,
+      "keywords": [],
+      "erpId": "ERP-B",
+      "zoneId": "E",
+      "aisleId": "14"
+    }
+  ],
+  "beacons": [
+    {
+      "assetId": "b",
+      "uuid": "00112233-4455-4677-8899-aabbccddeeff",
+      "major": 1,
+      "minor": 14
+    }
+  ],
+  "checkpoints": [
+    {
+      "assetId": "d",
+      "token": "mtm:demo:F1:d"
+    },
+    {
+      "assetId": "g",
+      "token": "mtm:demo:F1:g"
+    }
+  ]
+},plan=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" stroke="#d9e2e9" fill="none"/></pattern></defs><rect width="1000" height="600" fill="#f6f9fb"/><rect x="6" y="6" width="988" height="588" fill="url(#grid)" stroke="#8195a7" stroke-width="5"/><rect x="154" y="142" width="314" height="310" rx="7" fill="#dae5ec" stroke="#b1c3d1"/><text x="311.0" y="302.0" font-family="Segoe UI, sans-serif" text-anchor="middle" font-size="15" font-weight="bold" fill="#526881">PRESS HALL</text><rect x="164.0" y="157" width="94.33333333333333" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="263.3333333333333" y="157" width="94.33333333333333" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="362.66666666666663" y="157" width="94.33333333333333" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="164.0" y="201" width="94.33333333333333" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="263.3333333333333" y="201" width="94.33333333333333" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="362.66666666666663" y="201" width="94.33333333333333" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="164.0" y="245" width="94.33333333333333" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="263.3333333333333" y="245" width="94.33333333333333" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="362.66666666666663" y="245" width="94.33333333333333" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="164.0" y="317" width="94.33333333333333" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="263.3333333333333" y="317" width="94.33333333333333" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="362.66666666666663" y="317" width="94.33333333333333" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="164.0" y="361" width="94.33333333333333" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="263.3333333333333" y="361" width="94.33333333333333" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="362.66666666666663" y="361" width="94.33333333333333" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="164.0" y="405" width="94.33333333333333" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="263.3333333333333" y="405" width="94.33333333333333" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="362.66666666666663" y="405" width="94.33333333333333" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="515" y="137" width="128" height="315" rx="7" fill="#dae5ec" stroke="#b1c3d1"/><text x="579.0" y="299.5" font-family="Segoe UI, sans-serif" text-anchor="middle" font-size="15" font-weight="bold" fill="#526881">RACKS</text><rect x="525.0" y="152" width="107.0" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="525.0" y="196" width="107.0" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="525.0" y="240" width="107.0" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="525.0" y="312" width="107.0" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="525.0" y="356" width="107.0" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="525.0" y="400" width="107.0" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="756" y="141" width="90" height="310" rx="7" fill="#dae5ec" stroke="#b1c3d1"/><text x="801.0" y="301.0" font-family="Segoe UI, sans-serif" text-anchor="middle" font-size="15" font-weight="bold" fill="#526881">STOCK</text><rect x="766.0" y="156" width="69.0" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="766.0" y="200" width="69.0" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="766.0" y="244" width="69.0" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="766.0" y="316" width="69.0" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="766.0" y="360" width="69.0" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="766.0" y="404" width="69.0" height="32" rx="4" fill="#afc3d2" stroke="#91aabd"/><rect x="156" y="18" width="360" height="50" rx="7" fill="#dae5ec" stroke="#b1c3d1"/><text x="336.0" y="48.0" font-family="Segoe UI, sans-serif" text-anchor="middle" font-size="15" font-weight="bold" fill="#526881">ASSEMBLY</text><rect x="154" y="537" width="316" height="42" rx="7" fill="#dae5ec" stroke="#b1c3d1"/><text x="312.0" y="563.0" font-family="Segoe UI, sans-serif" text-anchor="middle" font-size="15" font-weight="bold" fill="#526881">RECEIVING</text><rect x="754" y="537" width="200" height="42" rx="7" fill="#dae5ec" stroke="#b1c3d1"/><text x="854.0" y="563.0" font-family="Segoe UI, sans-serif" text-anchor="middle" font-size="15" font-weight="bold" fill="#526881">EAST GATE</text></svg>`,assets=data.assets,f=data.floors[0],nodes=Object.fromEntries(f.nodes.map(n=>[n.id,n])),get=id=>assets.find(a=>a.id===id),colors={Rack:'#28589b',Press:'#a6550c',Equipment:'#6c44a4',Checkpoint:'#006e67',Zone:'#526779',Beacon:'#814161'};
+let state='list',selected=null,start=null,mode='',past=[],pending=false,scale=1,layer='Assets',closed=false
+function go(s){past.push(state);state=s;draw();panel.scrollTop=0}
+function back(){pending=false;state=past.pop()||'list';if(state==='route'&&(!start||!selected))state='list';draw()}
+function clearAll(){query.value='';past=[];pending=false;selected=null;scale=1;state='list';draw()}
+function choose(id){selected=get(id);scale=1;pending=false;go('detail')}
+function check(id,m){start=get(id);if(m==="Beacon")start={...start,x:70,y:30};mode=m;let next=pending&&start?'route':selected?'detail':'list';pending=false;past=[];state=next;draw()}
+function take(){pending=true;go(start?'route':'location');if(start)pending=false}
+function zoom(d){scale=Math.min(2.5,Math.max(1,scale+d));draw()}
+function path(a,b){let q=[[0,[a]]],seen=new Set;while(q.length){q.sort((a,b)=>a[0]-b[0]);let [m,p]=q.shift(),v=p.at(-1);if(v===b)return [m,p.map(x=>nodes[x])];if(seen.has(v))continue;seen.add(v);for(let e of f.edges)if(e.open&&!(closed&&e.b==='mid')&&(e.a===v||e.b===v))q.push([m+e.metres,[...p,e.a===v?e.b:e.a]])}return null}
+function steps(p){let legs=[];for(let i=1;i<p.length;i++){let dx=p[i].x-p[i-1].x,dy=p[i].y-p[i-1].y,d=dx>0?1:dx<0?3:dy>0?2:0,m=Math.hypot(dx,dy);if(legs.at(-1)?.d===d)legs.at(-1).m+=m;else legs.push({d,m})}return legs.map(({d,m},i)=>{let r=i?(d-legs[i-1].d+4)%4:0;return '<div class="step"><i>'+['↑','↱','↶','↰'][r]+'</i><div><b>'+['Head','Turn right toward','Turn around toward','Turn left toward'][r]+' '+['north','east','south','west'][d]+'</b><small>Walk '+m+' m</small></div></div>'}).join('')}
+function draw(){
+let a=selected,s=start,ed=state==='editor',route=state==='route'&&s&&a?path(s.node,a.node):null
+document.getElementById('status').textContent=s?mode+' · '+s.code:'No location'
+document.getElementById('find').className=ed?'':'on';edit.className=ed?'on':''
+let svg=plan.slice(0,-6),line=(p,c,w,d='')=>'<polyline points="'+p.map(n=>[10*n.x,10*n.y].join(',')).join(' ')+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-dasharray="'+d+'" fill="none"/>'
+if(ed)for(let e of f.edges)svg+=line([nodes[e.a],nodes[e.b]],closed&&e.b==='mid'?'#c0392b':'#007a71',5,'9 5')
+if(route)svg+=line(route[1],'white',17)+line(route[1],'#007e72',10)
+if(ed)for(let n of f.nodes)svg+='<circle cx="'+10*n.x+'" cy="'+10*n.y+'" r="9" fill="white" stroke="#006e67" stroke-width="5"/>'
+for(let t of assets){let active=a===t&&!ed;svg+=`<g transform="translate(${t.x*10} ${t.y*10})" role="button" tabindex="0" aria-label="${t.code}" onclick="choose('${t.id}')" onkeydown="if(event.key==='Enter')choose('${t.id}')">${active?'<circle r="35" fill="#ffdfa8" stroke="#ba6305" stroke-width="4"/>':''}<circle r="21" fill="${colors[t.type]}" stroke="white" stroke-width="3"/><text text-anchor="middle" fill="white" y="7" font-size="20" font-weight="bold">${t.type[0]}</text><text x="${t.x>80?-26:26}" text-anchor="${t.x>80?'end':'start'}" y="${t.id==="b"?48:-8}" font-size="18" stroke="white" stroke-width="5" paint-order="stroke" fill="#142e48" font-weight="bold">${t.code}</text></g>`}
+if(s&&!ed)svg+=`<g transform="translate(${10*s.x} ${10*s.y})"><circle r="${mode==='GPS'?50:27}" fill="#167bff33" stroke="#1569c7" stroke-width="3"/><circle r="14" fill="#1665c2" stroke="white" stroke-width="4"/><rect x="-76" y="-63" width="152" height="34" rx="8" fill="#143752"/><text text-anchor="middle" y="-40" font-size="18" fill="white">${mode==='Beacon'?'Approx. zone':'You are here'}</text></g>`
+canvas.innerHTML=svg+'</svg>';let v=canvas.firstChild,W=1000/scale,H=600/scale;v.setAttribute('viewBox',[Math.max(0,Math.min(1000-W,(a?.x??50)*10-W/2)),Math.max(0,Math.min(600-H,(a?.y??30)*10-H/2)),W,H].join(' '))
+let label=x=>'<div class="eyebrow">'+x+'</div>',loc=t=>t.location+' · Floor 1',distance=t=>s?' · '+Math.round(Math.hypot(s.x-t.x,s.y-t.y))+' m direct':'',btn=(title,action,c='')=>`<button class="${c}" onclick="${action}">${title}</button>`,html=''
+if(state==='list'){let q=query.value.toLowerCase().trim(),rank=t=>Math.min(...[t.name,t.code,t.type,t.location,t.erpId,...t.keywords].map(x=>x.toLowerCase()).map(x=>x===q?0:x.startsWith(q)?1:x.includes(q)?2:3)),items=assets.filter(t=>rank(t)<3).sort((x,y)=>rank(x)-rank(y));html=label('Asset directory')+'<h1>'+items.length+' results</h1>'+(items.map(t=>btn(t.code+' · '+t.type+'<small>'+t.name+'<br>'+loc(t)+distance(t)+'</small>',"choose('"+t.id+"')",'item')).join('')||'<p>Try a shorter code or clear your search.</p>')}
+if(state==='detail'&&a)html=label(a.type+' / '+a.erpId)+'<h1>'+a.code+'</h1><p>'+a.name+'</p><div class="note"><b>'+a.code+' · '+loc(a)+'</b></div>'+(s?'<p>'+distance(a).slice(3)+' from your location</p>':'<p>Choose a starting point when you’re ready for directions.</p>')+btn('Take me there →','take()','primary')+btn('Show on map','scale=1.6;draw()')+btn('Return to results',"go('list')")
+if(state==='location')html=label('Starting point')+'<h1>Where are you?</h1><p>Choose the sign closest to you.</p>'+assets.filter(t=>t.type==='Checkpoint').map(t=>btn(t.name+' · '+t.code,"check('"+t.id+"','Manual')",'item')).join('')+btn('Simulate QR · D-01',"check('d','Manual')")+'<hr><b>GPS</b><small>Disabled (not installed)</small><br><b>Bluetooth</b><small>No mapped beacon in range</small><hr>'+label('Device simulations')+btn('Beacon · Aisle 14',"check('b','Beacon')")+btn('GPS · 5 m accuracy',"check('d','GPS')")+btn('Forget location',"check(null,'')")
+if(state==='route'&&s&&a)html=label('Walking directions')+'<h1>'+a.code+'</h1><p>'+s.name+' → '+a.name+'</p>'+(route?'<div class="metric">'+route[0]+' m</div><small>Along marked aisles</small>'+steps(route[1])+'<div class="note"><b>Approach point</b><br>'+loc(a)+'</div>':'<p>No open path. Choose another checkpoint.</p>')+btn('End directions',"go('detail')",'primary')
+if(ed)html=label('Editor preview')+'<h1>Floor 1</h1><p>floor.svg · 100 × 60 m</p><label>Editing layer<select onchange="layer=this.value;draw()">'+['Assets','Aisles','Beacons','Scale'].map(x=>'<option '+(x===layer?'selected':'')+'>'+x+'</option>').join('')+'</select></label><div class="note">'+({Assets:'8 assets · Select a pin to inspect it in the directory.',Aisles:'8 nodes · 8 links. Dashed lines represent walking paths.',Beacons:'B-14 · Aisle 14 · Major 1 / Minor 14',Scale:'1 metre = 10 drawing units. North is up.'})[layer]+'</div>'+btn(closed?'Reopen south link':'Close south link','closed=!closed;draw()')+'<hr><h2>Validation</h2><p>'+(closed?'South link closed. Test the detour via East gate.':'All approach points connected.')+'</p>'+btn('Preview employee map','clearAll()','primary')
+panel.innerHTML=html}
+draw()
+</script></html>

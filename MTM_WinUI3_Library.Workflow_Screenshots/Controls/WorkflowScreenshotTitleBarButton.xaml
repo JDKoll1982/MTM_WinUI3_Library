@@ -23,6 +23,15 @@
                 VerticalAlignment="Center"
                 Fill="{ThemeResource SystemFillColorCriticalBrush}"
                 Visibility="Collapsed" />
+            <Ellipse
+                x:Name="AutoActiveDot"
+                Width="8"
+                Height="8"
+                Margin="4,0,0,0"
+                VerticalAlignment="Center"
+                AutomationProperties.Name="Auto workflow active"
+                Fill="{ThemeResource SystemFillColorSuccessBrush}"
+                Visibility="Collapsed" />
         </StackPanel>
     </Button>
 </UserControl>
