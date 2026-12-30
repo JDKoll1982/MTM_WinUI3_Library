@@ -327,6 +327,194 @@ public sealed class Service_WorkflowScreenshotTriggerDetectionTests
     }
 
     [Fact]
+    public void ExplainMatch_ShouldPreferExactWorkflow_WhenNoExistingFolder()
+    {
+        using var temp = new TempDirectory();
+        var repoRoot = WriteConfig(temp, """
+            {
+              "workflows": [
+                {
+                  "name": "Receiving By Receiver",
+                  "triggers": [ { "kind": "hostCall", "value": "Receiving - By Receiver" } ]
+                },
+                {
+                  "name": "Receiving Labels",
+                  "triggers": [ { "kind": "hostCall", "value": "Receiving - *" } ]
+                }
+              ]
+            }
+            """);
+        var detector = CreateDetector();
+        var config = Load(temp, repoRoot);
+
+        var explanation = detector.ExplainMatch(
+            repoRoot,
+            config,
+            new Model_WorkflowScreenshotTriggerSignal(
+                Enum_WorkflowScreenshotTriggerKind.HostCall,
+                "Receiving - By Receiver"));
+
+        explanation.Match.Should().NotBeNull();
+        explanation.Match!.WorkflowName.Should().Be("Receiving By Receiver");
+        explanation.IsExact.Should().BeTrue();
+        explanation.Pattern.Should().Be("Receiving - By Receiver");
+        explanation.Skipped.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void ExplainMatch_ShouldReportSkippedExactAndWildcardAlternative_WhenExactFolderExists()
+    {
+        using var temp = new TempDirectory();
+        var repoRoot = WriteConfig(temp, """
+            {
+              "workflows": [
+                {
+                  "name": "Receiving By Receiver",
+                  "triggers": [ { "kind": "hostCall", "value": "Receiving - By Receiver" } ]
+                },
+                {
+                  "name": "Receiving Labels",
+                  "triggers": [ { "kind": "hostCall", "value": "Receiving - *" } ]
+                }
+              ]
+            }
+            """);
+        var workspace = new Service_WorkflowScreenshotWorkspace();
+        Directory.CreateDirectory(workspace.GetPaths(repoRoot, "Receiving By Receiver").WorkflowDirectory);
+        var detector = CreateDetector();
+        var config = Load(temp, repoRoot);
+
+        var explanation = detector.ExplainMatch(
+            repoRoot,
+            config,
+            new Model_WorkflowScreenshotTriggerSignal(
+                Enum_WorkflowScreenshotTriggerKind.HostCall,
+                "Receiving - By Receiver"));
+
+        explanation.Match.Should().NotBeNull();
+        explanation.Match!.WorkflowName.Should().Be("Receiving Labels");
+        explanation.IsWildcard.Should().BeTrue();
+        explanation.Pattern.Should().Be("Receiving - *");
+        explanation.Skipped.Should().ContainSingle(item =>
+            item.WorkflowName == "Receiving By Receiver"
+            && item.FolderExists
+            && item.Trigger.Value == "Receiving - By Receiver");
+    }
+
+    [Fact]
+    public void ExplainMatch_ShouldReportFallbackReason_WhenNoWorkflowMatches()
+    {
+        using var temp = new TempDirectory();
+        var repoRoot = WriteConfig(temp);
+        var detector = CreateDetector();
+        var config = Load(temp, repoRoot);
+
+        var explanation = detector.ExplainMatch(
+            repoRoot,
+            config,
+            new Model_WorkflowScreenshotTriggerSignal(
+                Enum_WorkflowScreenshotTriggerKind.HostCall,
+                "Unknown.Start"));
+
+        explanation.Match.Should().BeNull();
+        explanation.FallbackReason.Should().Contain("No workflow trigger matched");
+    }
+
+    [Fact]
+    public void MatchRecentWithExplanation_ShouldNotReuseOlderMatch_WhenLatestNavigationIsUnrelated()
+    {
+        using var temp = new TempDirectory();
+        var repoRoot = WriteConfig(temp, """
+            {
+              "workflows": [
+                {
+                  "name": "Orders Guided",
+                  "triggers": [ { "kind": "pageNavigation", "value": "OrdersPage" } ]
+                }
+              ]
+            }
+            """);
+        var detector = CreateDetector();
+        var config = Load(temp, repoRoot);
+        Model_WorkflowScreenshotTriggerSignal[] recentSignals =
+        [
+            new(Enum_WorkflowScreenshotTriggerKind.PageNavigation, "OrdersPage"),
+            new(Enum_WorkflowScreenshotTriggerKind.PageNavigation, "AppDocumentation"),
+        ];
+
+        var explanation = detector.MatchRecentWithExplanation(repoRoot, config, recentSignals);
+
+        explanation.Match.Should().BeNull();
+        explanation.FallbackReason.Should().Contain("AppDocumentation");
+    }
+
+    [Fact]
+    public void ExplainMatch_ShouldTreatAliasFolderAsOccupied()
+    {
+        using var temp = new TempDirectory();
+        var repoRoot = WriteConfig(temp, """
+            {
+              "workflows": [
+                {
+                  "name": "New Workflow Name",
+                  "id": "orders-guided",
+                  "aliases": [ "Old Workflow Name" ],
+                  "triggers": [ { "kind": "hostCall", "value": "Orders.Start" } ]
+                }
+              ]
+            }
+            """);
+        var workspace = new Service_WorkflowScreenshotWorkspace();
+        Directory.CreateDirectory(workspace.GetPaths(repoRoot, "Old Workflow Name").WorkflowDirectory);
+        var detector = CreateDetector();
+        var config = Load(temp, repoRoot);
+
+        var explanation = detector.ExplainMatch(
+            repoRoot,
+            config,
+            new Model_WorkflowScreenshotTriggerSignal(
+                Enum_WorkflowScreenshotTriggerKind.HostCall,
+                "Orders.Start"));
+
+        explanation.Match.Should().BeNull();
+        explanation.Skipped.Should().ContainSingle(item =>
+            item.WorkflowName == "New Workflow Name"
+            && item.WorkflowId == "orders-guided"
+            && item.FolderExists);
+        detector.SelectInitialWorkflow(repoRoot, config).Should().BeNull();
+    }
+
+    [Fact]
+    public void ConfigStore_ShouldCacheUntilForcedOrFileStampChanges()
+    {
+        using var temp = new TempDirectory();
+        var repoRoot = WriteConfig(temp, """
+            { "workflows": [ { "name": "Flow A", "triggers": [ { "kind": "hostCall", "value": "Start" } ] } ] }
+            """);
+        var store = new Service_WorkflowScreenshotTriggerConfigStore();
+        var first = store.Load(repoRoot);
+        first.Config.Workflows[0].Name.Should().Be("Flow A");
+        var path = first.ConfigPath;
+        var stamp = File.GetLastWriteTimeUtc(path);
+        File.WriteAllText(path, """
+            { "workflows": [ { "name": "Flow B", "triggers": [ { "kind": "hostCall", "value": "Start" } ] } ] }
+            """);
+        File.SetLastWriteTimeUtc(path, stamp);
+
+        store.Load(repoRoot).Config.Workflows[0].Name.Should().Be("Flow A");
+        store.Load(repoRoot, forceRefresh: true).Config.Workflows[0].Name.Should().Be("Flow B");
+
+        File.WriteAllText(path, """
+            { "workflows": [ { "name": "Flow C", "triggers": [ { "kind": "hostCall", "value": "Start" } ] } ] }
+            """);
+        File.SetLastWriteTimeUtc(path, stamp.AddMinutes(1));
+        store.Load(repoRoot).Config.Workflows[0].Name.Should().Be("Flow C");
+
+        store.Refresh();
+        store.Load(repoRoot).Config.Workflows[0].Name.Should().Be("Flow C");
+    }
+
+    [Fact]
     public void History_ShouldRecordOnlyContextSignals_AndKeepNewestWithinCapacity()
     {
         var history = new Service_WorkflowScreenshotTriggerSignalHistory(capacity: 3);

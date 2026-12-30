@@ -79,17 +79,24 @@ Reusable WinUI 3 libraries shared across MTM desktop applications.
 ## Capture behaviour
 
 - **Top-bar button / Start-Stop hotkey:** opens the initialize window. Enter a file-name-safe workflow
-  name and select **Start Capture**. An existing workflow name is rejected; use **Start Over** to
-  permanently delete that workflow's folder and restart at step 1.
-- **Initial capture:** step 1 is taken shortly after the session starts (trigger `SessionStart`).
+  name and select **Start Capture**. If the name already exists, use **Start new take** to keep the
+  previous run and start the next free ` - Take N` folder, or **Start Over** to permanently delete
+  that workflow's folder and restart at step 1.
+- **Initial capture:** step 1 is taken shortly after the session starts (trigger `SessionStart`). The
+  capture gate stays held through the initial delay so a fast first step cannot reorder evidence.
 - **Automatic capture:** after a UI change settles (`AutoCaptureSettleDelayMs`, default 700 ms), the
   app window is captured and compared with the previous capture. It is saved only when the changed-pixel
   percentage meets `AutoCaptureMinimumChangePercent` (default 1.5%). Trigger `UiChange`.
-- **Explicit step API:** `NotifyWorkflowStepAsync` captures after a short settle (trigger `WorkflowStep`);
-  passing `isWorkflowComplete: true` stops the session after capturing.
+- **Explicit step API:** `NotifyWorkflowStepAsync` captures after a short settle (trigger `WorkflowStep`).
+  A final step (`isWorkflowComplete: true`) bypasses the change threshold, records `completion:
+  "completed"` and `workflowCompletedAtUtc` only after the frame is saved, then stops. If that capture
+  is unavailable or fails, the session stays open with **Retry final step** and **Finish incomplete**.
+  Stopping manually without a completed final step records `completion: "incomplete"`.
 - **Manual capture:** `Capture Now` hotkey (default `Ctrl+Shift+F9`) or the **Capture Now** button in the
   active initialize window captures immediately (trigger `Manual`).
 - **Stop:** `Start / Stop` hotkey (default `Ctrl+Shift+F10`) or **Stop Capture** ends the session.
+- **Session generations:** delayed work from an earlier session cannot save to or close a newer
+  session; raw PNGs are written through temporary files and promoted atomically.
 - Hotkey registration failures (for example another app owns the chord) are reported in the settings
   page status and in the initialize window.
 
@@ -99,8 +106,9 @@ Everything is written under the resolved repo root:
 
 ```text
 docs/Tutorial Screenshots/{WorkflowName}/
-  {WorkflowName}.json                 # manifest: workflow, app, timestamps, steps
+  {WorkflowName}.json                 # manifest: workflow, app, timestamps, completion, steps
   {WorkflowName}.annotations.json     # agent-authored markup spec (written separately)
+  {WorkflowName}.review.json          # review sidecar: choices, alt text, blocking issues
   raw/
     {WorkflowName}-001.png
     {WorkflowName}-002.png
@@ -111,7 +119,10 @@ docs/Tutorial Screenshots/{WorkflowName}/
 ```
 
 The manifest records each step's number, file name, UTC timestamp, trigger
-(`SessionStart`, `WorkflowStep`, `UiChange`, `Manual`), optional step name, and window title.
+(`SessionStart`, `WorkflowStep`, `UiChange`, `Manual`), optional step name, and window title. It
+also stores `completion` (`inProgress`, `completed`, `incomplete`) and keeps
+`workflowCompletedAtUtc` separate from `endedAtUtc`. Opening a workflow for review removes stale
+`raw/*.tmp` files and moves manifest-unlisted PNGs to `raw/unmatched/` without deleting bytes.
 
 ## Repo auto-detection
 
@@ -150,8 +161,15 @@ remembered per repository root in `settings.json`. When it is on, the library re
   stepping through a workflow still proposes the matching workflow.
 - **Suggest-only:** the detected workflow name is prefilled and the name field is read-only while
   auto-detection is active. Capture still starts only when you click **Start Capture**.
-- **Existing workflows are skipped:** a configured workflow whose folder already exists is never
-  detected; the next matching available workflow is proposed instead.
+- **Existing workflows are skipped:** a configured workflow whose folder (or any `aliases` folder)
+  already exists is never detected; the next matching available workflow is proposed instead.
+  Optional `id` keeps an identity stable across display-name changes.
+- **Why this name?:** a match explanation shows origin, signal value, exact or wildcard pattern,
+  skipped occupied names and fallback reason. An occupied exact match offers **Start new take** (a
+  fresh normalized ` - Take N` name) and a labeled wildcard alternative via **Use wildcard match**.
+  A newer unrelated `pageNavigation` clears an older suggestion instead of leaving stale context.
+- **Caching:** the trigger config is cached by root, output path and file modification stamp;
+  `Refresh()` forces reload.
 - **Fallback:** when no recent signal matches, the first configured workflow whose folder does not
   exist is proposed. When the repo has no `workflow-triggers.json`, the file is invalid, or every
   configured workflow already exists, the name field becomes editable for manual naming.
@@ -196,6 +214,20 @@ Raw captures are intentionally unmarked. After a workflow run:
    dotnet run --project MTM_WinUI3_Library.Workflow_Screenshots.Cli -- validate --workflow-dir "<workflow dir>"
    dotnet run --project MTM_WinUI3_Library.Workflow_Screenshots.Cli -- render --workflow-dir "<workflow dir>"
    ```
+
+`validate` and `render` share one preflight covering schema version, decoded bounds, unique leaf
+output names, crop and annotation geometry, caption extents and zoom targets. Any zoom source or
+destination that overlaps a redaction mask is rejected before output. `render` composes insets from
+an opaque sanitized intermediate, applies a final solid-mask pass and stages the full batch before
+promoting outputs, so a failed image leaves existing annotated files unchanged. Raw files are never
+modified.
+
+4. Review a run with **Open previous run** in the initialize window or by calling
+   `Service_WorkflowScreenshotReview.Load(workflowDirectory)`. The review surface shows original and
+   rendered frames at fit or actual size, records choices in `{WorkflowName}.review.json` keyed by
+   the raw source SHA-256, enforces alt text on selected frames, and exposes blocking issues.
+   Missing completion is a warning for excerpts and blocks a full-workflow claim until completion
+   evidence is recorded.
 
 See [`docs/annotation-spec.md`](docs/annotation-spec.md) for the full spec and an example, and
 [`docs/examples/annotations.example.json`](docs/examples/annotations.example.json) for a ready-to-edit sample.

@@ -23,6 +23,11 @@ public sealed class Model_WorkflowScreenshotManifest
 
     public DateTimeOffset? EndedAtUtc { get; set; }
 
+    public Enum_WorkflowScreenshotWorkflowCompletion Completion { get; set; } =
+        Enum_WorkflowScreenshotWorkflowCompletion.InProgress;
+
+    public DateTimeOffset? WorkflowCompletedAtUtc { get; set; }
+
     public string RepoRoot { get; set; } = string.Empty;
 
     public string OutputFolderRelativePath { get; set; } = string.Empty;

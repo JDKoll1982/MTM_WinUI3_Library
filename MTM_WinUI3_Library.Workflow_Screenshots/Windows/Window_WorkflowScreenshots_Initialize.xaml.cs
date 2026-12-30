@@ -1,17 +1,21 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using MTM_WinUI3_Library.Workflow_Screenshots.Core.Services;
 using MTM_WinUI3_Library.Workflow_Screenshots.ViewModels;
 
 namespace MTM_WinUI3_Library.Workflow_Screenshots.Windows;
 
 public sealed partial class Window_WorkflowScreenshots_Initialize : Window
 {
+    private Window_WorkflowScreenshots_Review? _reviewWindow;
+
     public Window_WorkflowScreenshots_Initialize(ViewModel_WorkflowScreenshots_Initialize viewModel)
     {
         ViewModel = viewModel;
         InitializeComponent();
         Title = "Workflow Screenshots";
         ViewModel.SessionStarted += OnSessionStarted;
+        ViewModel.ReviewRequested += OnReviewRequested;
         Closed += OnClosed;
     }
 
@@ -20,6 +24,29 @@ public sealed partial class Window_WorkflowScreenshots_Initialize : Window
     private void OnSessionStarted(object? sender, EventArgs e)
     {
         Close();
+    }
+
+    private void OnReviewRequested(object? sender, string workflowDirectory)
+    {
+        if (_reviewWindow is not null)
+        {
+            _reviewWindow.Activate();
+            return;
+        }
+
+        var reviewViewModel = new ViewModel_WorkflowScreenshots_Review(
+            new Service_WorkflowScreenshotReview(),
+            workflowDirectory);
+        var window = new Window_WorkflowScreenshots_Review(reviewViewModel);
+        _reviewWindow = window;
+        window.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_reviewWindow, window))
+            {
+                _reviewWindow = null;
+            }
+        };
+        window.Activate();
     }
 
     private async void OnStartClick(object sender, RoutedEventArgs e)
@@ -35,6 +62,31 @@ public sealed partial class Window_WorkflowScreenshots_Initialize : Window
     private async void OnStopClick(object sender, RoutedEventArgs e)
     {
         await ViewModel.StopAsync();
+    }
+
+    private async void OnRetryFinalStepClick(object sender, RoutedEventArgs e)
+    {
+        await ViewModel.RetryFinalStepAsync();
+    }
+
+    private async void OnFinishIncompleteClick(object sender, RoutedEventArgs e)
+    {
+        await ViewModel.FinishIncompleteAsync();
+    }
+
+    private async void OnStartNewTakeClick(object sender, RoutedEventArgs e)
+    {
+        await ViewModel.StartNewTakeAsync();
+    }
+
+    private void OnOpenPreviousRunClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.OpenPreviousRun();
+    }
+
+    private void OnUseBroaderMatchClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.UseBroaderMatch();
     }
 
     private async void OnStartOverClick(object sender, RoutedEventArgs e)
@@ -69,6 +121,7 @@ public sealed partial class Window_WorkflowScreenshots_Initialize : Window
     private void OnClosed(object sender, WindowEventArgs args)
     {
         ViewModel.SessionStarted -= OnSessionStarted;
+        ViewModel.ReviewRequested -= OnReviewRequested;
         Closed -= OnClosed;
         ViewModel.Dispose();
     }

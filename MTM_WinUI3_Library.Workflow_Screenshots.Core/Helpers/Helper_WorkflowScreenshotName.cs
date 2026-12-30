@@ -82,6 +82,58 @@ public static class Helper_WorkflowScreenshotName
 
     public static bool IsValid(string? input) => TryNormalize(input, out _, out _);
 
+    /// <summary>
+    /// Returns the requested name when it is available; otherwise returns the first available
+    /// "Name - Take N" variation so a new take never needs a destructive restart.
+    /// </summary>
+    public static bool TryGetAvailableTakeName(
+        string? requestedName,
+        Func<string, bool> exists,
+        out string candidate)
+    {
+        ArgumentNullException.ThrowIfNull(exists);
+        candidate = string.Empty;
+        if (!TryNormalize(requestedName, out var normalized, out _))
+        {
+            return false;
+        }
+
+        if (!exists(normalized))
+        {
+            candidate = normalized;
+            return true;
+        }
+
+        var root = normalized;
+        var nextTake = 2;
+        const string takeMarker = " - Take ";
+        var markerIndex = normalized.LastIndexOf(takeMarker, StringComparison.OrdinalIgnoreCase);
+        if (markerIndex > 0
+            && int.TryParse(normalized[(markerIndex + takeMarker.Length)..], NumberStyles.None, CultureInfo.InvariantCulture, out var existingTake)
+            && existingTake >= 2)
+        {
+            root = normalized[..markerIndex];
+            nextTake = existingTake + 1;
+        }
+
+        for (var take = nextTake; take < 10000; take++)
+        {
+            var suffix = $"{takeMarker}{take.ToString(CultureInfo.InvariantCulture)}";
+            var maxRootLength = MaxWorkflowNameLength - suffix.Length;
+            var trimmedRoot = root.Length > maxRootLength
+                ? root[..maxRootLength].TrimEnd(' ', '.')
+                : root;
+            var name = trimmedRoot + suffix;
+            if (TryNormalize(name, out var available, out _) && !exists(available))
+            {
+                candidate = available;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static string GetStepFileName(string workflowName, int stepNumber, int padding = 3)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(workflowName);
@@ -93,4 +145,6 @@ public static class Helper_WorkflowScreenshotName
     public static string GetManifestFileName(string workflowName) => $"{workflowName}.json";
 
     public static string GetAnnotationSpecFileName(string workflowName) => $"{workflowName}.annotations.json";
+
+    public static string GetReviewSidecarFileName(string workflowName) => $"{workflowName}.review.json";
 }

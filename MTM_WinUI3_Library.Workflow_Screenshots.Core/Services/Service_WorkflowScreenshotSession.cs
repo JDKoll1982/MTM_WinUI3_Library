@@ -133,8 +133,7 @@ public sealed class Service_WorkflowScreenshotSession
             stepNumber,
             _stepPadding);
         var filePath = Path.Combine(Paths.RawDirectory, fileName);
-
-        File.WriteAllBytes(filePath, pngBytes);
+        WriteFileAtomically(filePath, pngBytes);
 
         var step = new Model_WorkflowScreenshotStep
         {
@@ -151,11 +150,42 @@ public sealed class Service_WorkflowScreenshotSession
         return new Model_WorkflowScreenshotCaptureResult(step, filePath);
     }
 
+    /// <summary>
+    /// Records workflow completion independently from the session end timestamp.
+    /// </summary>
+    public void MarkWorkflowCompleted()
+    {
+        if (Manifest is null)
+        {
+            return;
+        }
+
+        Manifest.Completion = Enum_WorkflowScreenshotWorkflowCompletion.Completed;
+        Manifest.WorkflowCompletedAtUtc = _timeProvider.GetUtcNow();
+        SaveManifest();
+    }
+
+    public void MarkWorkflowIncomplete()
+    {
+        if (Manifest is null)
+        {
+            return;
+        }
+
+        Manifest.Completion = Enum_WorkflowScreenshotWorkflowCompletion.Incomplete;
+        SaveManifest();
+    }
+
     public void Stop()
     {
         if (Manifest is null)
         {
             return;
+        }
+
+        if (Manifest.Completion == Enum_WorkflowScreenshotWorkflowCompletion.InProgress)
+        {
+            Manifest.Completion = Enum_WorkflowScreenshotWorkflowCompletion.Incomplete;
         }
 
         Manifest.EndedAtUtc = _timeProvider.GetUtcNow();
@@ -170,6 +200,36 @@ public sealed class Service_WorkflowScreenshotSession
 
         Manifest = null;
         Paths = null;
+    }
+
+    private static void WriteFileAtomically(string filePath, byte[] bytes)
+    {
+        var directory = Path.GetDirectoryName(filePath);
+        if (!string.IsNullOrEmpty(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        var tempPath = filePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllBytes(tempPath, bytes);
+            File.Move(tempPath, filePath, overwrite: true);
+        }
+        finally
+        {
+            try
+            {
+                if (File.Exists(tempPath))
+                {
+                    File.Delete(tempPath);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Best-effort cleanup of a partially written temporary file.
+            }
+        }
     }
 
     private void SaveManifest()

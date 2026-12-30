@@ -9,6 +9,9 @@ namespace MTM_WinUI3_Library.Workflow_Screenshots.Core.Services;
 /// </summary>
 public sealed class Service_WorkflowScreenshotTriggerConfigStore
 {
+    private readonly object _cacheSync = new();
+    private readonly Dictionary<string, CachedEntry> _cache = new(StringComparer.OrdinalIgnoreCase);
+
     public string GetConfigPath(string repoRoot, string? outputFolderRelativePath = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(repoRoot);
@@ -16,9 +19,19 @@ public sealed class Service_WorkflowScreenshotTriggerConfigStore
         return Path.Combine(Path.GetFullPath(repoRoot), relative, Model_WorkflowScreenshotTriggerConfig.FileName);
     }
 
+    /// <summary>Clears the cached config so the next load rereads from disk.</summary>
+    public void Refresh()
+    {
+        lock (_cacheSync)
+        {
+            _cache.Clear();
+        }
+    }
+
     public Model_WorkflowScreenshotTriggerConfigLoadResult Load(
         string? repoRoot,
-        string? outputFolderRelativePath = null)
+        string? outputFolderRelativePath = null,
+        bool forceRefresh = false)
     {
         if (string.IsNullOrWhiteSpace(repoRoot))
         {
@@ -43,6 +56,44 @@ public sealed class Service_WorkflowScreenshotTriggerConfigStore
                 ex.Message);
         }
 
+        var stamp = GetFileStamp(path);
+        if (!forceRefresh)
+        {
+            lock (_cacheSync)
+            {
+                if (_cache.TryGetValue(path, out var cached) && cached.Stamp == stamp)
+                {
+                    return cached.Result;
+                }
+            }
+        }
+
+        var result = LoadFromDisk(path);
+        lock (_cacheSync)
+        {
+            _cache[path] = new CachedEntry(stamp, result);
+        }
+
+        return result;
+    }
+
+    private static string GetFileStamp(string path)
+    {
+        try
+        {
+            var info = new FileInfo(path);
+            return info.Exists
+                ? $"{info.LastWriteTimeUtc.Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture)}:{info.Length.ToString(System.Globalization.CultureInfo.InvariantCulture)}"
+                : "missing";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return "missing";
+        }
+    }
+
+    private static Model_WorkflowScreenshotTriggerConfigLoadResult LoadFromDisk(string path)
+    {
         if (!File.Exists(path))
         {
             return new Model_WorkflowScreenshotTriggerConfigLoadResult(
@@ -79,4 +130,6 @@ public sealed class Service_WorkflowScreenshotTriggerConfigStore
                 ex.Message);
         }
     }
+
+    private sealed record CachedEntry(string Stamp, Model_WorkflowScreenshotTriggerConfigLoadResult Result);
 }

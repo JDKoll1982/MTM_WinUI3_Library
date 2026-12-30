@@ -148,5 +148,108 @@ public sealed class Service_WorkflowScreenshotSessionTests
             File.ReadAllText(paths.ManifestFilePath),
             WorkflowScreenshotJson.Options);
         manifest!.EndedAtUtc.Should().Be(time.UtcNow);
+        manifest.Completion.Should().Be(Enum_WorkflowScreenshotWorkflowCompletion.Incomplete);
+        manifest.WorkflowCompletedAtUtc.Should().BeNull();
+    }
+
+    [Fact]
+    public void MarkWorkflowCompleted_ShouldKeepCompletionTimestampSeparateFromEndedAt()
+    {
+        using var temp = new TempDirectory();
+        var (session, workspace, time) = CreateSession();
+        session.Start(temp.Path, "TestApp", "Receiving Guided");
+        var paths = workspace.GetPaths(temp.Path, "Receiving Guided");
+        var completionTime = time.UtcNow.AddMinutes(1);
+        var endTime = time.UtcNow.AddMinutes(2);
+
+        time.UtcNow = completionTime;
+        session.MarkWorkflowCompleted();
+        time.UtcNow = endTime;
+        session.Stop();
+
+        var manifest = JsonSerializer.Deserialize<Model_WorkflowScreenshotManifest>(
+            File.ReadAllText(paths.ManifestFilePath),
+            WorkflowScreenshotJson.Options);
+        manifest!.Completion.Should().Be(Enum_WorkflowScreenshotWorkflowCompletion.Completed);
+        manifest.WorkflowCompletedAtUtc.Should().Be(completionTime);
+        manifest.EndedAtUtc.Should().Be(endTime);
+    }
+
+    [Fact]
+    public void SaveCapture_ShouldLeaveNoTemporaryFilesInRawFolder()
+    {
+        using var temp = new TempDirectory();
+        var (session, workspace, _) = CreateSession();
+        session.Start(temp.Path, "TestApp", "Receiving Guided");
+        var paths = workspace.GetPaths(temp.Path, "Receiving Guided");
+        var png = TestImages.CreatePng(20, 10, SkiaSharp.SKColors.White);
+
+        var saved = session.SaveCapture(png, Enum_WorkflowScreenshotCaptureTrigger.Manual, "Manual capture");
+
+        saved.Should().NotBeNull();
+        Directory.GetFiles(paths.RawDirectory, "*.tmp").Should().BeEmpty();
+        File.ReadAllBytes(saved!.FilePath).Should().Equal(png);
+    }
+
+    [Fact]
+    public void ReconcileRawFiles_ShouldRemoveTempAndPreserveUnmatchedFilesUnderUnmatched()
+    {
+        using var temp = new TempDirectory();
+        var (session, workspace, _) = CreateSession();
+        session.Start(temp.Path, "TestApp", "Receiving Guided");
+        var paths = workspace.GetPaths(temp.Path, "Receiving Guided");
+        var png = TestImages.CreatePng(20, 10, SkiaSharp.SKColors.White);
+        var saved = session.SaveCapture(png, Enum_WorkflowScreenshotCaptureTrigger.Manual, "Manual capture");
+        var interruptedTemp = Path.Combine(paths.RawDirectory, "Receiving Guided-002.png.abc.tmp");
+        File.WriteAllBytes(interruptedTemp, [1, 2, 3]);
+        var orphan = Path.Combine(paths.RawDirectory, "Receiving Guided-099.png");
+        var orphanBytes = new byte[] { 9, 8, 7, 6 };
+        File.WriteAllBytes(orphan, orphanBytes);
+
+        var result = workspace.ReconcileRawFiles(temp.Path, "Receiving Guided");
+
+        result.RemovedTempFiles.Should().Be(1);
+        result.MovedUnmatchedFiles.Should().Be(1);
+        result.MissingManifestFiles.Should().BeEmpty();
+        File.Exists(interruptedTemp).Should().BeFalse();
+        File.Exists(orphan).Should().BeFalse();
+        File.Exists(saved!.FilePath).Should().BeTrue();
+        var movedPath = Path.Combine(paths.RawDirectory, "unmatched", "Receiving Guided-099.png");
+        File.Exists(movedPath).Should().BeTrue();
+        File.ReadAllBytes(movedPath).Should().Equal(orphanBytes);
+    }
+
+    [Fact]
+    public void ReconcileRawFiles_ShouldReportMissingManifestFiles_WithoutDeletingManifest()
+    {
+        using var temp = new TempDirectory();
+        var (session, workspace, _) = CreateSession();
+        session.Start(temp.Path, "TestApp", "Receiving Guided");
+        var paths = workspace.GetPaths(temp.Path, "Receiving Guided");
+        var saved = session.SaveCapture(
+            TestImages.CreatePng(20, 10, SkiaSharp.SKColors.White),
+            Enum_WorkflowScreenshotCaptureTrigger.Manual,
+            "Manual capture")!;
+        File.Delete(saved.FilePath);
+
+        var result = workspace.ReconcileRawFiles(temp.Path, "Receiving Guided");
+
+        result.MissingManifestFiles.Should().Contain(saved.Step.FileName);
+        session.StepCount.Should().Be(1);
+    }
+
+    [Fact]
+    public void SuggestAvailableWorkflowName_ShouldReturnNextFreeTakeName()
+    {
+        using var temp = new TempDirectory();
+        var workspace = new Service_WorkflowScreenshotWorkspace();
+
+        workspace.SuggestAvailableWorkflowName(temp.Path, "Receiving Guided").Should().Be("Receiving Guided");
+
+        Directory.CreateDirectory(workspace.GetPaths(temp.Path, "Receiving Guided").WorkflowDirectory);
+        workspace.SuggestAvailableWorkflowName(temp.Path, "Receiving Guided").Should().Be("Receiving Guided - Take 2");
+
+        Directory.CreateDirectory(workspace.GetPaths(temp.Path, "Receiving Guided - Take 2").WorkflowDirectory);
+        workspace.SuggestAvailableWorkflowName(temp.Path, "Receiving Guided - Take 2").Should().Be("Receiving Guided - Take 3");
     }
 }

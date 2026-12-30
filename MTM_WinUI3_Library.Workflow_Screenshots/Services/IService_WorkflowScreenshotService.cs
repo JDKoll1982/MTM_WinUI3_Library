@@ -16,6 +16,14 @@ public interface IService_WorkflowScreenshotService
 
     string? LastError { get; }
 
+    Enum_WorkflowScreenshotCaptureOutcome? LastStepOutcome { get; }
+
+    bool HasPendingWorkflowCompletion { get; }
+
+    string? PendingWorkflowCompletionStepName { get; }
+
+    Model_WorkflowScreenshotCaptureResult? LastSavedCapture { get; }
+
     string HotkeyStatus { get; }
 
     Model_WorkflowScreenshotSettings CurrentSettings { get; }
@@ -46,6 +54,16 @@ public interface IService_WorkflowScreenshotService
 
     /// <summary>Explicit step hook for host workflows; pass <c>true</c> for the final step to auto-stop.</summary>
     Task NotifyWorkflowStepAsync(string stepName, bool isWorkflowComplete = false);
+
+    /// <summary>
+    /// Retries a final workflow step whose capture failed, was unavailable, or was below threshold.
+    /// </summary>
+    Task<Model_WorkflowScreenshotStepOutcome> RetryFinalStepAsync();
+
+    /// <summary>
+    /// Ends an active session without marking the workflow complete; EndedAtUtc is still recorded.
+    /// </summary>
+    Task FinishWorkflowIncompleteAsync();
 
     /// <summary>
     /// Reports a workflow-start signal so the initialize window can auto-detect the workflow from

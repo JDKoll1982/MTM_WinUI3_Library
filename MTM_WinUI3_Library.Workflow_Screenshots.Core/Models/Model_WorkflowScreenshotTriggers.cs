@@ -26,9 +26,38 @@ public sealed class Model_WorkflowScreenshotTriggerConfig
 
 public sealed class Model_WorkflowScreenshotWorkflowTrigger
 {
+    /// <summary>Workflow folder and display name. New takes append " - Take N" to this name.</summary>
     public string Name { get; set; } = string.Empty;
 
+    /// <summary>Optional stable workflow identifier, separate from the display name.</summary>
+    public string? Id { get; set; }
+
+    /// <summary>Optional historical names that still count as this workflow's folder when present.</summary>
+    public List<string> Aliases { get; set; } = [];
+
     public List<Model_WorkflowScreenshotTrigger> Triggers { get; set; } = [];
+}
+
+public sealed record Model_WorkflowScreenshotSkippedWorkflow(
+    string WorkflowName,
+    string? WorkflowId,
+    Model_WorkflowScreenshotTrigger Trigger,
+    bool FolderExists);
+
+public sealed record Model_WorkflowScreenshotMatchExplanation(
+    Model_WorkflowScreenshotTriggerMatch? Match,
+    string? WorkflowId,
+    string Origin,
+    string? SignalValue,
+    string? Pattern,
+    IReadOnlyList<Model_WorkflowScreenshotSkippedWorkflow> Skipped,
+    string? FallbackReason)
+{
+    public bool IsWildcard =>
+        string.IsNullOrEmpty(Pattern)
+        || Pattern.IndexOfAny(['*', '?']) >= 0;
+
+    public bool IsExact => !IsWildcard;
 }
 
 public sealed class Model_WorkflowScreenshotTrigger

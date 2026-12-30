@@ -88,6 +88,40 @@ public sealed class CliApplicationTests
     }
 
     [Fact]
+    public void Run_ShouldReportSharedPreflightErrors_WhenSpecUnsafe()
+    {
+        using var temp = new TempDirectory();
+        var workflowFolder = temp.Combine("docs", "Tutorial Screenshots", "UnsafeFlow");
+        Directory.CreateDirectory(Path.Combine(workflowFolder, "raw"));
+        File.WriteAllBytes(Path.Combine(workflowFolder, "raw", "UnsafeFlow-001.png"), TestImages.CreatePng(200, 200, SKColors.Gray));
+        var spec = new Model_WorkflowScreenshotAnnotationSpec
+        {
+            SchemaVersion = 2,
+            Images =
+            [
+                new Model_WorkflowScreenshotImageAnnotation
+                {
+                    Source = "UnsafeFlow-001.png",
+                    Redactions = [new Model_WorkflowScreenshotRedaction { Box = new(20, 20, 60, 60), Mode = "solid" }],
+                    Zooms = [new Model_WorkflowScreenshotZoom { Source = new(40, 40, 20, 20), Target = new(120, 120, 40, 40) }],
+                },
+            ],
+        };
+        File.WriteAllText(
+            Path.Combine(workflowFolder, "UnsafeFlow.annotations.json"),
+            JsonSerializer.Serialize(spec, WorkflowScreenshotJson.Options));
+        var stdout = new StringWriter();
+        var stderr = new StringWriter();
+
+        var exitCode = CliApplication.Run(["validate", "--workflow-dir", workflowFolder], stdout, stderr);
+
+        exitCode.Should().Be(1);
+        stderr.ToString().Should().Contain("Unsupported schemaVersion 2");
+        stderr.ToString().Should().Contain("overlaps a redaction mask");
+        Directory.Exists(Path.Combine(workflowFolder, "annotated")).Should().BeFalse();
+    }
+
+    [Fact]
     public void Run_ShouldPrintHelp_WhenHelpArgumentProvided()
     {
         var stdout = new StringWriter();

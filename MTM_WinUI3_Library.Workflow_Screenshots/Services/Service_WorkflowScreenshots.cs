@@ -46,6 +46,10 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     private int _sessionGeneration;
     private bool _rootHandlersAttached;
     private string? _lastSignaledWindowTitle;
+    private Enum_WorkflowScreenshotCaptureOutcome? _lastStepOutcome;
+    private bool _hasPendingWorkflowCompletion;
+    private string? _pendingWorkflowCompletionStepName;
+    private Model_WorkflowScreenshotCaptureResult? _lastSavedCapture;
 
     public Service_WorkflowScreenshots(
         IService_WorkflowScreenshotSettingsStore settingsStore,
@@ -89,6 +93,14 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     public int ActiveStepCount => _session.StepCount;
 
     public string? LastError { get; private set; }
+
+    public Enum_WorkflowScreenshotCaptureOutcome? LastStepOutcome => _lastStepOutcome;
+
+    public bool HasPendingWorkflowCompletion => _hasPendingWorkflowCompletion;
+
+    public string? PendingWorkflowCompletionStepName => _pendingWorkflowCompletionStepName;
+
+    public Model_WorkflowScreenshotCaptureResult? LastSavedCapture => _lastSavedCapture;
 
     public Model_WorkflowScreenshotSettings CurrentSettings => _settings;
 
@@ -182,14 +194,15 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             return Model_WorkflowScreenshotSessionStartResult.Failed(resolution.Detail);
         }
 
+        if (_session.IsActive && !startOver)
+        {
+            return Model_WorkflowScreenshotSessionStartResult.Failed(
+                "A workflow screenshot session is already running. Stop it before starting another.");
+        }
+
+        var generation = ++_sessionGeneration;
         if (_session.IsActive)
         {
-            if (!startOver)
-            {
-                return Model_WorkflowScreenshotSessionStartResult.Failed(
-                    "A workflow screenshot session is already running. Stop it before starting another.");
-            }
-
             _session.Stop();
         }
 
@@ -211,8 +224,11 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         _lastCapturedPng = null;
         _lastObservedPng = null;
         LastError = null;
+        _lastStepOutcome = null;
+        _lastSavedCapture = null;
+        _hasPendingWorkflowCompletion = false;
+        _pendingWorkflowCompletionStepName = null;
         _initialCapturePending = true;
-        var generation = ++_sessionGeneration;
         RaiseStateChanged();
         _ = RunInitialCaptureAsync(generation);
         await Task.CompletedTask;
@@ -225,6 +241,8 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         CancelPendingAutoCapture();
         _initialCapturePending = false;
         _suppressObserver = true;
+        _hasPendingWorkflowCompletion = false;
+        _pendingWorkflowCompletionStepName = null;
         _session.Stop();
         _lastCapturedPng = null;
         _lastObservedPng = null;
@@ -240,12 +258,15 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             return false;
         }
 
+        var generation = _sessionGeneration;
         CancelPendingAutoCapture();
-        return await CaptureStepAsync(
+        var outcome = await CaptureStepAsync(
             Enum_WorkflowScreenshotCaptureTrigger.Manual,
             string.IsNullOrWhiteSpace(stepName) ? "Manual capture" : stepName,
             requireSignificantChange: false,
+            generation,
             CancellationToken.None);
+        return outcome.IsSaved;
     }
 
     public async Task NotifyWorkflowStepAsync(string stepName, bool isWorkflowComplete = false)
@@ -256,25 +277,94 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             return;
         }
 
-        CancelPendingAutoCapture();
-        await _captureGate.WaitAsync();
+        await ExecuteWorkflowStepAsync(stepName, isWorkflowComplete);
+    }
+
+    public Task<Model_WorkflowScreenshotStepOutcome> RetryFinalStepAsync()
+    {
+        if (!_session.IsActive
+            || !_hasPendingWorkflowCompletion
+            || string.IsNullOrWhiteSpace(_pendingWorkflowCompletionStepName))
+        {
+            return Task.FromResult(new Model_WorkflowScreenshotStepOutcome(
+                Enum_WorkflowScreenshotCaptureOutcome.Inactive,
+                null,
+                null));
+        }
+
+        return ExecuteWorkflowStepAsync(_pendingWorkflowCompletionStepName!, isWorkflowComplete: true);
+    }
+
+    public Task FinishWorkflowIncompleteAsync()
+    {
+        if (!_session.IsActive)
+        {
+            return Task.CompletedTask;
+        }
+
         try
         {
-            if (!_session.IsActive)
+            _session.MarkWorkflowIncomplete();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LastError = ex.Message;
+        }
+
+        return StopSessionAsync();
+    }
+
+    private async Task<Model_WorkflowScreenshotStepOutcome> ExecuteWorkflowStepAsync(
+        string stepName,
+        bool isWorkflowComplete)
+    {
+        var generation = _sessionGeneration;
+        if (!_session.IsActive)
+        {
+            return new Model_WorkflowScreenshotStepOutcome(
+                Enum_WorkflowScreenshotCaptureOutcome.Inactive,
+                null,
+                null);
+        }
+
+        CancelPendingAutoCapture();
+        Model_WorkflowScreenshotStepOutcome outcome;
+        try
+        {
+            await _captureGate.WaitAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            return new Model_WorkflowScreenshotStepOutcome(
+                Enum_WorkflowScreenshotCaptureOutcome.Canceled,
+                null,
+                null);
+        }
+
+        try
+        {
+            if (generation != _sessionGeneration || !_session.IsActive)
             {
-                return;
+                return new Model_WorkflowScreenshotStepOutcome(
+                    Enum_WorkflowScreenshotCaptureOutcome.Superseded,
+                    null,
+                    null);
             }
 
             await Task.Delay(WorkflowStepSettleDelay);
-            if (!_session.IsActive)
+            if (generation != _sessionGeneration || !_session.IsActive)
             {
-                return;
+                return new Model_WorkflowScreenshotStepOutcome(
+                    Enum_WorkflowScreenshotCaptureOutcome.Superseded,
+                    null,
+                    null);
             }
 
-            await CaptureStepCoreAsync(
+            outcome = await CaptureStepCoreAsync(
                 Enum_WorkflowScreenshotCaptureTrigger.WorkflowStep,
                 string.IsNullOrWhiteSpace(stepName) ? "Workflow step" : stepName,
-                requireSignificantChange: true,
+                requireSignificantChange: !isWorkflowComplete,
+                generation,
                 CancellationToken.None);
         }
         finally
@@ -282,10 +372,46 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             _captureGate.Release();
         }
 
-        if (isWorkflowComplete && _session.IsActive)
+        if (!isWorkflowComplete || generation != _sessionGeneration)
         {
-            await StopSessionAsync();
+            return outcome;
         }
+
+        if (outcome.IsSaved)
+        {
+            try
+            {
+                _session.MarkWorkflowCompleted();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                LastError = ex.Message;
+                outcome = new Model_WorkflowScreenshotStepOutcome(
+                    Enum_WorkflowScreenshotCaptureOutcome.Failed,
+                    outcome.Capture,
+                    ex.Message);
+                _lastStepOutcome = Enum_WorkflowScreenshotCaptureOutcome.Failed;
+            }
+
+            if (outcome.IsSaved)
+            {
+                _hasPendingWorkflowCompletion = false;
+                _pendingWorkflowCompletionStepName = null;
+                await StopSessionAsync();
+                return outcome;
+            }
+        }
+
+        if (_session.IsActive && generation == _sessionGeneration)
+        {
+            _hasPendingWorkflowCompletion = true;
+            _pendingWorkflowCompletionStepName = stepName;
+            LastError = outcome.Error
+                ?? "The final workflow step could not be captured. Retry it or finish incomplete.";
+            RaiseStateChanged();
+        }
+
+        return outcome;
     }
 
     public void NotifyWorkflowTrigger(Enum_WorkflowScreenshotTriggerKind kind, string? value = null)
@@ -370,22 +496,35 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
 
     private async Task RunInitialCaptureAsync(int generation)
     {
+        var gateAcquired = false;
         try
         {
+            await _captureGate.WaitAsync();
+            gateAcquired = true;
             await Task.Delay(InitialCaptureDelay);
             if (generation != _sessionGeneration || !_session.IsActive)
             {
                 return;
             }
 
-            await CaptureStepAsync(
+            await CaptureStepCoreAsync(
                 Enum_WorkflowScreenshotCaptureTrigger.SessionStart,
                 "Session start",
                 requireSignificantChange: false,
+                generation,
                 CancellationToken.None);
+        }
+        catch (OperationCanceledException)
+        {
+            // A canceled initial capture leaves the session active; the operator can capture manually.
         }
         finally
         {
+            if (gateAcquired)
+            {
+                _captureGate.Release();
+            }
+
             if (generation == _sessionGeneration)
             {
                 _initialCapturePending = false;
@@ -466,10 +605,11 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         }
     }
 
-    private async Task<bool> CaptureStepAsync(
+    private async Task<Model_WorkflowScreenshotStepOutcome> CaptureStepAsync(
         Enum_WorkflowScreenshotCaptureTrigger trigger,
         string? stepName,
         bool requireSignificantChange,
+        int generation,
         CancellationToken cancellationToken)
     {
         try
@@ -478,12 +618,20 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         }
         catch (OperationCanceledException)
         {
-            return false;
+            return new Model_WorkflowScreenshotStepOutcome(
+                Enum_WorkflowScreenshotCaptureOutcome.Canceled,
+                null,
+                null);
         }
 
         try
         {
-            return await CaptureStepCoreAsync(trigger, stepName, requireSignificantChange, cancellationToken);
+            return await CaptureStepCoreAsync(
+                trigger,
+                stepName,
+                requireSignificantChange,
+                generation,
+                cancellationToken);
         }
         finally
         {
@@ -491,30 +639,42 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         }
     }
 
-    private async Task<bool> CaptureStepCoreAsync(
+    private async Task<Model_WorkflowScreenshotStepOutcome> CaptureStepCoreAsync(
         Enum_WorkflowScreenshotCaptureTrigger trigger,
         string? stepName,
         bool requireSignificantChange,
+        int generation,
         CancellationToken cancellationToken)
     {
+        if (generation != _sessionGeneration || !_session.IsActive)
+        {
+            return new Model_WorkflowScreenshotStepOutcome(
+                Enum_WorkflowScreenshotCaptureOutcome.Superseded,
+                null,
+                null);
+        }
+
         try
         {
-            if (!_session.IsActive)
-            {
-                return false;
-            }
-
             if (_hwnd == IntPtr.Zero || !_windowCapture.IsWindowCapturable(_hwnd))
             {
-                LastError = "The application window is minimized or not visible.";
+                var unavailable = "The application window is minimized or not visible.";
+                LastError = unavailable;
+                _lastStepOutcome = Enum_WorkflowScreenshotCaptureOutcome.Unavailable;
                 RaiseStateChanged();
-                return false;
+                return new Model_WorkflowScreenshotStepOutcome(
+                    Enum_WorkflowScreenshotCaptureOutcome.Unavailable,
+                    null,
+                    unavailable);
             }
 
             var png = await _windowCapture.CapturePngAsync(_hwnd, cancellationToken);
-            if (!_session.IsActive)
+            if (generation != _sessionGeneration || !_session.IsActive)
             {
-                return false;
+                return new Model_WorkflowScreenshotStepOutcome(
+                    Enum_WorkflowScreenshotCaptureOutcome.Superseded,
+                    null,
+                    null);
             }
 
             if (requireSignificantChange && _lastCapturedPng is not null)
@@ -522,8 +682,21 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
                 var changedPercent = _imageDiff.ComputeChangedPercent(_lastCapturedPng, png);
                 if (changedPercent < _settings.AutoCaptureMinimumChangePercent)
                 {
-                    return false;
+                    _lastStepOutcome = Enum_WorkflowScreenshotCaptureOutcome.BelowThreshold;
+                    RaiseStateChanged();
+                    return new Model_WorkflowScreenshotStepOutcome(
+                        Enum_WorkflowScreenshotCaptureOutcome.BelowThreshold,
+                        null,
+                        null);
                 }
+            }
+
+            if (generation != _sessionGeneration)
+            {
+                return new Model_WorkflowScreenshotStepOutcome(
+                    Enum_WorkflowScreenshotCaptureOutcome.Superseded,
+                    null,
+                    null);
             }
 
             var saved = _session.SaveCapture(
@@ -533,24 +706,41 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
                 _windowCapture.GetWindowTitle(_hwnd));
             if (saved is null)
             {
-                return false;
+                return new Model_WorkflowScreenshotStepOutcome(
+                    Enum_WorkflowScreenshotCaptureOutcome.Inactive,
+                    null,
+                    null);
             }
 
             _lastCapturedPng = png;
             _lastObservedPng = png;
+            _lastSavedCapture = saved;
+            _lastStepOutcome = Enum_WorkflowScreenshotCaptureOutcome.Saved;
             LastError = null;
             RaiseStateChanged();
-            return true;
+            return new Model_WorkflowScreenshotStepOutcome(
+                Enum_WorkflowScreenshotCaptureOutcome.Saved,
+                saved,
+                null);
         }
         catch (OperationCanceledException)
         {
-            return false;
+            _lastStepOutcome = Enum_WorkflowScreenshotCaptureOutcome.Canceled;
+            RaiseStateChanged();
+            return new Model_WorkflowScreenshotStepOutcome(
+                Enum_WorkflowScreenshotCaptureOutcome.Canceled,
+                null,
+                null);
         }
         catch (Exception ex)
         {
             LastError = ex.Message;
+            _lastStepOutcome = Enum_WorkflowScreenshotCaptureOutcome.Failed;
             RaiseStateChanged();
-            return false;
+            return new Model_WorkflowScreenshotStepOutcome(
+                Enum_WorkflowScreenshotCaptureOutcome.Failed,
+                null,
+                ex.Message);
         }
     }
 
@@ -595,10 +785,10 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             token = _autoCaptureCts.Token;
         }
 
-        _ = RunDebouncedAutoCaptureAsync(token);
+        _ = RunDebouncedAutoCaptureAsync(token, _sessionGeneration);
     }
 
-    private async Task RunDebouncedAutoCaptureAsync(CancellationToken token)
+    private async Task RunDebouncedAutoCaptureAsync(CancellationToken token, int generation)
     {
         try
         {
@@ -610,6 +800,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         }
 
         if (token.IsCancellationRequested
+            || generation != _sessionGeneration
             || !_session.IsActive
             || _suppressObserver
             || !_settings.AutoCaptureOnUiChange)
@@ -621,6 +812,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             Enum_WorkflowScreenshotCaptureTrigger.UiChange,
             "Screen change",
             requireSignificantChange: true,
+            generation,
             token);
     }
 

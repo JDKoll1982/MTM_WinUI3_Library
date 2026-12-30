@@ -1,0 +1,28 @@
+from publish import git,publish,Path,tempfile
+import contextlib,io
+with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()) as report:
+    repo=Path(tmp)
+    origin=str(repo/'test.git')
+    git(repo,'init','--bare',origin)
+    git(repo,'init','-b','main')
+    git(repo,'config','user.name','Local Test')
+    git(repo,'config','user.email','test@example.invalid')
+    git(repo,'remote','add','origin',origin)
+    (repo/'Host.csproj').write_text('<ProjectReference Include="MTM_WinUI3_Library.Workflow_Screenshots.csproj"/>')
+    git(repo,'add','Host.csproj')
+    git(repo,'commit','-m','fixture')
+    git(repo,'push','origin','main')
+    publish(repo,origin,'main','1.0.0')
+    assert not git(repo,'ls-remote','--heads','origin','mtm/*')
+    publish(repo,origin,'main','1.0.0',True)
+    branch='mtm/screenshot-skills-v1.0.0'
+    publish(repo,origin,branch,'1.0.0')
+    assert 'Already current' in report.getvalue()
+    git(repo,'switch',branch)
+    next((repo/'.github').rglob('SKILL.md')).write_text('custom edits')
+    git(repo,'commit','-am','customize')
+    git(repo,'push','origin',branch)
+    try: publish(repo,origin,branch,'1.1.0')
+    except SystemExit as ex: assert 'local edits' in str(ex)
+    else: raise AssertionError('missed drift')
+print('Plan, local branch push, repeat and conflict passed')

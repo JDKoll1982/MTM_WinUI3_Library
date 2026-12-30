@@ -20,12 +20,25 @@ public sealed class Service_WorkflowScreenshotTriggerDetector
         string repoRoot,
         Model_WorkflowScreenshotTriggerConfig config,
         Model_WorkflowScreenshotTriggerSignal signal,
+        string? outputFolderRelativePath = null) =>
+        ExplainMatch(repoRoot, config, signal, outputFolderRelativePath).Match;
+
+    /// <summary>
+    /// Matches a signal and explains the origin, pattern, skipped occupied workflow names, and
+    /// fallback reason when no available workflow matched.
+    /// </summary>
+    public Model_WorkflowScreenshotMatchExplanation ExplainMatch(
+        string repoRoot,
+        Model_WorkflowScreenshotTriggerConfig config,
+        Model_WorkflowScreenshotTriggerSignal signal,
         string? outputFolderRelativePath = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(repoRoot);
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(signal);
 
+        var skipped = new List<Model_WorkflowScreenshotSkippedWorkflow>();
+        var origin = signal.Kind.ToString();
         foreach (var workflow in config.Workflows ?? [])
         {
             if (workflow is null
@@ -41,15 +54,36 @@ public sealed class Service_WorkflowScreenshotTriggerDetector
                 continue;
             }
 
-            if (_workspace.WorkflowExists(repoRoot, normalized, outputFolderRelativePath))
+            if (IsWorkflowOccupied(repoRoot, workflow, outputFolderRelativePath))
             {
+                skipped.Add(new Model_WorkflowScreenshotSkippedWorkflow(
+                    normalized,
+                    workflow.Id,
+                    matchedTrigger,
+                    FolderExists: true));
                 continue;
             }
 
-            return new Model_WorkflowScreenshotTriggerMatch(normalized, matchedTrigger);
+            return new Model_WorkflowScreenshotMatchExplanation(
+                new Model_WorkflowScreenshotTriggerMatch(normalized, matchedTrigger),
+                workflow.Id,
+                origin,
+                signal.Value,
+                DescribePattern(matchedTrigger, signal),
+                skipped,
+                null);
         }
 
-        return null;
+        return new Model_WorkflowScreenshotMatchExplanation(
+            null,
+            null,
+            origin,
+            signal.Value,
+            null,
+            skipped,
+            skipped.Count > 0
+                ? "All matching workflows already exist."
+                : "No workflow trigger matched the signal.");
     }
 
     /// <summary>
@@ -60,12 +94,21 @@ public sealed class Service_WorkflowScreenshotTriggerDetector
         string repoRoot,
         Model_WorkflowScreenshotTriggerConfig config,
         IEnumerable<Model_WorkflowScreenshotTriggerSignal> recentSignals,
+        string? outputFolderRelativePath = null) =>
+        MatchRecentWithExplanation(repoRoot, config, recentSignals, outputFolderRelativePath).Match;
+
+    public Model_WorkflowScreenshotMatchExplanation MatchRecentWithExplanation(
+        string repoRoot,
+        Model_WorkflowScreenshotTriggerConfig config,
+        IEnumerable<Model_WorkflowScreenshotTriggerSignal> recentSignals,
         string? outputFolderRelativePath = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(repoRoot);
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(recentSignals);
 
+        var skipped = new List<Model_WorkflowScreenshotSkippedWorkflow>();
+        string? unmatchedPageNavigation = null;
         foreach (var signal in recentSignals.Reverse())
         {
             if (signal is null)
@@ -73,15 +116,83 @@ public sealed class Service_WorkflowScreenshotTriggerDetector
                 continue;
             }
 
-            var match = Match(repoRoot, config, signal, outputFolderRelativePath);
-            if (match is not null)
+            var explanation = ExplainMatch(repoRoot, config, signal, outputFolderRelativePath);
+            skipped.AddRange(explanation.Skipped);
+            if (explanation.Match is not null)
             {
-                return match;
+                if (unmatchedPageNavigation is not null)
+                {
+                    return new Model_WorkflowScreenshotMatchExplanation(
+                        null,
+                        null,
+                        Enum_WorkflowScreenshotTriggerKind.PageNavigation.ToString(),
+                        unmatchedPageNavigation,
+                        null,
+                        skipped,
+                        $"The most recent page navigation '{unmatchedPageNavigation}' is not mapped to a workflow.");
+                }
+
+                return explanation with { Skipped = skipped };
+            }
+
+            if (signal.Kind == Enum_WorkflowScreenshotTriggerKind.PageNavigation)
+            {
+                unmatchedPageNavigation = signal.Value;
             }
         }
 
-        return null;
+        return new Model_WorkflowScreenshotMatchExplanation(
+            null,
+            null,
+            "RecentActivity",
+            null,
+            null,
+            skipped,
+            skipped.Count > 0
+                ? "All matching workflows already exist."
+                : "No recent signal matched a workflow trigger.");
     }
+
+    private bool IsWorkflowOccupied(
+        string repoRoot,
+        Model_WorkflowScreenshotWorkflowTrigger workflow,
+        string? outputFolderRelativePath)
+    {
+        foreach (var folderName in GetWorkflowFolderNames(workflow))
+        {
+            if (_workspace.WorkflowExists(repoRoot, folderName, outputFolderRelativePath))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static IEnumerable<string> GetWorkflowFolderNames(Model_WorkflowScreenshotWorkflowTrigger workflow)
+    {
+        if (Helper_WorkflowScreenshotName.TryNormalize(workflow.Name, out var normalized, out _))
+        {
+            yield return normalized;
+        }
+
+        foreach (var alias in workflow.Aliases ?? [])
+        {
+            if (Helper_WorkflowScreenshotName.TryNormalize(alias, out var normalizedAlias, out _))
+            {
+                yield return normalizedAlias;
+            }
+        }
+    }
+
+    private static string DescribePattern(
+        Model_WorkflowScreenshotTrigger trigger,
+        Model_WorkflowScreenshotTriggerSignal signal) =>
+        trigger.Kind is Enum_WorkflowScreenshotTriggerKind.UiChange or Enum_WorkflowScreenshotTriggerKind.Hotkey
+            ? "*"
+            : string.IsNullOrWhiteSpace(trigger.Value)
+                ? "*"
+                : trigger.Value!.Trim();
 
     /// <summary>
     /// Picks the first configured workflow whose folder does not already exist.
@@ -102,7 +213,7 @@ public sealed class Service_WorkflowScreenshotTriggerDetector
                 continue;
             }
 
-            if (!_workspace.WorkflowExists(repoRoot, normalized, outputFolderRelativePath))
+            if (!IsWorkflowOccupied(repoRoot, workflow, outputFolderRelativePath))
             {
                 return normalized;
             }
@@ -128,16 +239,16 @@ public sealed class Service_WorkflowScreenshotTriggerDetector
             return false;
         }
 
-        var configured = (config.Workflows ?? []).Any(workflow =>
+        var configured = (config.Workflows ?? []).FirstOrDefault(workflow =>
             workflow is not null
-            && Helper_WorkflowScreenshotName.TryNormalize(workflow.Name, out var candidate, out _)
-            && string.Equals(candidate, normalized, StringComparison.Ordinal));
-        if (!configured)
+            && GetWorkflowFolderNames(workflow).Any(candidate =>
+                string.Equals(candidate, normalized, StringComparison.Ordinal)));
+        if (configured is null)
         {
             return false;
         }
 
-        return !_workspace.WorkflowExists(repoRoot, normalized, outputFolderRelativePath);
+        return !IsWorkflowOccupied(repoRoot, configured, outputFolderRelativePath);
     }
 
     public static bool MatchesTrigger(

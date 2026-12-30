@@ -119,86 +119,20 @@ public static class CliApplication
             return 1;
         }
 
-        var errors = new List<string>();
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var image in spec!.Images ?? [])
+        var preflight = Service_WorkflowScreenshotAnnotationPreflight.Validate(rawDirectory, spec!);
+        if (!preflight.IsValid)
         {
-            if (image is null || string.IsNullOrWhiteSpace(image.Source))
-            {
-                errors.Add("An image entry is missing 'source'.");
-                continue;
-            }
-
-            var sourceName = Path.GetFileName(image.Source);
-            if (!seen.Add(sourceName))
-            {
-                errors.Add($"Duplicate image entry for '{sourceName}'.");
-            }
-
-            if (!File.Exists(Path.Combine(rawDirectory, sourceName)))
-            {
-                errors.Add($"Raw screenshot not found: {Path.Combine(rawDirectory, sourceName)}");
-            }
-
-            foreach (var callout in image.Callouts ?? [])
-            {
-                if (!callout.Box.IsValid)
-                {
-                    errors.Add($"'{sourceName}': callout box must have positive width and height.");
-                }
-            }
-
-            foreach (var highlight in image.Highlights ?? [])
-            {
-                if (!highlight.Box.IsValid)
-                {
-                    errors.Add($"'{sourceName}': highlight box must have positive width and height.");
-                }
-            }
-
-            foreach (var redaction in image.Redactions ?? [])
-            {
-                if (!redaction.Box.IsValid)
-                {
-                    errors.Add($"'{sourceName}': redaction box must have positive width and height.");
-                }
-            }
-
-            foreach (var arrow in image.Arrows ?? [])
-            {
-                if (MathF.Abs(arrow.From.X - arrow.To.X) < 1f && MathF.Abs(arrow.From.Y - arrow.To.Y) < 1f)
-                {
-                    errors.Add($"'{sourceName}': arrow 'from' and 'to' must be different points.");
-                }
-            }
-
-            foreach (var zoom in image.Zooms ?? [])
-            {
-                if (!zoom.Source.IsValid || !zoom.Target.IsValid)
-                {
-                    errors.Add($"'{sourceName}': zoom source and target must have positive width and height.");
-                }
-            }
-
-            if (image.Crop is { } crop && !crop.IsValid)
-            {
-                errors.Add($"'{sourceName}': crop must have positive width and height.");
-            }
-        }
-
-        if (errors.Count > 0)
-        {
-            foreach (var error in errors)
+            foreach (var error in preflight.Errors)
             {
                 stderr.WriteLine($"error: {error}");
             }
 
-            stderr.WriteLine($"{errors.Count} validation error(s) in {specPath}.");
+            stderr.WriteLine($"{preflight.Errors.Count} validation error(s) in {specPath}.");
             return 1;
         }
 
         stdout.WriteLine($"spec: {specPath}");
-        stdout.WriteLine($"{spec.Images?.Count ?? 0} image(s) validated.");
+        stdout.WriteLine($"{spec!.Images?.Count ?? 0} image(s) validated.");
         return 0;
     }
 

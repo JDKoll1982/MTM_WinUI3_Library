@@ -1,0 +1,21 @@
+digraph G {
+graph [bgcolor="#F3F7FC" pad=.35 nodesep=.3 ranksep=.5]
+node [shape=box style="rounded,filled" fontname="DejaVu Sans" fontsize=11 margin=".17,.15" color="#C1D3DD" fillcolor="white" fontcolor="#182B42"]
+edge [fontname="DejaVu Sans" fontsize=10 color="#45657C" fontcolor="#35516A"]
+a[label="Library maintainer\nVersion and test shared payload" fillcolor="#16304B" fontcolor=white]
+b[label="Review nominated clones\nOrigin, reference and base SHA"]
+c[label="Isolated worktree per host"]
+a->b->c
+c->d[label="Unmanaged or edited"]
+d[label="Stop for manual merge" fillcolor="#FFE9BE"]
+c->e[label="New or managed"]
+e[label="Review staged diff"]
+e->f[label="No changes"]
+f[label="Already current"]
+e->g[label="Authorized push"]
+g[label="New review branch" fillcolor="#B8F0E5"]
+g->h[label="PR review"]
+h[label="Shared skill + local companion"]
+i[label="Host examples stay local"]
+i->h[style=dashed]
+}

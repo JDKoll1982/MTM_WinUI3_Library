@@ -27,6 +27,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IService_WorkflowScreenshotSettingsStore>(_ =>
             new Service_WorkflowScreenshotSettingsStore());
         services.AddSingleton<Service_WorkflowScreenshotWorkspace>();
+        services.AddSingleton<Service_WorkflowScreenshotReview>();
         services.AddSingleton<IService_WorkflowScreenshotManifestStore, Service_WorkflowScreenshotManifestStore>();
         services.AddSingleton<Service_WorkflowScreenshotSession>();
         services.AddSingleton<ICapture_WorkflowScreenshotWindow, Service_WorkflowScreenshotWindowCapture>();

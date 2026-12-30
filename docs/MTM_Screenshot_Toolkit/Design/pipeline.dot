@@ -1,0 +1,23 @@
+digraph G {
+graph [bgcolor="#F3F7FC" pad=.35 nodesep=.25 ranksep=.46]
+node [shape=box style="rounded,filled" fontname="DejaVu Sans" fontsize=11 margin=".18,.14" color="#C1D3DD" fillcolor="white" fontcolor="#182B42"]
+edge [fontname="DejaVu Sans" fontsize=10 color="#45657C" fontcolor="#35516A"]
+a[label="Host step\n350 ms"] b[label="UI activity\n700 ms default"] c[label="Session start 600 ms\nor manual request"]
+q[label="Serialized host window capture  •  PrintWindow → PNG" fillcolor="#16304B" fontcolor=white]
+a->q b->q c->q
+q->s[label="Start or manual"]
+q->d[label="Step or UI"]
+d[label="Change meets threshold?"]
+d->s[label="Yes or first frame"]
+d->x[label="No"]
+x[label="Skip frame" fillcolor="#FFE9BE"]
+s[label="Session writes raw PNG\nthen updates manifest" fillcolor="#B8F0E5"]
+s->r[label="raw/"]
+s->m[label="steps"]
+m[label="Agent selects frames and writes spec"]
+m->r[label="JSON"]
+r[label="CLI validate and render\nSkiaSharp" fillcolor="#16304B" fontcolor=white]
+r->v[label="annotated/"]
+v[label="Human or agent visual review"]
+v->m[label="Revise" style=dashed]
+}

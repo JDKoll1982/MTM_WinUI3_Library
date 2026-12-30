@@ -66,4 +66,109 @@ public sealed class Service_WorkflowScreenshotWorkspace
 
         return value;
     }
+
+    /// <summary>
+    /// Returns the requested name when unused, or the next free " - Take N" name when it is taken.
+    /// </summary>
+    public string? SuggestAvailableWorkflowName(
+        string repoRoot,
+        string? requestedWorkflowName,
+        string? outputFolderRelativePath = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(repoRoot);
+        return Helper_WorkflowScreenshotName.TryGetAvailableTakeName(
+            requestedWorkflowName,
+            name => WorkflowExists(repoRoot, name, outputFolderRelativePath),
+            out var candidate)
+            ? candidate
+            : null;
+    }
+
+    /// <summary>
+    /// Repairs the raw folder for a workflow being opened: interrupted temporary files are removed
+    /// and raw PNGs absent from the manifest are preserved under <c>raw/unmatched</c>.
+    /// </summary>
+    public Model_WorkflowScreenshotReconcileResult ReconcileRawFiles(
+        string repoRoot,
+        string workflowName,
+        string? outputFolderRelativePath = null)
+    {
+        var paths = GetPaths(repoRoot, workflowName, outputFolderRelativePath);
+        return ReconcileRawFilesInDirectory(paths.WorkflowDirectory);
+    }
+
+    /// <summary>
+    /// Repairs the raw folder for an already-resolved workflow directory.
+    /// </summary>
+    public Model_WorkflowScreenshotReconcileResult ReconcileRawFilesInDirectory(string workflowDirectory)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(workflowDirectory);
+        var fullDirectory = Path.GetFullPath(workflowDirectory);
+        var rawDirectory = Path.Combine(fullDirectory, "raw");
+        if (!Directory.Exists(rawDirectory))
+        {
+            return new Model_WorkflowScreenshotReconcileResult(0, 0, []);
+        }
+
+        var removedTemp = 0;
+        foreach (var tempFile in Directory.GetFiles(rawDirectory, "*.tmp", SearchOption.TopDirectoryOnly))
+        {
+            try
+            {
+                File.Delete(tempFile);
+                removedTemp++;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // A locked temporary file is left for the next reconciliation attempt.
+            }
+        }
+
+        var workflowName = Path.GetFileName(fullDirectory.TrimEnd(
+            Path.DirectorySeparatorChar,
+            Path.AltDirectorySeparatorChar));
+        var manifest = new Service_WorkflowScreenshotManifestStore().Load(
+            Path.Combine(fullDirectory, Helper_WorkflowScreenshotName.GetManifestFileName(workflowName)));
+        var listed = new HashSet<string>(
+            manifest?.Steps.Select(step => step.FileName) ?? [],
+            StringComparer.OrdinalIgnoreCase);
+        var missing = manifest?.Steps
+            .Select(step => step.FileName)
+            .Where(fileName => !File.Exists(Path.Combine(rawDirectory, fileName)))
+            .ToList() ?? [];
+
+        var unmatchedDirectory = Path.Combine(rawDirectory, "unmatched");
+        var moved = 0;
+        foreach (var rawFile in Directory.GetFiles(rawDirectory, "*.png", SearchOption.TopDirectoryOnly))
+        {
+            var fileName = Path.GetFileName(rawFile);
+            if (listed.Contains(fileName))
+            {
+                continue;
+            }
+
+            try
+            {
+                Directory.CreateDirectory(unmatchedDirectory);
+                var destination = Path.Combine(unmatchedDirectory, fileName);
+                if (File.Exists(destination))
+                {
+                    var stem = Path.GetFileNameWithoutExtension(fileName);
+                    var extension = Path.GetExtension(fileName);
+                    destination = Path.Combine(
+                        unmatchedDirectory,
+                        $"{stem}-{Guid.NewGuid():N}{extension}");
+                }
+
+                File.Move(rawFile, destination);
+                moved++;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Leave a locked unmatched file in place rather than risking data loss.
+            }
+        }
+
+        return new Model_WorkflowScreenshotReconcileResult(removedTemp, moved, missing);
+    }
 }

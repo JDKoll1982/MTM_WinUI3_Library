@@ -100,8 +100,11 @@ Optional: `color` (border/text accent), `background` (panel fill). `\n` creates 
 ```
 
 Draws the `source` region enlarged into `target`. Optional `color`, `borderWidth` (3), `connector`
-(default true), `label`. The zoom copies from the raw image; put a matching redaction over the
-`target` if the enlarged region contains sensitive values.
+(default true), `label`. The zoom copies from an opaque, redacted intermediate image, and the
+renderer rejects any zoom whose `source` or `target` overlaps a redaction mask. Move the zoom or
+the mask so they do not overlap; putting a redaction over a zoom destination is not allowed because
+the inset would expose masked pixels around the mask. A final mask pass is applied after every
+annotation so nothing drawn over a mask can reveal it.
 
 ### `crop`
 
@@ -129,15 +132,20 @@ Any omitted `color` falls back to the palette default for that annotation type.
 
 ## Rendering order
 
-1. Title band background (reserved space above the screenshot)
-2. Raw image (or crop) placed under the band
-3. Redactions
-4. Highlights
-5. Zooms (connector, inset image, border, label)
-6. Arrows (with label chips)
-7. Callouts (box, then numbered badge)
-8. Captions
+1. A sanitized intermediate is built from the raw image with all redactions applied.
+2. The sanitized image (or crop) is placed under the reserved title band.
+3. Highlights
+4. Zooms (connector, inset sampled from the sanitized intermediate, border, label)
+5. Arrows (with label chips)
+6. Callouts (box, then numbered badge)
+7. Captions
+8. Redactions are applied a final time so annotations cannot reveal masked pixels
 9. Title bar text and accent strips
+
+Preflight validates every entry before any output is written, including decoded image bounds,
+case-insensitive output uniqueness, positive rounded sizes, badge and caption extents, zoom
+targets, redaction overlaps, and `schemaVersion` 1. Outputs render into temporary staging and are
+promoted only after the whole batch succeeds, leaving existing files untouched on failure.
 
 ## CLI reference
 

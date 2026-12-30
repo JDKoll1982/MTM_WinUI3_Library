@@ -1,0 +1,21 @@
+digraph G {
+graph [bgcolor="#F3F7FC" pad=.35 nodesep=.4 ranksep=.43]
+node [shape=box style="rounded,filled" fontname="DejaVu Sans" fontsize=12 margin=".2,.13" color="#C1D3DD" fillcolor="white" fontcolor="#182B42"]
+edge [fontname="DejaVu Sans" fontsize=10 color="#45657C" fontcolor="#35516A"]
+a[label="Open capture window" fillcolor="#16304B" fontcolor=white]
+b[label="Repo enabled and rules readable?"]
+c[label="Replay up to 32 context signals\nNewest first"]
+d[label="First matching rule with unused folder?"]
+e[label="First unused workflow available?"]
+f[label="Suggest name and lock field" fillcolor="#B8F0E5"]
+g[label="Manual name or resolve repository" fillcolor="#FFE9BE"]
+h[label="Operator verifies name and starts capture" fillcolor="#16304B" fontcolor=white]
+a->b->c->d
+b->g[label="No"]
+d->f[label="Yes"]
+d->e[label="No"]
+e->f[label="Yes"]
+e->g[label="No"]
+f->h
+g->h[label="Valid new name"]
+}

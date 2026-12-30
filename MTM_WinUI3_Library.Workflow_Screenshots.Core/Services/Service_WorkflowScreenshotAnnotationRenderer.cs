@@ -59,56 +59,114 @@ public sealed class Service_WorkflowScreenshotAnnotationRenderer : IService_Work
         ArgumentException.ThrowIfNullOrWhiteSpace(annotatedDirectory);
         ArgumentNullException.ThrowIfNull(spec);
 
-        Directory.CreateDirectory(annotatedDirectory);
-
-        var rendered = new List<string>();
-        var warnings = new List<string>();
         var images = spec.Images ?? [];
         if (images.Count == 0)
         {
-            warnings.Add("The annotation spec contains no images.");
+            Directory.CreateDirectory(annotatedDirectory);
+            return new Model_WorkflowScreenshotRenderResult(
+                [],
+                ["The annotation spec contains no images."]);
         }
 
         foreach (var image in images)
         {
             if (image is null || string.IsNullOrWhiteSpace(image.Source))
             {
-                throw new InvalidOperationException("An image entry is missing its 'source' file name.");
+                continue;
             }
 
-            var sourceFileName = Path.GetFileName(image.Source);
+            var sourceFileName = image.Source.Trim();
             if (!string.IsNullOrWhiteSpace(onlySourceFileName)
                 && !string.Equals(sourceFileName, onlySourceFileName, StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
 
-            var rawPath = Path.Combine(rawDirectory, sourceFileName);
-            if (!File.Exists(rawPath))
+            if (sourceFileName.IndexOfAny(['/', '\\']) < 0)
             {
-                throw new FileNotFoundException($"Raw screenshot was not found: {rawPath}", rawPath);
+                var rawPath = Path.Combine(rawDirectory, sourceFileName);
+                if (!File.Exists(rawPath))
+                {
+                    throw new FileNotFoundException($"Raw screenshot was not found: {rawPath}", rawPath);
+                }
             }
-
-            var outputFileName = string.IsNullOrWhiteSpace(image.Output)
-                ? sourceFileName
-                : Path.GetFileName(image.Output.Trim());
-            if (string.IsNullOrWhiteSpace(outputFileName)
-                || outputFileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
-            {
-                throw new InvalidOperationException($"Image '{sourceFileName}' has an invalid output file name.");
-            }
-
-            var outputPath = Path.Combine(annotatedDirectory, outputFileName);
-            RenderImage(rawPath, outputPath, image);
-            rendered.Add(outputPath);
         }
 
-        if (!string.IsNullOrWhiteSpace(onlySourceFileName) && rendered.Count == 0)
+        var preflight = Service_WorkflowScreenshotAnnotationPreflight.Validate(rawDirectory, spec, onlySourceFileName);
+        if (!preflight.IsValid)
         {
-            throw new InvalidOperationException($"No annotation spec entry matched source '{onlySourceFileName}'.");
+            throw new InvalidOperationException(string.Join(Environment.NewLine, preflight.Errors));
         }
 
-        return new Model_WorkflowScreenshotRenderResult(rendered, warnings);
+        var stagingDirectory = Path.Combine(
+            Path.GetTempPath(),
+            "mtm-workflow-shots-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(stagingDirectory);
+        var rendered = new List<string>();
+        var staged = new List<(string StagedPath, string OutputPath)>();
+
+        try
+        {
+            var matchedRequestedImage = string.IsNullOrWhiteSpace(onlySourceFileName);
+            foreach (var image in images)
+            {
+                if (image is null || string.IsNullOrWhiteSpace(image.Source))
+                {
+                    continue;
+                }
+
+                var sourceFileName = image.Source.Trim();
+                if (!string.IsNullOrWhiteSpace(onlySourceFileName)
+                    && !string.Equals(sourceFileName, onlySourceFileName, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                matchedRequestedImage = true;
+                var rawPath = Path.Combine(rawDirectory, sourceFileName);
+                var outputFileName = string.IsNullOrWhiteSpace(image.Output)
+                    ? sourceFileName
+                    : image.Output.Trim();
+                var outputPath = Path.Combine(annotatedDirectory, outputFileName);
+                var stagedPath = Path.Combine(stagingDirectory, outputFileName);
+                RenderImageCore(rawPath, stagedPath, image);
+                staged.Add((stagedPath, outputPath));
+            }
+
+            if (!matchedRequestedImage)
+            {
+                throw new InvalidOperationException($"No annotation spec entry matched source '{onlySourceFileName}'.");
+            }
+
+            Directory.CreateDirectory(annotatedDirectory);
+            foreach (var item in staged)
+            {
+                var outputDirectory = Path.GetDirectoryName(item.OutputPath);
+                if (!string.IsNullOrEmpty(outputDirectory))
+                {
+                    Directory.CreateDirectory(outputDirectory);
+                }
+
+                File.Move(item.StagedPath, item.OutputPath, overwrite: true);
+                rendered.Add(item.OutputPath);
+            }
+        }
+        finally
+        {
+            try
+            {
+                if (Directory.Exists(stagingDirectory))
+                {
+                    Directory.Delete(stagingDirectory, recursive: true);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Best-effort cleanup of the temporary staging folder.
+            }
+        }
+
+        return new Model_WorkflowScreenshotRenderResult(rendered, []);
     }
 
     public void RenderImage(
@@ -120,8 +178,48 @@ public sealed class Service_WorkflowScreenshotAnnotationRenderer : IService_Work
         ArgumentException.ThrowIfNullOrWhiteSpace(outputImagePath);
         ArgumentNullException.ThrowIfNull(annotation);
 
+        if (!File.Exists(rawImagePath))
+        {
+            throw new FileNotFoundException($"Raw screenshot was not found: {rawImagePath}", rawImagePath);
+        }
+
+        Service_WorkflowScreenshotAnnotationPreflight.EnsureValidImage(
+            rawImagePath,
+            annotation.Source ?? Path.GetFileName(rawImagePath),
+            annotation);
+        RenderImageCore(rawImagePath, outputImagePath, annotation);
+    }
+
+    private void RenderImageCore(
+        string rawImagePath,
+        string outputImagePath,
+        Model_WorkflowScreenshotImageAnnotation annotation)
+    {
         using var sourceBitmap = Helper_WorkflowScreenshotBitmap.Load(rawImagePath);
         using var sourceImage = SKImage.FromBitmap(sourceBitmap);
+
+        using var sanitizedBitmap = new SKBitmap(new SKImageInfo(
+            sourceBitmap.Width,
+            sourceBitmap.Height,
+            SKColorType.Bgra8888,
+            SKAlphaType.Premul));
+        using (var sanitizedCanvas = new SKCanvas(sanitizedBitmap))
+        {
+            sanitizedCanvas.Clear(Black);
+            sanitizedCanvas.DrawImage(sourceImage, 0, 0, s_linearSampling, null);
+            DrawRedactions(
+                sanitizedCanvas,
+                sourceImage,
+                annotation,
+                0f,
+                0f,
+                sourceBitmap.Width,
+                sourceBitmap.Height,
+                0);
+            sanitizedCanvas.Flush();
+        }
+
+        using var sanitizedImage = SKImage.FromBitmap(sanitizedBitmap);
 
         var hasTitleBar = annotation.TitleBar is not null
             && !string.IsNullOrWhiteSpace(annotation.TitleBar.Text);
@@ -162,7 +260,7 @@ public sealed class Service_WorkflowScreenshotAnnotationRenderer : IService_Work
             ? SKRect.Create(c.X, c.Y, c.Width, c.Height)
             : SKRect.Create(0, 0, sourceBitmap.Width, sourceBitmap.Height);
         canvas.DrawImage(
-            sourceImage,
+            sanitizedImage,
             sourceRect,
             SKRect.Create(0, titleBarHeight, contentWidth, contentHeight),
             s_linearSampling,
@@ -171,12 +269,12 @@ public sealed class Service_WorkflowScreenshotAnnotationRenderer : IService_Work
         var dx = crop is { } cropValue ? -cropValue.X : 0f;
         var dy = titleBarHeight + (crop is { } cropValue2 ? -cropValue2.Y : 0f);
 
-        DrawRedactions(canvas, sourceImage, annotation, dx, dy, canvasWidth, canvasHeight, titleBarHeight);
         DrawHighlights(canvas, annotation, dx, dy);
-        DrawZooms(canvas, sourceImage, annotation, dx, dy);
+        DrawZooms(canvas, sanitizedImage, annotation, dx, dy);
         DrawArrows(canvas, annotation, dx, dy);
         DrawCallouts(canvas, annotation, dx, dy);
         DrawCaptions(canvas, annotation, dx, dy, canvasWidth, canvasHeight, titleBarHeight);
+        DrawRedactions(canvas, sanitizedImage, annotation, dx, dy, canvasWidth, canvasHeight, titleBarHeight);
 
         if (hasTitleBar)
         {
@@ -498,10 +596,10 @@ public sealed class Service_WorkflowScreenshotAnnotationRenderer : IService_Work
         int canvasHeight,
         int titleBarHeight)
     {
-        const float fontSize = 20f;
-        const float paddingHorizontal = 12f;
-        const float paddingVertical = 8f;
-        const float lineHeight = 26f;
+        const float fontSize = Helper_WorkflowScreenshotAnnotationLayout.CaptionFontSize;
+        const float paddingHorizontal = Helper_WorkflowScreenshotAnnotationLayout.CaptionPaddingHorizontal;
+        const float paddingVertical = Helper_WorkflowScreenshotAnnotationLayout.CaptionPaddingVertical;
+        const float lineHeight = Helper_WorkflowScreenshotAnnotationLayout.CaptionLineHeight;
 
         foreach (var caption in annotation.Captions ?? [])
         {
@@ -511,9 +609,9 @@ public sealed class Service_WorkflowScreenshotAnnotationRenderer : IService_Work
             }
 
             var lines = caption.Text.Replace("\r\n", "\n").Split('\n');
-            var lineWidths = lines.Select(line => MeasureText(line, fontSize, bold: true)).ToArray();
-            var panelWidth = lineWidths.Max() + paddingHorizontal * 2;
-            var panelHeight = lines.Length * lineHeight + paddingVertical * 2;
+            var panelSize = Helper_WorkflowScreenshotAnnotationLayout.MeasureCaptionPanel(caption.Text);
+            var panelWidth = panelSize.Width;
+            var panelHeight = panelSize.Height;
 
             float x;
             float y;

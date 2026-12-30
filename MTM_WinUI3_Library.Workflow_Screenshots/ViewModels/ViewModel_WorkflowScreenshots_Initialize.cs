@@ -17,6 +17,10 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
     private bool _isRefreshing;
     private bool _isSyncingAutoDetect;
     private string? _detectedWorkflowName;
+    private string? _operatorChosenWorkflowName;
+    private string? _broaderMatchWorkflowName;
+    private string? _previousRunFolder;
+    private Model_WorkflowScreenshotMatchExplanation? _matchExplanation;
     private int _detectedSignalPriority;
 
     public ViewModel_WorkflowScreenshots_Initialize(
@@ -41,6 +45,8 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
     }
 
     public event EventHandler? SessionStarted;
+
+    public event EventHandler<string>? ReviewRequested;
 
     [ObservableProperty]
     public partial string WorkflowName { get; set; } = string.Empty;
@@ -72,6 +78,33 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
     [ObservableProperty]
     public partial string AutoDetectStatusMessage { get; set; } = string.Empty;
 
+    [ObservableProperty]
+    public partial string MatchOriginLabel { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string MatchOriginValue { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string MatchPatternText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string MatchSkippedText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string MatchDetailsText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string NewTakeName { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ExactNameExistsText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string BroaderMatchText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string PreviousRunText { get; set; } = string.Empty;
+
     public bool IsCapturing => _service.IsCapturing;
 
     public Visibility IdleVisibility => IsCapturing ? Visibility.Collapsed : Visibility.Visible;
@@ -89,6 +122,31 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
     public bool CanStartOver { get; private set; }
 
     public Visibility StartOverVisibility => CanStartOver ? Visibility.Visible : Visibility.Collapsed;
+
+    public bool CanUseNewTake =>
+        !string.IsNullOrWhiteSpace(NewTakeName)
+        && !string.Equals(NewTakeName, WorkflowName, StringComparison.Ordinal);
+
+    public Visibility NewTakeVisibility => CanUseNewTake ? Visibility.Visible : Visibility.Collapsed;
+
+    public Visibility StartCaptureVisibility =>
+        !IsCapturing && !CanUseNewTake ? Visibility.Visible : Visibility.Collapsed;
+
+    public Visibility BroaderMatchVisibility =>
+        string.IsNullOrWhiteSpace(BroaderMatchText) ? Visibility.Collapsed : Visibility.Visible;
+
+    public Visibility ExactNameExistsVisibility =>
+        string.IsNullOrWhiteSpace(ExactNameExistsText) ? Visibility.Collapsed : Visibility.Visible;
+
+    public Visibility OpenPreviousRunVisibility =>
+        !string.IsNullOrWhiteSpace(_previousRunFolder) ? Visibility.Visible : Visibility.Collapsed;
+
+    public Visibility PendingCompletionVisibility =>
+        _service.HasPendingWorkflowCompletion ? Visibility.Visible : Visibility.Collapsed;
+
+    public string PendingCompletionMessage => _service.HasPendingWorkflowCompletion
+        ? $"The final step \"{_service.PendingWorkflowCompletionStepName}\" was not captured ({DescribeOutcome(_service.LastStepOutcome)}). Retry it or finish incomplete."
+        : string.Empty;
 
     public async Task<bool> StartAsync()
     {
@@ -121,7 +179,80 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
 
     public Task StopAsync() => _service.StopSessionAsync();
 
+    public Task RetryFinalStepAsync() => _service.RetryFinalStepAsync();
+
+    public Task FinishIncompleteAsync() => _service.FinishWorkflowIncompleteAsync();
+
     public Task<bool> CaptureNowAsync() => _service.CaptureNowAsync();
+
+    public void UseNewTake()
+    {
+        if (string.IsNullOrWhiteSpace(NewTakeName))
+        {
+            return;
+        }
+
+        _operatorChosenWorkflowName = NewTakeName;
+        _detectedWorkflowName = null;
+        _detectedSignalPriority = 0;
+        IsWorkflowNameReadOnly = false;
+        WorkflowName = NewTakeName;
+        Refresh();
+    }
+
+    public async Task<bool> StartNewTakeAsync()
+    {
+        if (!CanUseNewTake)
+        {
+            return false;
+        }
+
+        UseNewTake();
+        return await StartAsync();
+    }
+
+    public void UseBroaderMatch()
+    {
+        if (string.IsNullOrWhiteSpace(_broaderMatchWorkflowName))
+        {
+            return;
+        }
+
+        _operatorChosenWorkflowName = _broaderMatchWorkflowName;
+        _detectedWorkflowName = null;
+        _detectedSignalPriority = 0;
+        IsWorkflowNameReadOnly = false;
+        WorkflowName = _broaderMatchWorkflowName;
+        Refresh();
+    }
+
+    public void OpenPreviousRun()
+    {
+        if (string.IsNullOrWhiteSpace(_previousRunFolder) || !Directory.Exists(_previousRunFolder))
+        {
+            return;
+        }
+
+        if (ReviewRequested is not null)
+        {
+            ReviewRequested.Invoke(this, _previousRunFolder);
+            return;
+        }
+
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "explorer.exe",
+                Arguments = $"\"{_previousRunFolder}\"",
+                UseShellExecute = true,
+            });
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
+        {
+            StatusMessage = $"Could not open the previous run folder: {ex.Message}";
+        }
+    }
 
     public string GetStartOverTargetName() =>
         IsCapturing && !string.IsNullOrWhiteSpace(_service.ActiveWorkflowName)
@@ -187,10 +318,11 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
                     : !state.NameValid
                         ? string.Empty
                         : state.WorkflowExists
-                            ? $"A workflow named \"{state.ProposedWorkflowName}\" already exists. Choose another name or use Start Over (deletes the existing folder)."
+                            ? $"A workflow named \"{state.ProposedWorkflowName}\" already exists. Choose a new take, another name, or Start Over (deletes the existing folder)."
                             : state.WorkflowDirectory is null
                                 ? string.Empty
                                 : $"Screenshots will be saved to: {Path.Combine(state.WorkflowDirectory, "raw")}";
+                UpdateMatchSummary(settings, state);
             }
 
             RaiseDerivedProperties();
@@ -234,10 +366,10 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
             return;
         }
 
-        if (!value)
-        {
-            _detectedWorkflowName = null;
-        }
+        _detectedWorkflowName = null;
+        _operatorChosenWorkflowName = null;
+        _detectedSignalPriority = 0;
+        _matchExplanation = null;
 
         _service.ApplySettings();
         Refresh();
@@ -266,6 +398,7 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
         {
             _detectedWorkflowName = null;
             _detectedSignalPriority = 0;
+            _matchExplanation = null;
             IsWorkflowNameReadOnly = false;
             AutoDetectStatusMessage = string.Empty;
             return;
@@ -275,9 +408,20 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
         {
             _detectedWorkflowName = null;
             _detectedSignalPriority = 0;
+            _matchExplanation = null;
             IsWorkflowNameReadOnly = false;
             AutoDetectStatusMessage =
                 $"Auto-detect is off for this repo. Turn it on to detect workflows from {_triggerConfigStore.GetConfigPath(repoRoot, settings.OutputFolderRelativePath)}.";
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(_operatorChosenWorkflowName)
+            && string.Equals(WorkflowName, _operatorChosenWorkflowName, StringComparison.Ordinal))
+        {
+            _detectedWorkflowName = null;
+            _detectedSignalPriority = 0;
+            IsWorkflowNameReadOnly = false;
+            AutoDetectStatusMessage = $"Keeping \"{WorkflowName}\" for this take.";
             return;
         }
 
@@ -286,6 +430,7 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
         {
             _detectedWorkflowName = null;
             _detectedSignalPriority = 0;
+            _matchExplanation = null;
             IsWorkflowNameReadOnly = false;
             AutoDetectStatusMessage =
                 $"No {Model_WorkflowScreenshotTriggerConfig.FileName} found at {load.ConfigPath}. Enter a workflow name manually.";
@@ -296,6 +441,7 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
         {
             _detectedWorkflowName = null;
             _detectedSignalPriority = 0;
+            _matchExplanation = null;
             IsWorkflowNameReadOnly = false;
             AutoDetectStatusMessage = $"Could not read {load.ConfigPath}: {load.Error}";
             return;
@@ -315,22 +461,29 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
 
         if (selected is null)
         {
-            var recentMatch = _triggerDetector.MatchRecent(
+            var explanation = _triggerDetector.MatchRecentWithExplanation(
                 repoRoot,
                 load.Config,
                 _service.GetRecentWorkflowTriggerSignals(),
                 settings.OutputFolderRelativePath);
-            if (recentMatch is not null)
+            _matchExplanation = explanation;
+            if (explanation.Match is not null)
             {
-                selected = recentMatch.WorkflowName;
+                selected = explanation.Match.WorkflowName;
                 fromRecentSignal = true;
             }
         }
 
-        selected ??= _triggerDetector.SelectInitialWorkflow(
-            repoRoot,
-            load.Config,
-            settings.OutputFolderRelativePath);
+        var fallbackSelected = false;
+        if (selected is null)
+        {
+            selected = _triggerDetector.SelectInitialWorkflow(
+                repoRoot,
+                load.Config,
+                settings.OutputFolderRelativePath);
+            fallbackSelected = selected is not null;
+        }
+
         if (selected is null)
         {
             _detectedWorkflowName = null;
@@ -339,6 +492,21 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
             AutoDetectStatusMessage =
                 $"No remaining workflows in {Model_WorkflowScreenshotTriggerConfig.FileName} (existing workflows are skipped). Enter a new workflow name manually.";
             return;
+        }
+
+        if (fallbackSelected)
+        {
+            var reason = string.IsNullOrWhiteSpace(_matchExplanation?.FallbackReason)
+                ? $"No trigger matched; proposing first available workflow \"{selected}\"."
+                : $"{_matchExplanation!.FallbackReason} Proposing first available workflow \"{selected}\".";
+            _matchExplanation = new Model_WorkflowScreenshotMatchExplanation(
+                null,
+                null,
+                _matchExplanation?.Origin ?? "Fallback",
+                _matchExplanation?.SignalValue,
+                null,
+                _matchExplanation?.Skipped ?? [],
+                reason);
         }
 
         var changed = !string.Equals(_detectedWorkflowName, selected, StringComparison.Ordinal);
@@ -363,6 +531,7 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
 
     private void SelectDetectedWorkflow(string name)
     {
+        _operatorChosenWorkflowName = null;
         _detectedWorkflowName = name;
         if (!IsWorkflowNameReadOnly)
         {
@@ -411,16 +580,26 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
             return;
         }
 
-        var match = _triggerDetector.Match(
+        var explanation = _triggerDetector.ExplainMatch(
             resolution.RepoRoot,
             load.Config,
             signal,
             settings.OutputFolderRelativePath);
+        var match = explanation.Match;
         if (match is null)
         {
+            _matchExplanation = explanation;
+            if (signal.Kind == Enum_WorkflowScreenshotTriggerKind.PageNavigation)
+            {
+                _detectedWorkflowName = null;
+                _detectedSignalPriority = 0;
+                Refresh();
+            }
+
             return;
         }
 
+        _matchExplanation = explanation;
         if (string.Equals(_detectedWorkflowName, match.WorkflowName, StringComparison.Ordinal)
             && string.Equals(WorkflowName, match.WorkflowName, StringComparison.Ordinal)
             && IsWorkflowNameReadOnly)
@@ -441,6 +620,161 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
         Refresh();
     }
 
+    private void UpdateMatchSummary(
+        Model_WorkflowScreenshotSettings settings,
+        Model_WorkflowScreenshotWorkspaceState state)
+    {
+        var explanation = _matchExplanation;
+        MatchOriginLabel = DescribeOriginLabel(explanation?.Origin);
+        MatchOriginValue = !string.IsNullOrWhiteSpace(explanation?.SignalValue)
+            ? explanation!.SignalValue!
+            : AutoDetectEnabled && !string.IsNullOrWhiteSpace(WorkflowName)
+                ? WorkflowName
+                : string.Empty;
+
+        MatchPatternText = explanation switch
+        {
+            null => string.Empty,
+            { Match: null } => "No available workflow match",
+            { IsWildcard: true, Pattern: { } pattern } => $"Wildcard pattern: {pattern}",
+            { Pattern: { } pattern } => $"Exact match: {pattern}",
+            _ => string.Empty,
+        };
+
+        var skipped = explanation?.Skipped ?? [];
+        MatchSkippedText = skipped.Count == 0
+            ? string.Empty
+            : "Skipped occupied names: " + string.Join(
+                ", ",
+                skipped.Select(item => item.WorkflowName).Distinct(StringComparer.OrdinalIgnoreCase));
+
+        var details = new List<string>();
+        if (explanation is not null)
+        {
+            if (!string.IsNullOrWhiteSpace(explanation.SignalValue))
+            {
+                details.Add($"Signal: {DescribeSignal(explanation.Origin, explanation.SignalValue!)}");
+            }
+
+            if (!string.IsNullOrWhiteSpace(explanation.Pattern))
+            {
+                details.Add(
+                    $"Pattern: {explanation.Pattern} ({(explanation.IsWildcard ? "wildcard" : "exact")})");
+            }
+
+            if (skipped.Count > 0)
+            {
+                details.Add(
+                    "Existing workflow folders skipped: "
+                    + string.Join(", ", skipped.Select(item => item.WorkflowName).Distinct(StringComparer.OrdinalIgnoreCase)));
+            }
+
+            if (!string.IsNullOrWhiteSpace(explanation.FallbackReason))
+            {
+                details.Add("Fallback: " + explanation.FallbackReason);
+            }
+        }
+
+        if (!AutoDetectEnabled && !string.IsNullOrWhiteSpace(WorkflowName))
+        {
+            details.Add("Manual naming is active.");
+        }
+
+        MatchDetailsText = string.Join("\n", details);
+
+        var repoRoot = state.RepoRootResolved ? state.RepoRoot : null;
+        NewTakeName = string.Empty;
+        ExactNameExistsText = string.Empty;
+        BroaderMatchText = string.Empty;
+        _broaderMatchWorkflowName = null;
+        _previousRunFolder = null;
+        PreviousRunText = string.Empty;
+        if (repoRoot is null)
+        {
+            return;
+        }
+
+        var occupiedExact = skipped
+            .FirstOrDefault(item => !IsWildcardTrigger(item.Trigger));
+        var occupied = occupiedExact ?? skipped.FirstOrDefault();
+        if (occupied is not null)
+        {
+            ExactNameExistsText = occupied.WorkflowName;
+        }
+
+        if (explanation?.Match is not null && explanation.IsWildcard)
+        {
+            _broaderMatchWorkflowName = explanation.Match.WorkflowName;
+            BroaderMatchText = $"Wildcard alternative: {explanation.Match.WorkflowName}";
+        }
+
+        string? existingName = null;
+        if (state.WorkflowExists && state.NameValid)
+        {
+            existingName = state.ProposedWorkflowName;
+        }
+        else if (occupied is not null)
+        {
+            existingName = occupied.WorkflowName;
+        }
+
+        if (string.IsNullOrWhiteSpace(existingName))
+        {
+            return;
+        }
+
+        var candidate = _workspace.SuggestAvailableWorkflowName(
+            repoRoot,
+            existingName,
+            settings.OutputFolderRelativePath);
+        if (!string.IsNullOrWhiteSpace(candidate)
+            && !string.Equals(candidate, WorkflowName, StringComparison.Ordinal))
+        {
+            NewTakeName = candidate;
+        }
+
+        var previousFolder = _workspace.GetPaths(
+            repoRoot,
+            existingName!,
+            settings.OutputFolderRelativePath).WorkflowDirectory;
+        if (Directory.Exists(previousFolder))
+        {
+            _previousRunFolder = previousFolder;
+            var rawFolder = Path.Combine(previousFolder, "raw");
+            var count = Directory.Exists(rawFolder)
+                ? Directory.GetFiles(rawFolder, "*.png", SearchOption.TopDirectoryOnly).Length
+                : 0;
+            PreviousRunText = $"The previous run contains {count} screenshot(s). This take will start in a new folder.";
+        }
+    }
+
+    private static string DescribeOriginLabel(string? origin) => origin switch
+    {
+        nameof(Enum_WorkflowScreenshotTriggerKind.HostCall) => "Host reported",
+        nameof(Enum_WorkflowScreenshotTriggerKind.PageNavigation) => "Page navigation",
+        nameof(Enum_WorkflowScreenshotTriggerKind.WindowTitle) => "Window title",
+        nameof(Enum_WorkflowScreenshotTriggerKind.Hotkey) => "Hotkey",
+        nameof(Enum_WorkflowScreenshotTriggerKind.UiChange) => "UI activity",
+        "RecentActivity" => "Recent activity",
+        "Fallback" => "Fallback",
+        _ => "Detected",
+    };
+
+    private static string DescribeSignal(string origin, string value) => origin switch
+    {
+        nameof(Enum_WorkflowScreenshotTriggerKind.HostCall) => $"host call \"{value}\"",
+        nameof(Enum_WorkflowScreenshotTriggerKind.PageNavigation) => $"page navigation \"{value}\"",
+        nameof(Enum_WorkflowScreenshotTriggerKind.WindowTitle) => $"window title \"{value}\"",
+        nameof(Enum_WorkflowScreenshotTriggerKind.Hotkey) => "hotkey",
+        nameof(Enum_WorkflowScreenshotTriggerKind.UiChange) => "UI activity",
+        _ => $"\"{value}\"",
+    };
+
+    private static bool IsWildcardTrigger(Model_WorkflowScreenshotTrigger trigger) =>
+        trigger.Kind is Enum_WorkflowScreenshotTriggerKind.UiChange or Enum_WorkflowScreenshotTriggerKind.Hotkey
+        || string.IsNullOrWhiteSpace(trigger.Value)
+        || trigger.Value.IndexOfAny(['*', '?']) >= 0;
+
     private const int ContextSignalPriority = 3;
 
     private static int GetSignalPriority(Enum_WorkflowScreenshotTriggerKind kind) => kind switch
@@ -450,6 +784,17 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
             or Enum_WorkflowScreenshotTriggerKind.HostCall => ContextSignalPriority,
         Enum_WorkflowScreenshotTriggerKind.Hotkey => 2,
         _ => 1,
+    };
+
+    private static string DescribeOutcome(Enum_WorkflowScreenshotCaptureOutcome? outcome) => outcome switch
+    {
+        Enum_WorkflowScreenshotCaptureOutcome.Unavailable => "the window is minimized or not visible",
+        Enum_WorkflowScreenshotCaptureOutcome.Failed => "the capture failed",
+        Enum_WorkflowScreenshotCaptureOutcome.Canceled => "the capture was canceled",
+        Enum_WorkflowScreenshotCaptureOutcome.BelowThreshold => "the screen did not change enough",
+        Enum_WorkflowScreenshotCaptureOutcome.Superseded => "the session changed",
+        Enum_WorkflowScreenshotCaptureOutcome.Inactive => "the session ended",
+        _ => "capture not saved",
     };
 
     private static string DescribeSignal(Model_WorkflowScreenshotTriggerSignal signal) => signal.Kind switch
@@ -485,5 +830,13 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
         OnPropertyChanged(nameof(CanStart));
         OnPropertyChanged(nameof(CanStartOver));
         OnPropertyChanged(nameof(StartOverVisibility));
+        OnPropertyChanged(nameof(CanUseNewTake));
+        OnPropertyChanged(nameof(NewTakeVisibility));
+        OnPropertyChanged(nameof(StartCaptureVisibility));
+        OnPropertyChanged(nameof(BroaderMatchVisibility));
+        OnPropertyChanged(nameof(ExactNameExistsVisibility));
+        OnPropertyChanged(nameof(OpenPreviousRunVisibility));
+        OnPropertyChanged(nameof(PendingCompletionVisibility));
+        OnPropertyChanged(nameof(PendingCompletionMessage));
     }
 }
