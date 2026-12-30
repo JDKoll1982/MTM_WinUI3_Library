@@ -364,7 +364,7 @@ lives in [`.specify/memory/constitution.md`](.specify/memory/constitution.md).
   `explicit-task-dependencies`, `toc-navigation`.
 - **Upstream patches:** `verify` (v1.0.3) and `review` (v1.0.1) are installed from locally adjusted
   archives because their published manifests name scripts with a file extension
-  (`load-config.sh`, `detect-changed-files.sh`), which `specify` 1.4.3 rejects. Only the script
+  (`load-config.sh`, `detect-changed-files.sh`), which `specify` 1.4.3 and 1.5.1 reject. Only the script
   artifact names changed (`-bash` / `-pwsh`); file paths are untouched. Re-apply the same rename
   when a newer release still fails validation.
 

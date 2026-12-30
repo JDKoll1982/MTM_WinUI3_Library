@@ -1,24 +1,6 @@
 {
   "schema_version": "1.0",
   "extensions": {
-    "assess": {
-      "version": "1.0.2",
-      "source": "local",
-      "manifest_hash": "sha256:c446e95c0cfc9482eb794fa90d428c5da3257162515db2cebd9ae3ec534d1919",
-      "enabled": true,
-      "priority": 10,
-      "registered_commands": {
-        "copilot": [
-          "speckit.assess.intake",
-          "speckit.assess.research",
-          "speckit.assess.define",
-          "speckit.assess.shape",
-          "speckit.assess.decide"
-        ]
-      },
-      "registered_skills": [],
-      "installed_at": "2026-12-30T23:16:05.964323+00:00"
-    },
     "bug": {
       "version": "1.0.2",
       "source": "local",
@@ -34,38 +16,6 @@
       },
       "registered_skills": [],
       "installed_at": "2026-12-30T23:16:06.553505+00:00"
-    },
-    "git": {
-      "version": "1.0.8",
-      "source": "local",
-      "manifest_hash": "sha256:53692513178b01b0cca2d9328158fe08668b8dfa307e5e43bf86ca46ce69f19a",
-      "enabled": true,
-      "priority": 10,
-      "registered_commands": {
-        "copilot": [
-          "speckit.git.feature",
-          "speckit.git.validate",
-          "speckit.git.remote",
-          "speckit.git.initialize",
-          "speckit.git.commit"
-        ]
-      },
-      "registered_skills": [],
-      "installed_at": "2026-12-30T23:16:07.214109+00:00"
-    },
-    "github": {
-      "version": "1.0.6",
-      "source": "local",
-      "manifest_hash": "sha256:e77193414ff8bf39b6338df4c8f4c205e3ff108a58a181727161e3e88009bff7",
-      "enabled": true,
-      "priority": 10,
-      "registered_commands": {
-        "copilot": [
-          "speckit.github.taskstoissues"
-        ]
-      },
-      "registered_skills": [],
-      "installed_at": "2026-12-30T23:16:07.888767+00:00"
     },
     "agent-context": {
       "version": "1.0.3",
@@ -118,23 +68,6 @@
       },
       "registered_skills": [],
       "installed_at": "2026-12-30T23:21:06.137645+00:00"
-    },
-    "tdd": {
-      "version": "1.1.2",
-      "source": "local",
-      "manifest_hash": "sha256:e07b49d00feb217a92cdbacd9471326b71bd31c636b184718cabb7904a13e6b2",
-      "enabled": true,
-      "priority": 10,
-      "registered_commands": {
-        "copilot": [
-          "speckit.tdd.setup",
-          "speckit.tdd.plan",
-          "speckit.tdd.run",
-          "speckit.tdd.verify"
-        ]
-      },
-      "registered_skills": [],
-      "installed_at": "2026-12-30T23:21:07.875846+00:00"
     },
     "cleanup": {
       "version": "1.0.0",
@@ -236,6 +169,82 @@
       },
       "registered_skills": [],
       "installed_at": "2026-12-30T23:26:58.045959+00:00"
+    },
+    "tdd": {
+      "version": "2.0.1",
+      "source": "local",
+      "manifest_hash": "sha256:f2d979f9e8560477b85d0d0e8f4cce3eded0d16f0eeec1b143eba97e4c43c4ae",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "copilot": [
+          "speckit.tdd.setup",
+          "speckit.tdd.plan",
+          "speckit.tdd.run",
+          "speckit.tdd.verify"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-12-30T23:28:48.938742+00:00"
+    },
+    "assess": {
+      "version": "1.0.3",
+      "source": {
+        "kind": "catalog",
+        "catalog": "default"
+      },
+      "manifest_hash": "sha256:befbb949a0d930de49512dfc0319adb10be6573360dec1d6144dffb95b968231",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "copilot": [
+          "speckit.assess.intake",
+          "speckit.assess.research",
+          "speckit.assess.define",
+          "speckit.assess.shape",
+          "speckit.assess.decide"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-12-30T23:16:05.964323+00:00"
+    },
+    "git": {
+      "version": "1.0.11",
+      "source": {
+        "kind": "catalog",
+        "catalog": "default"
+      },
+      "manifest_hash": "sha256:0595da122cd95c9947ad2f35adc02e7d26b0871f4af4f672441b7ccc6742b092",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "copilot": [
+          "speckit.git.feature",
+          "speckit.git.validate",
+          "speckit.git.remote",
+          "speckit.git.initialize",
+          "speckit.git.commit"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-12-30T23:16:07.214109+00:00"
+    },
+    "github": {
+      "version": "1.0.9",
+      "source": {
+        "kind": "catalog",
+        "catalog": "default"
+      },
+      "manifest_hash": "sha256:75345280073b7f45833733cb1352f49dd7e574960b9da1029bde0f415ef4de3c",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "copilot": [
+          "speckit.github.taskstoissues"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-12-30T23:16:07.888767+00:00"
     }
   }
 }

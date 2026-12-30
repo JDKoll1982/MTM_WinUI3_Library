@@ -15,20 +15,6 @@
       "registered_skills": {},
       "installed_at": "2026-12-30T23:23:00.999512+00:00"
     },
-    "vscode-ask-questions": {
-      "version": "1.0.0",
-      "source": "local",
-      "manifest_hash": "sha256:183361d6e302f8e7cf101da405c880648d1981ea5ed4f6b87569bf10ead7e26d",
-      "enabled": true,
-      "priority": 10,
-      "registered_commands": {
-        "copilot": [
-          "speckit.clarify"
-        ]
-      },
-      "registered_skills": {},
-      "installed_at": "2026-12-30T23:23:12.695960+00:00"
-    },
     "spec-review-layout": {
       "version": "0.6.1",
       "source": "local",
@@ -73,6 +59,20 @@
       },
       "registered_skills": {},
       "installed_at": "2026-12-30T23:23:16.220237+00:00"
+    },
+    "vscode-ask-questions": {
+      "version": "1.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:183361d6e302f8e7cf101da405c880648d1981ea5ed4f6b87569bf10ead7e26d",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "copilot": [
+          "speckit.clarify"
+        ]
+      },
+      "registered_skills": {},
+      "installed_at": "2026-12-30T23:29:19.223846+00:00"
     }
   }
 }

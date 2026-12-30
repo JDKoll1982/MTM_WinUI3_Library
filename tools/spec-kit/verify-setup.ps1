@@ -74,11 +74,11 @@ Write-Host ''
 
 Write-Host 'CLI'
 $versionText = (specify --version 2>&1 | Out-String).Trim()
-Test-Check -Name "specify CLI is 1.4.3 or newer (found '$versionText')" -Condition {
+Test-Check -Name "specify CLI is 1.5.1 or newer (found '$versionText')" -Condition {
     if ($versionText -notmatch '(\d+)\.(\d+)\.(\d+)') { return $false }
     $major = [int]$Matches[1]; $minor = [int]$Matches[2]; $patch = [int]$Matches[3]
-    ($major -gt 1) -or ($major -eq 1 -and $minor -gt 4) -or ($major -eq 1 -and $minor -eq 4 -and $patch -ge 3)
-} -Fix 'uv tool install specify-cli --force --from "git+https://github.com/github/spec-kit.git@v1.4.3"'
+    ($major -gt 1) -or ($major -eq 1 -and $minor -gt 5) -or ($major -eq 1 -and $minor -eq 5 -and $patch -ge 1)
+} -Fix 'uv tool install specify-cli --force --from "git+https://github.com/github/spec-kit.git@v1.5.1"'
 
 Write-Host ''
 Write-Host 'Integration'
@@ -159,9 +159,9 @@ Write-Host ''
 Write-Host 'Hooks'
 
 $companionHooks = [regex]::Matches($extensionsYml, '(?m)^\s*-\s*extension:\s*companion\s*$').Count
-Test-Check -Name "extensions.yml registers the companion hooks (found $companionHooks, expect 10)" -Condition {
+Test-Check -Name "extensions.yml registers the companion hooks (found $companionHooks, expect at least 10)" -Condition {
     $companionHooks -ge 10
-} -Fix 'specify extension add companion --from https://github.com/alfredoperez/speckit-companion/releases/download/speckit-ext-v0.27.0/companion-0.27.0.zip --force'
+} -Fix 'specify extension add companion --from https://github.com/alfredoperez/speckit-companion/releases/download/speckit-ext-v0.45.0/companion-0.45.0.zip --force'
 
 $hooksFile = Read-JsonFile (Join-Path $Root '.github/hooks/speckit.json')
 Test-Check -Name 'Copilot runtime events are wired (userPromptSubmitted + agentStop)' -Condition {

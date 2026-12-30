@@ -4,8 +4,8 @@
     "userPromptSubmitted": [
       {
         "type": "command",
-        "bash": "python3 .specify/events.py speckit.companion.on-prompt user_prompt_submit 10 additionalContext",
-        "powershell": "& 'python' '.specify/events.py' 'speckit.companion.on-prompt' 'user_prompt_submit' '10' 'additionalContext'",
+        "bash": "python3 .specify/events.py speckit.companion.on-prompt user_prompt_submit 10 suppress",
+        "powershell": "& 'python' '.specify/events.py' 'speckit.companion.on-prompt' 'user_prompt_submit' '10' 'suppress'",
         "timeoutSec": 15,
         "__speckit_event__": true
       }
