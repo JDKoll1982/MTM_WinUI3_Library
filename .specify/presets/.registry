@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "presets": {
+    "constitution-sync": {
+      "version": "1.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:16599780bebfe3470d6a0c24ae6a6a19c91a77efe8d4c10ca25c739098d6656e",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "copilot": [
+          "speckit.constitution"
+        ]
+      },
+      "registered_skills": {},
+      "installed_at": "2026-12-30T23:23:00.999512+00:00"
+    },
+    "vscode-ask-questions": {
+      "version": "1.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:183361d6e302f8e7cf101da405c880648d1981ea5ed4f6b87569bf10ead7e26d",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "copilot": [
+          "speckit.clarify"
+        ]
+      },
+      "registered_skills": {},
+      "installed_at": "2026-12-30T23:23:12.695960+00:00"
+    },
+    "spec-review-layout": {
+      "version": "0.6.1",
+      "source": "local",
+      "manifest_hash": "sha256:824819316a0b8227ffccb95fede55a70614d95c9fb78225f2f3c01662f2078db",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "copilot": [
+          "speckit.specify",
+          "speckit.clarify"
+        ]
+      },
+      "registered_skills": {},
+      "installed_at": "2026-12-30T23:23:13.855707+00:00"
+    },
+    "explicit-task-dependencies": {
+      "version": "1.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:746498be0c0eb9dcef0345ad907ee8092a307e0241c428c394df5c44d7400a9c",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "copilot": [
+          "speckit.tasks"
+        ]
+      },
+      "registered_skills": {},
+      "installed_at": "2026-12-30T23:23:15.125967+00:00"
+    },
+    "toc-navigation": {
+      "version": "1.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:ca4d3af1d9e17f116c88f4cc2912eb45d44bc6d4b9a70fd4cf107f22946c14b9",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "copilot": [
+          "speckit.specify",
+          "speckit.plan",
+          "speckit.tasks"
+        ]
+      },
+      "registered_skills": {},
+      "installed_at": "2026-12-30T23:23:16.220237+00:00"
+    }
+  }
+}

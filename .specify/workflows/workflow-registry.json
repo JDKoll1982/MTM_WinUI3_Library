@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "workflows": {
+    "speckit": {
+      "name": "Full SDD Cycle",
+      "version": "1.0.2",
+      "description": "Runs specify \u2192 plan \u2192 tasks \u2192 implement with review gates",
+      "source": "bundled",
+      "installed_at": "2026-12-30T23:15:26.404067+00:00",
+      "updated_at": "2026-12-30T23:15:26.404075+00:00"
+    },
+    "speckit-companion": {
+      "name": "SpecKit Companion",
+      "version": "1.0.0",
+      "description": "Companion SDD pipeline: specify \u2192 (route by size) \u2192 plan \u2192 tasks \u2192 implement \u2192 converge, with review gates.",
+      "source": ".specify\\extensions\\companion\\workflows\\speckit-companion.workflow.yml",
+      "installed_at": "2026-12-30T23:23:40.577188+00:00",
+      "updated_at": "2026-12-30T23:23:40.577195+00:00"
+    }
+  }
+}
