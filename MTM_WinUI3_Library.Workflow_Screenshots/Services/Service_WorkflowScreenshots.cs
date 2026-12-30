@@ -880,20 +880,22 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
 
     private void PositionInitializeWindow(Window window)
     {
-        const int width = 600;
-        const int height = 480;
 
         try
         {
             var hostWindowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(_hwnd);
             var hostAppWindow = AppWindow.GetFromWindowId(hostWindowId);
             var dialogAppWindow = window.AppWindow;
+            var scale = _hostWindow?.Content?.XamlRoot?.RasterizationScale ?? 1.0;
+            var area = DisplayArea.GetFromWindowId(hostWindowId, DisplayAreaFallback.Nearest).WorkArea;
+            var width = Math.Min((int)Math.Round(680 * scale), area.Width);
+            var height = Math.Min((int)Math.Round(570 * scale), area.Height);
             dialogAppWindow.Resize(new SizeInt32(width, height));
             var hostPosition = hostAppWindow.Position;
             var hostSize = hostAppWindow.Size;
             dialogAppWindow.Move(new PointInt32(
-                hostPosition.X + Math.Max(0, (hostSize.Width - width) / 2),
-                hostPosition.Y + Math.Max(0, (hostSize.Height - height) / 2)));
+                Math.Clamp(hostPosition.X + Math.Max(0, (hostSize.Width - width) / 2), area.X, area.X + area.Width - width),
+                Math.Clamp(hostPosition.Y + Math.Max(0, (hostSize.Height - height) / 2), area.Y, area.Y + area.Height - height)));
         }
         catch
         {

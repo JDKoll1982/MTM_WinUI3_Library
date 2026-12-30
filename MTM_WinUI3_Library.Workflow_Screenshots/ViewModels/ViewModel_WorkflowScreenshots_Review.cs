@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using MTM_WinUI3_Library.Workflow_Screenshots.Core.Models;
@@ -91,6 +92,17 @@ public partial class ViewModel_WorkflowScreenshots_Review : ObservableObject
     [ObservableProperty]
     public partial int SelectedDecisionIndex { get; set; }
 
+    [ObservableProperty]
+    public partial bool HasUnsavedChanges { get; set; }
+
+    [ObservableProperty]
+    public partial string PreviewNotice { get; set; } = string.Empty;
+
+    public Visibility PreviewNoticeVisibility => string.IsNullOrEmpty(PreviewNotice)
+        ? Visibility.Collapsed : Visibility.Visible;
+
+    public ScrollBarVisibility PreviewBars => _isActualSize ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+
     public Visibility PreviewImageVisibility => PreviewImage is null ? Visibility.Collapsed : Visibility.Visible;
 
     public void Load()
@@ -116,27 +128,33 @@ public partial class ViewModel_WorkflowScreenshots_Review : ObservableObject
         }
 
         SyncEditorFromSelection();
+        LoadPreview();
+        HasUnsavedChanges = false;
         UpdateSummary();
     }
 
-    public void SaveDraft()
+    public bool SaveDraft()
     {
         if (_state is null)
         {
-            return;
+            return false;
         }
 
         ApplyEditorToSelectedChoice();
         try
         {
             _reviewService.SaveSidecar(_state.WorkflowDirectory, _state.Sidecar);
-            StatusMessage = "Draft saved. Resolve flagged frames before export.";
-            Load();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            StatusMessage = $"Could not save the review sidecar: {ex.Message}";
+            StatusMessage = $"Save failed. {ex.Message}";
+            return false;
         }
+
+        HasUnsavedChanges = false;
+        StatusMessage = "Draft saved.";
+        UpdateSummary();
+        return true;
     }
 
     public void SelectPrevious()
@@ -189,6 +207,7 @@ public partial class ViewModel_WorkflowScreenshots_Review : ObservableObject
 
     partial void OnSelectedFrameChanged(Model_WorkflowScreenshotReviewFrame? value)
     {
+        _showOriginal = false;
         SyncEditorFromSelection();
         LoadPreview();
         UpdateSummary();
@@ -217,7 +236,18 @@ public partial class ViewModel_WorkflowScreenshots_Review : ObservableObject
             return;
         }
 
+        if (SelectedFrame is null)
+        {
+            return;
+        }
         ApplyEditorToSelectedChoice();
+        SelectedFrame.RefreshRow();
+        HasUnsavedChanges = true;
+        StatusMessage = "Unsaved changes";
+        if (PreviewImage is not null)
+        {
+            PreviewAutomationName = SelectedFrame.Choice.AltText ?? SelectedFrame.StepName ?? SelectedFrame.SourceFileName;
+        }
         UpdateSummary();
     }
 
@@ -281,40 +311,53 @@ public partial class ViewModel_WorkflowScreenshots_Review : ObservableObject
 
     private void LoadPreview()
     {
-        if (SelectedFrame is null)
+        PreviewImage = null;
+        PreviewNotice = SelectedFrame is null ? "No frame selected." : string.Empty;
+        if (SelectedFrame is { } frame)
         {
-            PreviewImage = null;
-            PreviewAutomationName = "No frame selected";
-            UpdatePreviewModeText();
-            OnPropertyChanged(nameof(PreviewImageVisibility));
-            return;
+            var path = _showOriginal ? frame.RawPath : frame.RenderedPath;
+            if (string.IsNullOrEmpty(path) || !File.Exists(path))
+            {
+                PreviewNotice = _showOriginal
+                    ? "Original file unavailable."
+                    : "No annotated image. Choose Original to inspect the raw capture.";
+            }
+            else
+            {
+                var bitmap = new BitmapImage();
+                bitmap.ImageFailed += (sender, _) =>
+                {
+                    if (ReferenceEquals(sender, PreviewImage))
+                    {
+                        ReportPreviewFailure();
+                    }
+                };
+                PreviewImage = bitmap;
+                bitmap.UriSource = new Uri(Path.GetFullPath(path));
+            }
         }
 
-        var path = _showOriginal || string.IsNullOrWhiteSpace(SelectedFrame.RenderedPath)
-            ? SelectedFrame.RawPath
-            : SelectedFrame.RenderedPath!;
-        if (!File.Exists(path))
-        {
-            PreviewImage = null;
-        }
-        else
-        {
-            var bitmap = new BitmapImage();
-            bitmap.UriSource = new Uri(Path.GetFullPath(path));
-            PreviewImage = bitmap;
-        }
-
-        PreviewAutomationName = SelectedFrame.Choice.AltText
-            ?? SelectedFrame.StepName
-            ?? SelectedFrame.SourceFileName;
+        PreviewAutomationName = PreviewImage is null ? PreviewNotice
+            : SelectedFrame!.Choice.AltText ?? SelectedFrame.StepName ?? SelectedFrame.SourceFileName;
         UpdatePreviewModeText();
         OnPropertyChanged(nameof(PreviewImageVisibility));
+        OnPropertyChanged(nameof(PreviewNoticeVisibility));
+    }
+
+    private void ReportPreviewFailure()
+    {
+        PreviewImage = null;
+        PreviewNotice = "Unable to decode this image. Check the file and try again.";
+        PreviewAutomationName = PreviewNotice;
+        OnPropertyChanged(nameof(PreviewImageVisibility));
+        OnPropertyChanged(nameof(PreviewNoticeVisibility));
     }
 
     private void UpdatePreviewModeText()
     {
-        PreviewModeText =
-            $"{(_isActualSize ? "Actual size" : "Fit")} · {(_showOriginal ? "Original" : "Rendered")}";
+        var source = _showOriginal ? "Original • May contain private data" : "Annotated";
+        PreviewModeText = $"{source} · {(_isActualSize ? "Actual size" : "Fit")}";
+        OnPropertyChanged(nameof(PreviewBars));
     }
 
     private void UpdateSummary()
@@ -324,26 +367,17 @@ public partial class ViewModel_WorkflowScreenshots_Review : ObservableObject
             return;
         }
 
-        var selectedCount = _state.Frames.Count(frame => frame.Choice.Selected);
+        var live = Service_WorkflowScreenshotReview.Evaluate(_state);
+        var selectedCount = live.Frames.Count(frame => frame.Choice.Selected);
         HeaderSubtitle = SelectedFrame is null
             ? $"{_state.WorkflowName} / {_state.Frames.Count:000} captured frames"
-            : $"{_state.WorkflowName} / {SelectedFrame.StepLabel} of {_state.Frames.Count:000}";
+            : $"{_state.WorkflowName} / {SelectedFrame.StepLabel}";
         SelectionSummary = $"{_state.Frames.Count} captured frames / {selectedCount} selected for review";
-        BlockingIssuesText = _state.BlockingIssues.Count == 0
-            ? string.Empty
-            : string.Join("\n", _state.BlockingIssues.Select(issue => "• " + issue));
-        ReviewNotes = string.Join(
-            "\n",
-            _state.Warnings.Select(warning => "• " + warning)
-                .Concat(_state.Frames.Where(frame => frame.Issues.Count > 0)
-                    .SelectMany(frame => frame.Issues)
-                    .Where(issue => !_state.BlockingIssues.Contains(issue))
-                    .Select(issue => "• " + issue)
-                    .Distinct()));
-        var remaining = _state.BlockingIssues.Count + _state.Warnings.Count;
-        ChecklistSummary = remaining == 0
-            ? "All checks clear"
-            : $"{remaining} check(s) remaining";
+        BlockingIssuesText = string.Join("\n", live.BlockingIssues.Select(issue => "• " + issue));
+        ReviewNotes = string.Join("\n", live.Warnings.Select(issue => "• " + issue));
+        ChecklistSummary = live.BlockingIssues.Count + live.Warnings.Count == 0
+            ? "No outstanding review checks"
+            : $"Blocking issues: {live.BlockingIssues.Count}    Warnings: {live.Warnings.Count}";
     }
 
     private static string? NullIfBlank(string? value) =>

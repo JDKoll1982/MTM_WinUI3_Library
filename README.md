@@ -121,8 +121,9 @@ docs/Tutorial Screenshots/{WorkflowName}/
 The manifest records each step's number, file name, UTC timestamp, trigger
 (`SessionStart`, `WorkflowStep`, `UiChange`, `Manual`), optional step name, and window title. It
 also stores `completion` (`inProgress`, `completed`, `incomplete`) and keeps
-`workflowCompletedAtUtc` separate from `endedAtUtc`. Opening a workflow for review removes stale
-`raw/*.tmp` files and moves manifest-unlisted PNGs to `raw/unmatched/` without deleting bytes.
+`workflowCompletedAtUtc` separate from `endedAtUtc`. Opening a workflow for review is
+observational: it never removes or moves raw files. Manifest-unlisted PNGs stay in `raw/` and are
+shown after the recorded steps with a warning. Explicit recovery remains a separate operation.
 
 ## Repo auto-detection
 
@@ -223,11 +224,15 @@ promoting outputs, so a failed image leaves existing annotated files unchanged. 
 modified.
 
 4. Review a run with **Open previous run** in the initialize window or by calling
-   `Service_WorkflowScreenshotReview.Load(workflowDirectory)`. The review surface shows original and
-   rendered frames at fit or actual size, records choices in `{WorkflowName}.review.json` keyed by
-   the raw source SHA-256, enforces alt text on selected frames, and exposes blocking issues.
-   Missing completion is a warning for excerpts and blocks a full-workflow claim until completion
-   evidence is recorded.
+   `Service_WorkflowScreenshotReview.Load(workflowDirectory)`. The review surface opens in annotated
+   mode at fit or actual size, shows an empty state when an annotated image is absent, and requires
+   Original to inspect raw pixels (labeled as possibly private). It records choices in
+   `{WorkflowName}.review.json` keyed by raw source SHA-256, keeps identical-pixel frames on separate
+   choices, recalculates checks live as you edit, and prompts to save/discard/keep editing when
+   closing with unsaved changes. Selected frames without alt text and flagged frames block the
+   review; missing completion, privacy notes, decisions, and annotation files are warnings, and a
+   full-workflow claim stays blocked until completion evidence is recorded. Review never modifies
+   raw files and does not run recovery cleanup.
 
 See [`docs/annotation-spec.md`](docs/annotation-spec.md) for the full spec and an example, and
 [`docs/examples/annotations.example.json`](docs/examples/annotations.example.json) for a ready-to-edit sample.

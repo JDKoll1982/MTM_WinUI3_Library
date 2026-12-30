@@ -66,13 +66,23 @@ public sealed record Model_WorkflowScreenshotReviewFrame(
     string RawPath,
     string? RenderedPath,
     Model_WorkflowScreenshotReviewFrameChoice Choice,
-    IReadOnlyList<string> Issues)
+    IReadOnlyList<string> Issues) : System.ComponentModel.INotifyPropertyChanged
 {
+    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
+    public string RowTitle => Choice.VisibleState ?? StepName ?? SourceFileName;
+
+    public void RefreshRow()
+    {
+        PropertyChanged?.Invoke(this, new(nameof(RowTitle)));
+        PropertyChanged?.Invoke(this, new(nameof(DecisionLabel)));
+    }
+
     public bool IsSelected => Choice.Selected;
 
     public string StepLabel => StepNumber is { } number ? $"Frame {number:000}" : SourceFileName;
 
-    public string DecisionLabel => Choice.Decision.ToString();
+    public string DecisionLabel => (Choice.Blocking ? "Flagged • " : Choice.Selected ? "Selected • " : "") + Choice.Decision;
 }
 
 public sealed record Model_WorkflowScreenshotReviewState(

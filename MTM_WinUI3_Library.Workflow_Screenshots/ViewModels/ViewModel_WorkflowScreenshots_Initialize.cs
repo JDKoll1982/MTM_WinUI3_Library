@@ -105,6 +105,39 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
     [ObservableProperty]
     public partial string PreviousRunText { get; set; } = string.Empty;
 
+    private string? _rulesNotice;
+
+    public string NamingHint => !AutoDetectEnabled
+        ? "Enter a name for this capture."
+        : _rulesNotice ?? (IsWorkflowNameReadOnly
+            ? _matchExplanation?.Match is null
+                ? "First available name suggested. Turn off auto-detect to edit it."
+                : "Name suggested from recent activity. Turn off auto-detect to edit it."
+            : "Enter a name for this capture.");
+
+    public string OutputLabel { get; private set; } = string.Empty;
+
+    public string CaptureDetails => string.Join(Environment.NewLine + Environment.NewLine,
+        new[] { WorkspaceSummary, AutoDetectStatusMessage, MatchDetailsText }
+            .Where(value => !string.IsNullOrWhiteSpace(value)));
+
+    public Visibility OutputVisibility => string.IsNullOrWhiteSpace(OutputLabel)
+        ? Visibility.Collapsed : Visibility.Visible;
+
+    public Visibility DetailsVisibility => string.IsNullOrWhiteSpace(CaptureDetails)
+        ? Visibility.Collapsed : Visibility.Visible;
+
+    public Visibility StatusVisibility => string.IsNullOrWhiteSpace(StatusMessage)
+        ? Visibility.Collapsed : Visibility.Visible;
+
+    partial void OnStatusMessageChanged(string value) => OnPropertyChanged(nameof(StatusVisibility));
+
+    partial void OnAutoDetectStatusMessageChanged(string value)
+    {
+        OnPropertyChanged(nameof(CaptureDetails));
+        OnPropertyChanged(nameof(DetailsVisibility));
+    }
+
     public bool IsCapturing => _service.IsCapturing;
 
     public Visibility IdleVisibility => IsCapturing ? Visibility.Collapsed : Visibility.Visible;
@@ -127,7 +160,7 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
         !string.IsNullOrWhiteSpace(NewTakeName)
         && !string.Equals(NewTakeName, WorkflowName, StringComparison.Ordinal);
 
-    public Visibility NewTakeVisibility => CanUseNewTake ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility NewTakeVisibility => !IsCapturing && CanUseNewTake ? Visibility.Visible : Visibility.Collapsed;
 
     public Visibility StartCaptureVisibility =>
         !IsCapturing && !CanUseNewTake ? Visibility.Visible : Visibility.Collapsed;
@@ -279,6 +312,7 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
             var state = _service.GetWorkspaceState(isCapturing ? _service.ActiveWorkflowName : WorkflowName);
             if (!isCapturing)
             {
+                _rulesNotice = null;
                 ApplyAutoDetectState(settings, state);
                 state = _service.GetWorkspaceState(WorkflowName);
             }
@@ -289,7 +323,10 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
                     state.RepoRoot,
                     Service_WorkflowScreenshotWorkspace.NormalizeRelativeOutputPath(settings.OutputFolderRelativePath));
 
-            NameErrorMessage = state.NameValid ? string.Empty : state.NameError;
+            OutputLabel = state.RepoRootResolved
+                ? Service_WorkflowScreenshotWorkspace.NormalizeRelativeOutputPath(settings.OutputFolderRelativePath)
+                : string.Empty;
+            NameErrorMessage = state.NameValid || string.IsNullOrWhiteSpace(WorkflowName) ? string.Empty : state.NameError;
             RepoIssueMessage = state.RepoRootResolved ? string.Empty : state.RepoRootDetail;
             WorkspaceSummary = state.RepoRootResolved
                 ? $"Output folder: {outputDirectory}"
@@ -297,7 +334,7 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
 
             if (isCapturing)
             {
-                ActiveSummary = $"Capturing \"{_service.ActiveWorkflowName}\" — {_service.ActiveStepCount} step(s) saved.";
+                ActiveSummary = $"Capturing \"{_service.ActiveWorkflowName}\" • Saved steps: {_service.ActiveStepCount}";
                 ActivePath = string.IsNullOrEmpty(outputDirectory)
                     ? string.Empty
                     : $"Raw screenshots: {Path.Combine(outputDirectory, _service.ActiveWorkflowName ?? string.Empty, "raw")}";
@@ -313,15 +350,9 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
                 ActivePath = string.Empty;
                 CanStart = state.NameValid && state.RepoRootResolved && !state.WorkflowExists;
                 CanStartOver = state.NameValid && state.RepoRootResolved && state.WorkflowExists;
-                StatusMessage = !state.RepoRootResolved
-                    ? state.RepoRootDetail
-                    : !state.NameValid
-                        ? string.Empty
-                        : state.WorkflowExists
-                            ? $"A workflow named \"{state.ProposedWorkflowName}\" already exists. Choose a new take, another name, or Start Over (deletes the existing folder)."
-                            : state.WorkflowDirectory is null
-                                ? string.Empty
-                                : $"Screenshots will be saved to: {Path.Combine(state.WorkflowDirectory, "raw")}";
+                StatusMessage = state.RepoRootResolved && state.NameValid && state.WorkflowExists
+                    ? "This name is in use. Choose a different name or review the previous run."
+                    : string.Empty;
                 UpdateMatchSummary(settings, state);
             }
 
@@ -362,6 +393,7 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            StatusMessage = "Could not save auto-detect settings. Check Capture details.";
             AutoDetectStatusMessage = $"Could not save the auto-detect setting: {ex.Message}";
             return;
         }
@@ -428,6 +460,7 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
         var load = _triggerConfigStore.Load(repoRoot, settings.OutputFolderRelativePath);
         if (!load.Exists)
         {
+            _rulesNotice = "Rules file unavailable. Enter a workflow name manually.";
             _detectedWorkflowName = null;
             _detectedSignalPriority = 0;
             _matchExplanation = null;
@@ -439,6 +472,7 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
 
         if (load.Error is not null)
         {
+            _rulesNotice = "Could not read the rules. Enter a workflow name manually.";
             _detectedWorkflowName = null;
             _detectedSignalPriority = 0;
             _matchExplanation = null;
@@ -486,6 +520,7 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
 
         if (selected is null)
         {
+            _rulesNotice = "No unused workflow names remain. Enter a new name.";
             _detectedWorkflowName = null;
             _detectedSignalPriority = 0;
             IsWorkflowNameReadOnly = false;
@@ -744,7 +779,7 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
             var count = Directory.Exists(rawFolder)
                 ? Directory.GetFiles(rawFolder, "*.png", SearchOption.TopDirectoryOnly).Length
                 : 0;
-            PreviousRunText = $"The previous run contains {count} screenshot(s). This take will start in a new folder.";
+            PreviousRunText = $"Previous run • Screenshots saved: {count}";
         }
     }
 
@@ -822,6 +857,12 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
 
     private void RaiseDerivedProperties()
     {
+        OnPropertyChanged(nameof(OutputLabel));
+        OnPropertyChanged(nameof(NamingHint));
+        OnPropertyChanged(nameof(CaptureDetails));
+        OnPropertyChanged(nameof(OutputVisibility));
+        OnPropertyChanged(nameof(DetailsVisibility));
+        OnPropertyChanged(nameof(StatusVisibility));
         OnPropertyChanged(nameof(IsCapturing));
         OnPropertyChanged(nameof(IdleVisibility));
         OnPropertyChanged(nameof(ActiveVisibility));

@@ -1,0 +1,873 @@
+diff --git a/MTM_WinUI3_Library.Workflow_Screenshots/ViewModels/ViewModel_WorkflowScreenshots_Review.cs b/MTM_WinUI3_Library.Workflow_Screenshots/ViewModels/ViewModel_WorkflowScreenshots_Review.cs
+--- a/MTM_WinUI3_Library.Workflow_Screenshots/ViewModels/ViewModel_WorkflowScreenshots_Review.cs
++++ b/MTM_WinUI3_Library.Workflow_Screenshots/ViewModels/ViewModel_WorkflowScreenshots_Review.cs
+@@ -1,6 +1,7 @@
+ using System.Collections.ObjectModel;
+ using CommunityToolkit.Mvvm.ComponentModel;
+ using Microsoft.UI.Xaml;
++using Microsoft.UI.Xaml.Controls;
+ using Microsoft.UI.Xaml.Media;
+ using Microsoft.UI.Xaml.Media.Imaging;
+ using MTM_WinUI3_Library.Workflow_Screenshots.Core.Models;
+@@ -91,6 +92,17 @@
+     [ObservableProperty]
+     public partial int SelectedDecisionIndex { get; set; }
+ 
++    [ObservableProperty]
++    public partial bool HasUnsavedChanges { get; set; }
++
++    [ObservableProperty]
++    public partial string PreviewNotice { get; set; } = string.Empty;
++
++    public Visibility PreviewNoticeVisibility => string.IsNullOrEmpty(PreviewNotice)
++        ? Visibility.Collapsed : Visibility.Visible;
++
++    public ScrollBarVisibility PreviewBars => _isActualSize ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
++
+     public Visibility PreviewImageVisibility => PreviewImage is null ? Visibility.Collapsed : Visibility.Visible;
+ 
+     public void Load()
+@@ -116,27 +128,33 @@
+         }
+ 
+         SyncEditorFromSelection();
++        LoadPreview();
++        HasUnsavedChanges = false;
+         UpdateSummary();
+     }
+ 
+-    public void SaveDraft()
++    public bool SaveDraft()
+     {
+         if (_state is null)
+         {
+-            return;
++            return false;
+         }
+ 
+         ApplyEditorToSelectedChoice();
+         try
+         {
+             _reviewService.SaveSidecar(_state.WorkflowDirectory, _state.Sidecar);
+-            StatusMessage = "Draft saved. Resolve flagged frames before export.";
+-            Load();
+         }
+         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+         {
+-            StatusMessage = $"Could not save the review sidecar: {ex.Message}";
+-        }
++            StatusMessage = $"Save failed. {ex.Message}";
++            return false;
++        }
++
++        HasUnsavedChanges = false;
++        StatusMessage = "Draft saved.";
++        UpdateSummary();
++        return true;
+     }
+ 
+     public void SelectPrevious()
+@@ -189,6 +207,7 @@
+ 
+     partial void OnSelectedFrameChanged(Model_WorkflowScreenshotReviewFrame? value)
+     {
++        _showOriginal = false;
+         SyncEditorFromSelection();
+         LoadPreview();
+         UpdateSummary();
+@@ -217,7 +236,18 @@
+             return;
+         }
+ 
++        if (SelectedFrame is null)
++        {
++            return;
++        }
+         ApplyEditorToSelectedChoice();
++        SelectedFrame.RefreshRow();
++        HasUnsavedChanges = true;
++        StatusMessage = "Unsaved changes";
++        if (PreviewImage is not null)
++        {
++            PreviewAutomationName = SelectedFrame.Choice.AltText ?? SelectedFrame.StepName ?? SelectedFrame.SourceFileName;
++        }
+         UpdateSummary();
+     }
+ 
+@@ -281,40 +311,53 @@
+ 
+     private void LoadPreview()
+     {
+-        if (SelectedFrame is null)
+-        {
+-            PreviewImage = null;
+-            PreviewAutomationName = "No frame selected";
+-            UpdatePreviewModeText();
+-            OnPropertyChanged(nameof(PreviewImageVisibility));
+-            return;
+-        }
+-
+-        var path = _showOriginal || string.IsNullOrWhiteSpace(SelectedFrame.RenderedPath)
+-            ? SelectedFrame.RawPath
+-            : SelectedFrame.RenderedPath!;
+-        if (!File.Exists(path))
+-        {
+-            PreviewImage = null;
+-        }
+-        else
+-        {
+-            var bitmap = new BitmapImage();
+-            bitmap.UriSource = new Uri(Path.GetFullPath(path));
+-            PreviewImage = bitmap;
+-        }
+-
+-        PreviewAutomationName = SelectedFrame.Choice.AltText
+-            ?? SelectedFrame.StepName
+-            ?? SelectedFrame.SourceFileName;
++        PreviewImage = null;
++        PreviewNotice = SelectedFrame is null ? "No frame selected." : string.Empty;
++        if (SelectedFrame is { } frame)
++        {
++            var path = _showOriginal ? frame.RawPath : frame.RenderedPath;
++            if (string.IsNullOrEmpty(path) || !File.Exists(path))
++            {
++                PreviewNotice = _showOriginal
++                    ? "Original file unavailable."
++                    : "No annotated image. Choose Original to inspect the raw capture.";
++            }
++            else
++            {
++                var bitmap = new BitmapImage();
++                bitmap.ImageFailed += (sender, _) =>
++                {
++                    if (ReferenceEquals(sender, PreviewImage))
++                    {
++                        ReportPreviewFailure();
++                    }
++                };
++                PreviewImage = bitmap;
++                bitmap.UriSource = new Uri(Path.GetFullPath(path));
++            }
++        }
++
++        PreviewAutomationName = PreviewImage is null ? PreviewNotice
++            : SelectedFrame!.Choice.AltText ?? SelectedFrame.StepName ?? SelectedFrame.SourceFileName;
+         UpdatePreviewModeText();
+         OnPropertyChanged(nameof(PreviewImageVisibility));
++        OnPropertyChanged(nameof(PreviewNoticeVisibility));
++    }
++
++    private void ReportPreviewFailure()
++    {
++        PreviewImage = null;
++        PreviewNotice = "Unable to decode this image. Check the file and try again.";
++        PreviewAutomationName = PreviewNotice;
++        OnPropertyChanged(nameof(PreviewImageVisibility));
++        OnPropertyChanged(nameof(PreviewNoticeVisibility));
+     }
+ 
+     private void UpdatePreviewModeText()
+     {
+-        PreviewModeText =
+-            $"{(_isActualSize ? "Actual size" : "Fit")} · {(_showOriginal ? "Original" : "Rendered")}";
++        var source = _showOriginal ? "Original • May contain private data" : "Annotated";
++        PreviewModeText = $"{source} · {(_isActualSize ? "Actual size" : "Fit")}";
++        OnPropertyChanged(nameof(PreviewBars));
+     }
+ 
+     private void UpdateSummary()
+@@ -324,26 +367,17 @@
+             return;
+         }
+ 
+-        var selectedCount = _state.Frames.Count(frame => frame.Choice.Selected);
++        var live = Service_WorkflowScreenshotReview.Evaluate(_state);
++        var selectedCount = live.Frames.Count(frame => frame.Choice.Selected);
+         HeaderSubtitle = SelectedFrame is null
+             ? $"{_state.WorkflowName} / {_state.Frames.Count:000} captured frames"
+-            : $"{_state.WorkflowName} / {SelectedFrame.StepLabel} of {_state.Frames.Count:000}";
++            : $"{_state.WorkflowName} / {SelectedFrame.StepLabel}";
+         SelectionSummary = $"{_state.Frames.Count} captured frames / {selectedCount} selected for review";
+-        BlockingIssuesText = _state.BlockingIssues.Count == 0
+-            ? string.Empty
+-            : string.Join("\n", _state.BlockingIssues.Select(issue => "• " + issue));
+-        ReviewNotes = string.Join(
+-            "\n",
+-            _state.Warnings.Select(warning => "• " + warning)
+-                .Concat(_state.Frames.Where(frame => frame.Issues.Count > 0)
+-                    .SelectMany(frame => frame.Issues)
+-                    .Where(issue => !_state.BlockingIssues.Contains(issue))
+-                    .Select(issue => "• " + issue)
+-                    .Distinct()));
+-        var remaining = _state.BlockingIssues.Count + _state.Warnings.Count;
+-        ChecklistSummary = remaining == 0
+-            ? "All checks clear"
+-            : $"{remaining} check(s) remaining";
++        BlockingIssuesText = string.Join("\n", live.BlockingIssues.Select(issue => "• " + issue));
++        ReviewNotes = string.Join("\n", live.Warnings.Select(issue => "• " + issue));
++        ChecklistSummary = live.BlockingIssues.Count + live.Warnings.Count == 0
++            ? "No outstanding review checks"
++            : $"Blocking issues: {live.BlockingIssues.Count}    Warnings: {live.Warnings.Count}";
+     }
+ 
+     private static string? NullIfBlank(string? value) =>
+diff --git a/MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Review.xaml b/MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Review.xaml
+--- a/MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Review.xaml
++++ b/MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Review.xaml
+@@ -5,9 +5,9 @@
+     xmlns:models="using:MTM_WinUI3_Library.Workflow_Screenshots.Core.Models">
+     <Grid
+         x:Name="RootLayout"
+-        Padding="24"
++        Padding="16"
+         Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+-        RowSpacing="16"
++        RowSpacing="10"
+         SizeChanged="OnRootLayoutSizeChanged">
+         <Grid.RowDefinitions>
+             <RowDefinition Height="Auto" />
+@@ -25,7 +25,7 @@
+             <TextBlock
+                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                 Style="{StaticResource CaptionTextBlockStyle}"
+-                Text="{x:Bind ViewModel.SelectionSummary, Mode=OneWay}" />
++                TextWrapping="Wrap" Text="{x:Bind ViewModel.SelectionSummary, Mode=OneWay}" />
+         </StackPanel>
+ 
+         <Grid
+@@ -58,36 +58,28 @@
+                         <RowDefinition Height="2*" />
+                     </Grid.RowDefinitions>
+ 
+-                    <Grid Grid.Row="0" ColumnSpacing="8">
+-                        <Grid.ColumnDefinitions>
+-                            <ColumnDefinition Width="*" />
+-                            <ColumnDefinition Width="Auto" />
+-                        </Grid.ColumnDefinitions>
+-                        <TextBlock
+-                            Grid.Column="0"
+-                            VerticalAlignment="Center"
+-                            Style="{StaticResource BodyStrongTextBlockStyle}"
+-                            Text="Annotated preview" />
+-                        <StackPanel
+-                            Grid.Column="1"
+-                            Orientation="Horizontal"
+-                            Spacing="8">
+-                            <Button Click="OnOriginalViewClick" Content="Original" />
+-                            <Button Click="OnRenderedViewClick" Content="Rendered" />
+-                            <Button Click="OnFitModeClick" Content="Fit" />
+-                            <Button Click="OnActualSizeModeClick" Content="Actual size" />
+-                            <TextBlock
+-                                VerticalAlignment="Center"
+-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+-                                Style="{StaticResource CaptionTextBlockStyle}"
+-                                Text="{x:Bind ViewModel.PreviewModeText, Mode=OneWay}" />
+-                        </StackPanel>
+-                    </Grid>
+-
+-                    <ScrollViewer
+-                        Grid.Row="1"
+-                        HorizontalScrollBarVisibility="Auto"
+-                        VerticalScrollBarVisibility="Auto">
++                    <StackPanel Spacing="6">
++                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap"
++                                   AutomationProperties.LiveSetting="Polite"
++                                   Text="{x:Bind ViewModel.PreviewModeText, Mode=OneWay}" />
++                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
++                                      HorizontalScrollMode="Enabled">
++                            <StackPanel Orientation="Horizontal" Spacing="6">
++                                <Button Click="OnOriginalViewClick" Content="Original" />
++                                <Button Click="OnRenderedViewClick" Content="Annotated" />
++                                <Button Click="OnFitModeClick" Content="Fit" />
++                                <Button Click="OnActualSizeModeClick" Content="Actual size" />
++                            </StackPanel>
++                        </ScrollViewer>
++                    </StackPanel>
++                    <TextBlock Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center"
++                               TextWrapping="Wrap" TextAlignment="Center" AutomationProperties.LiveSetting="Polite"
++                               Text="{x:Bind ViewModel.PreviewNotice, Mode=OneWay}"
++                               Visibility="{x:Bind ViewModel.PreviewNoticeVisibility, Mode=OneWay}" />
++                    <ScrollViewer Grid.Row="1" HorizontalScrollMode="Enabled"
++                                  HorizontalScrollBarVisibility="{x:Bind ViewModel.PreviewBars, Mode=OneWay}"
++                                  VerticalScrollBarVisibility="{x:Bind ViewModel.PreviewBars, Mode=OneWay}"
++                                  Visibility="{x:Bind ViewModel.PreviewImageVisibility, Mode=OneWay}">
+                         <Image
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Top"
+@@ -118,13 +110,13 @@
+                                         Text="{x:Bind StepLabel}" />
+                                     <TextBlock
+                                         Grid.Column="1"
+-                                        Text="{x:Bind Choice.VisibleState}"
++                                        Text="{x:Bind RowTitle, Mode=OneWay}"
+                                         TextTrimming="CharacterEllipsis" />
+                                     <TextBlock
+                                         Grid.Column="2"
+                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                         Style="{StaticResource CaptionTextBlockStyle}"
+-                                        Text="{x:Bind DecisionLabel}" />
++                                        Text="{x:Bind DecisionLabel, Mode=OneWay}" />
+                                 </Grid>
+                             </DataTemplate>
+                         </ListView.ItemTemplate>
+@@ -143,20 +135,24 @@
+                 CornerRadius="8">
+                 <ScrollViewer VerticalScrollBarVisibility="Auto">
+                     <StackPanel Spacing="12">
+-                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Review" />
+-                        <TextBlock
+-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+-                            Style="{StaticResource CaptionTextBlockStyle}"
+-                            Text="{x:Bind ViewModel.ReviewNotes, Mode=OneWay}"
+-                            TextWrapping="Wrap" />
+-                        <TextBlock
+-                            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+-                            Style="{StaticResource CaptionTextBlockStyle}"
+-                            Text="{x:Bind ViewModel.BlockingIssuesText, Mode=OneWay}"
+-                            TextWrapping="Wrap" />
+-                        <TextBlock
+-                            Style="{StaticResource BodyStrongTextBlockStyle}"
+-                            Text="{x:Bind ViewModel.ChecklistSummary, Mode=OneWay}" />
++                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Frame details" />
++                        <TextBlock TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
++                                   Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
++                                   Text="{x:Bind ViewModel.ChecklistSummary, Mode=OneWay}" />
++                        <Expander Header="Review checks" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
++                            <StackPanel Spacing="6">
++                                <TextBlock
++                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
++                                    Style="{StaticResource CaptionTextBlockStyle}"
++                                    Text="{x:Bind ViewModel.ReviewNotes, Mode=OneWay}"
++                                    TextWrapping="Wrap" />
++                                <TextBlock
++                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
++                                    Style="{StaticResource CaptionTextBlockStyle}"
++                                    Text="{x:Bind ViewModel.BlockingIssuesText, Mode=OneWay}"
++                                    TextWrapping="Wrap" />
++                            </StackPanel>
++                        </Expander>
+                         <CheckBox Content="Selected for review" IsChecked="{x:Bind ViewModel.SelectedForReview, Mode=TwoWay}" />
+                         <ComboBox
+                             Header="Decision"
+@@ -171,11 +167,11 @@
+                             Text="{x:Bind ViewModel.SelectedFrameInstruction, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             TextWrapping="Wrap" />
+                         <TextBox
+-                            Header="Alt text"
++                            Header="Alt text" PlaceholderText="Describe the action or result"
+                             Text="{x:Bind ViewModel.SelectedFrameAltText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             TextWrapping="Wrap" />
+                         <TextBox
+-                            Header="Privacy disposition"
++                            Header="Privacy note" PlaceholderText="What did you mask or verify?"
+                             Text="{x:Bind ViewModel.SelectedFramePrivacyDisposition, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             TextWrapping="Wrap" />
+                         <TextBox
+@@ -188,33 +184,21 @@
+             </Border>
+         </Grid>
+ 
+-        <Grid
+-            Grid.Row="2"
+-            ColumnSpacing="16">
+-            <Grid.ColumnDefinitions>
+-                <ColumnDefinition Width="*" />
+-                <ColumnDefinition Width="Auto" />
+-            </Grid.ColumnDefinitions>
+-            <StackPanel
+-                Grid.Column="0"
+-                Orientation="Horizontal"
+-                Spacing="8">
+-                <Button Click="OnPreviousFrameClick" Content="Previous frame" />
+-                <Button Click="OnNextFrameClick" Content="Next frame" />
+-                <TextBlock
+-                    VerticalAlignment="Center"
+-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+-                    Style="{StaticResource CaptionTextBlockStyle}"
+-                    Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+-                    TextWrapping="Wrap" />
++        <StackPanel Grid.Row="2" Spacing="6">
++            <TextBlock Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" MaxLines="2"
++                       TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"
++                       ToolTipService.ToolTip="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
++                       Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" />
++            <StackPanel x:Name="FooterActions" Orientation="Horizontal" Spacing="10">
++                <StackPanel Orientation="Horizontal" Spacing="6">
++                    <Button Click="OnPreviousFrameClick" Content="Previous" AutomationProperties.Name="Previous frame" />
++                    <Button Click="OnNextFrameClick" Content="Next" AutomationProperties.Name="Next frame" />
++                </StackPanel>
++                <StackPanel Orientation="Horizontal" Spacing="6">
++                    <Button Click="OnSaveDraftClick" Content="Save draft" Style="{StaticResource AccentButtonStyle}" />
++                    <Button Click="OnCloseClick" Content="Close" />
++                </StackPanel>
+             </StackPanel>
+-            <StackPanel
+-                Grid.Column="1"
+-                Orientation="Horizontal"
+-                Spacing="8">
+-                <Button Click="OnSaveDraftClick" Content="Save draft" Style="{StaticResource AccentButtonStyle}" />
+-                <Button Click="OnCloseClick" Content="Close" />
+-            </StackPanel>
+-        </Grid>
++        </StackPanel>
+     </Grid>
+ </Window>
+diff --git a/MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Review.xaml.cs b/MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Review.xaml.cs
+--- a/MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Review.xaml.cs
++++ b/MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Review.xaml.cs
+@@ -1,3 +1,4 @@
++using Microsoft.UI.Windowing;
+ using Microsoft.UI.Xaml;
+ using Microsoft.UI.Xaml.Controls;
+ using MTM_WinUI3_Library.Workflow_Screenshots.ViewModels;
+@@ -7,12 +8,17 @@
+ public sealed partial class Window_WorkflowScreenshots_Review : Window
+ {
+     private const double NarrowBreakpoint = 900;
++    private bool _confirming;
++    private bool _allowClose;
+ 
+     public Window_WorkflowScreenshots_Review(ViewModel_WorkflowScreenshots_Review viewModel)
+     {
+         ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
+         InitializeComponent();
+         Title = "Workflow Screenshots Review";
++        AppWindow.Closing += OnClosing;
++        var appWindow = AppWindow;
++        Closed += (_, _) => appWindow.Closing -= OnClosing;
+     }
+ 
+     public ViewModel_WorkflowScreenshots_Review ViewModel { get; }
+@@ -20,6 +26,9 @@
+     private void OnRootLayoutSizeChanged(object sender, SizeChangedEventArgs e)
+     {
+         var narrow = e.NewSize.Width < NarrowBreakpoint;
++        ContentGrid.ColumnSpacing = narrow ? 0 : 16;
++        ContentGrid.RowSpacing = narrow ? 10 : 0;
++        FooterActions.Orientation = e.NewSize.Width < 510 ? Orientation.Vertical : Orientation.Horizontal;
+         if (narrow)
+         {
+             Grid.SetColumn(DetailCard, 0);
+@@ -27,7 +36,7 @@
+             PreviewColumn.Width = new GridLength(1, GridUnitType.Star);
+             DetailColumn.Width = new GridLength(0);
+             ContentRow0.Height = new GridLength(1, GridUnitType.Star);
+-            ContentRow1.Height = new GridLength(1, GridUnitType.Auto);
++            ContentRow1.Height = new GridLength(1, GridUnitType.Star);
+         }
+         else
+         {
+@@ -73,5 +82,52 @@
+ 
+     private void OnSaveDraftClick(object sender, RoutedEventArgs e) => ViewModel.SaveDraft();
+ 
+-    private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
++    private void OnCloseClick(object sender, RoutedEventArgs e) => RequestClose();
++
++    private void OnClosing(AppWindow sender, AppWindowClosingEventArgs args)
++    {
++        if (!_allowClose && ViewModel.HasUnsavedChanges)
++        {
++            args.Cancel = true;
++            DispatcherQueue.TryEnqueue(RequestClose);
++        }
++    }
++
++    private async void RequestClose()
++    {
++        if (_confirming || _allowClose)
++        {
++            return;
++        }
++        if (ViewModel.HasUnsavedChanges)
++        {
++            _confirming = true;
++            try
++            {
++                var prompt = new ContentDialog
++                {
++                    XamlRoot = RootLayout.XamlRoot,
++                    Title = "Save your review?",
++                    Content = "Your latest frame choices and notes have not been saved.",
++                    PrimaryButtonText = "Save draft",
++                    SecondaryButtonText = "Discard changes",
++                    CloseButtonText = "Keep editing",
++                    DefaultButton = ContentDialogButton.Primary,
++                };
++                var result = await prompt.ShowAsync();
++                if (result == ContentDialogResult.None ||
++                    (result == ContentDialogResult.Primary && !ViewModel.SaveDraft()))
++                {
++                    return;
++                }
++            }
++            finally
++            {
++                _confirming = false;
++            }
++        }
++
++        _allowClose = true;
++        Close();
++    }
+ }
+diff --git a/MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotReview.cs b/MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotReview.cs
+--- a/MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotReview.cs
++++ b/MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotReview.cs
+@@ -66,13 +66,23 @@
+     string RawPath,
+     string? RenderedPath,
+     Model_WorkflowScreenshotReviewFrameChoice Choice,
+-    IReadOnlyList<string> Issues)
++    IReadOnlyList<string> Issues) : System.ComponentModel.INotifyPropertyChanged
+ {
++    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
++
++    public string RowTitle => Choice.VisibleState ?? StepName ?? SourceFileName;
++
++    public void RefreshRow()
++    {
++        PropertyChanged?.Invoke(this, new(nameof(RowTitle)));
++        PropertyChanged?.Invoke(this, new(nameof(DecisionLabel)));
++    }
++
+     public bool IsSelected => Choice.Selected;
+ 
+     public string StepLabel => StepNumber is { } number ? $"Frame {number:000}" : SourceFileName;
+ 
+-    public string DecisionLabel => Choice.Decision.ToString();
++    public string DecisionLabel => (Choice.Blocking ? "Flagged • " : Choice.Selected ? "Selected • " : "") + Choice.Decision;
+ }
+ 
+ public sealed record Model_WorkflowScreenshotReviewState(
+diff --git a/MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotReview.cs b/MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotReview.cs
+--- a/MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotReview.cs
++++ b/MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotReview.cs
+@@ -29,7 +29,7 @@
+             throw new DirectoryNotFoundException($"Workflow folder not found: {fullDirectory}");
+         }
+ 
+-        new Service_WorkflowScreenshotWorkspace().ReconcileRawFilesInDirectory(fullDirectory);
++        // Review is observational. Recovery belongs to an explicit maintenance operation.
+         var workflowName = ResolveWorkflowName(fullDirectory);
+         var manifestPath = Path.Combine(fullDirectory, Helper_WorkflowScreenshotName.GetManifestFileName(workflowName));
+         var manifest = LoadManifest(manifestPath);
+@@ -56,17 +56,28 @@
+                 .ToList()
+             : [];
+         var frames = new List<Model_WorkflowScreenshotReviewFrame>();
+-        var blocking = new List<string>(sidecar.BlockingIssues);
+-        var warnings = new List<string>();
+-        var rawNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
++        // Consume each saved decision at most once. A new copy must never steal
++        // a choice from an existing file with identical pixels.
++        var available = sidecar.Frames.ToList();
++        var existingNames = rawFiles.Select(file => Path.GetFileName(file))
++            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+ 
+         foreach (var rawFile in rawFiles)
+         {
+             var sourceFileName = Path.GetFileName(rawFile);
+-            rawNames.Add(sourceFileName);
+             var hash = ComputeSha256(rawFile);
+-            var choice = sidecar.Frames.FirstOrDefault(frame =>
+-                string.Equals(frame.SourceSha256, hash, StringComparison.OrdinalIgnoreCase));
++            var candidates = available.Where(item =>
++                string.Equals(item.SourceSha256, hash, StringComparison.OrdinalIgnoreCase)).ToList();
++            var choice = candidates.FirstOrDefault(item =>
++                string.Equals(item.Source, sourceFileName, StringComparison.OrdinalIgnoreCase));
++            if (choice is null && candidates.Count == 1 && !existingNames.Contains(candidates[0].Source))
++            {
++                choice = candidates[0];
++            }
++            if (choice is not null)
++            {
++                available.Remove(choice);
++            }
+             if (choice is null)
+             {
+                 choice = new Model_WorkflowScreenshotReviewFrameChoice
+@@ -83,21 +94,7 @@
+ 
+             steps.TryGetValue(sourceFileName, out var step);
+             var outputName = string.IsNullOrWhiteSpace(choice.Output) ? sourceFileName : choice.Output.Trim();
+-            var renderedPath = Path.Combine(annotatedDirectory, outputName);
+-            var frameIssues = new List<string>();
+-            if (choice.Selected && string.IsNullOrWhiteSpace(choice.AltText))
+-            {
+-                frameIssues.Add($"Selected frame '{sourceFileName}' has no alt text.");
+-            }
+-
+-            if (choice.Blocking)
+-            {
+-                frameIssues.Add(string.IsNullOrWhiteSpace(choice.Issue)
+-                    ? $"Frame '{sourceFileName}' is flagged as blocking."
+-                    : $"Frame '{sourceFileName}': {choice.Issue}");
+-            }
+-
+-            blocking.AddRange(frameIssues);
++            var renderedPath = IsPngLeaf(outputName) ? Path.Combine(annotatedDirectory, outputName) : null;
+             frames.Add(new Model_WorkflowScreenshotReviewFrame(
+                 sourceFileName,
+                 hash,
+@@ -108,43 +105,97 @@
+                 rawFile,
+                 File.Exists(renderedPath) ? renderedPath : null,
+                 choice,
+-                frameIssues));
+-        }
+-
+-        foreach (var missing in steps.Keys.Where(name => !rawNames.Contains(name)))
+-        {
+-            warnings.Add($"Manifest step '{missing}' has no raw PNG in the workflow folder.");
+-        }
+-
+-        if (manifest is null)
+-        {
+-            warnings.Add("Manifest not found; frame order falls back to raw file names.");
+-        }
+-
+-        var completionRecorded = manifest?.Completion == Enum_WorkflowScreenshotWorkflowCompletion.Completed;
+-        if (!completionRecorded)
+-        {
+-            warnings.Add("Workflow completion is not recorded; this review covers an excerpt.");
+-            if (sidecar.ClaimsFullWorkflow)
++                []));
++        }
++
++        var ordered = frames.OrderBy(frame => frame.StepNumber ?? int.MaxValue)
++            .ThenBy(frame => frame.SourceFileName, StringComparer.OrdinalIgnoreCase).ToList();
++        return Evaluate(new Model_WorkflowScreenshotReviewState(
++            fullDirectory, workflowName, manifest, sidecarPath, sidecar, ordered, [], []));
++    }
++
++    private static bool IsPngLeaf(string name) =>
++        !string.IsNullOrWhiteSpace(name)
++        && name.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
++        && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0
++        && name.IndexOfAny(['/', '\\', ':']) < 0;
++
++    // Rebuild only the editorial checks. Preserve the snapshot of disk and manifest data.
++    public static Model_WorkflowScreenshotReviewState Evaluate(Model_WorkflowScreenshotReviewState state)
++    {
++        var blocking = new List<string>(state.Sidecar.BlockingIssues);
++        var warnings = new List<string>();
++        var names = state.Frames.Select(frame => frame.SourceFileName)
++            .ToHashSet(StringComparer.OrdinalIgnoreCase);
++        foreach (var missing in state.Manifest?.Steps ?? [])
++        {
++            if (!names.Contains(missing.FileName))
++            {
++                warnings.Add($"Manifest step '{missing.FileName}' has no raw PNG in the workflow folder.");
++            }
++        }
++        if (state.Manifest is null)
++        {
++            warnings.Add("Manifest missing or unreadable. Frames are ordered by file name.");
++        }
++        else
++        {
++            var listed = state.Manifest.Steps.Select(step => step.FileName)
++                .ToHashSet(StringComparer.OrdinalIgnoreCase);
++            foreach (var extra in names.Where(name => !listed.Contains(name)))
++            {
++                warnings.Add($"Unlisted capture '{extra}' is shown after the recorded steps.");
++            }
++        }
++        if (state.Manifest?.Completion != Enum_WorkflowScreenshotWorkflowCompletion.Completed)
++        {
++            warnings.Add("Workflow completion is not recorded. Treat this as an excerpt.");
++            if (state.Sidecar.ClaimsFullWorkflow)
+             {
+                 blocking.Add("A full-workflow claim is blocked until completion evidence is recorded.");
+             }
+         }
+-
+-        if (!frames.Any(frame => frame.Choice.Selected))
++        if (!state.Frames.Any(frame => frame.Choice.Selected))
+         {
+             warnings.Add("No frames are selected for review.");
+         }
+ 
+-        return new Model_WorkflowScreenshotReviewState(
+-            fullDirectory,
+-            workflowName,
+-            manifest,
+-            sidecarPath,
+-            sidecar,
+-            frames,
+-            blocking.Distinct(StringComparer.Ordinal).ToList(),
+-            warnings.Distinct(StringComparer.Ordinal).ToList());
++        var checkedFrames = new List<Model_WorkflowScreenshotReviewFrame>();
++        foreach (var frame in state.Frames)
++        {
++            var item = frame.Choice;
++            var issues = new List<string>();
++            if (item.Selected && string.IsNullOrWhiteSpace(item.AltText))
++            {
++                issues.Add($"Selected frame '{frame.SourceFileName}' has no alt text.");
++            }
++            if (item.Blocking)
++            {
++                issues.Add(string.IsNullOrWhiteSpace(item.Issue)
++                    ? $"Frame '{frame.SourceFileName}' is flagged as blocking."
++                    : $"Frame '{frame.SourceFileName}': {item.Issue}");
++            }
++            if (item.Selected && frame.RenderedPath is null)
++            {
++                warnings.Add($"{frame.StepLabel} needs an annotated image.");
++            }
++            if (item.Selected && string.IsNullOrWhiteSpace(item.PrivacyDisposition))
++            {
++                warnings.Add($"{frame.StepLabel} needs a privacy note.");
++            }
++            if (item.Selected && item.Decision == Enum_WorkflowScreenshotReviewDecision.Undecided)
++            {
++                warnings.Add($"{frame.StepLabel} needs a decision.");
++            }
++            blocking.AddRange(issues);
++            checkedFrames.Add(frame with { Issues = issues });
++        }
++        return state with
++        {
++            Frames = checkedFrames,
++            BlockingIssues = blocking.Distinct(StringComparer.Ordinal).ToList(),
++            Warnings = warnings.Distinct(StringComparer.Ordinal).ToList(),
++        };
+     }
+ 
+     public void SaveSidecar(string workflowDirectory, Model_WorkflowScreenshotReviewSidecar sidecar)
+@@ -247,7 +298,8 @@
+             if (File.Exists(manifestPath))
+             {
+                 var manifest = new Service_WorkflowScreenshotManifestStore().Load(manifestPath);
+-                if (!string.IsNullOrWhiteSpace(manifest?.WorkflowName))
++                if (!string.IsNullOrWhiteSpace(manifest?.WorkflowName)
++                    && Helper_WorkflowScreenshotName.TryNormalize(manifest.WorkflowName, out _, out _))
+                 {
+                     return manifest.WorkflowName;
+                 }
+diff --git a/MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotReviewTests.cs b/MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotReviewTests.cs
+--- a/MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotReviewTests.cs
++++ b/MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotReviewTests.cs
+@@ -163,4 +163,120 @@
+             WorkflowScreenshotJson.Options);
+         roundTripped!.WorkflowName.Should().Be("Demo Flow");
+     }
++
++    [Fact]
++    public void IdenticalPixels_ShouldKeepSeparateChoicesAcrossSave()
++    {
++        var (temp, folder, _, _, _) = CreateWorkflow();
++        using var cleanup = temp;
++        var review = new Service_WorkflowScreenshotReview();
++        var before = review.Load(folder);
++        File.Copy(before.Frames[0].RawPath, before.Frames[1].RawPath, overwrite: true);
++        var state = review.Load(folder);
++        state.Frames[0].Choice.Should().NotBeSameAs(state.Frames[1].Choice);
++        state.Frames[0].Choice.AltText = "First";
++        state.Frames[1].Choice.AltText = "Second";
++        review.SaveSidecar(folder, state.Sidecar);
++        var saved = review.Load(folder);
++        saved.Frames.Select(frame => frame.Choice.AltText).Should().Equal("First", "Second");
++    }
++
++    [Fact]
++    public void EarlierDuplicate_ShouldNotTakeAnExistingChoice()
++    {
++        var (temp, folder, _, _, _) = CreateWorkflow();
++        using var cleanup = temp;
++        var review = new Service_WorkflowScreenshotReview();
++        var before = review.Load(folder);
++        before.Frames[1].Choice.AltText = "Second";
++        review.SaveSidecar(folder, before.Sidecar);
++        File.Copy(before.Frames[1].RawPath, before.Frames[0].RawPath, overwrite: true);
++        var saved = review.Load(folder);
++        saved.Frames[0].Choice.AltText.Should().BeNull();
++        saved.Frames[1].Choice.AltText.Should().Be("Second");
++    }
++
++    [Fact]
++    public void Evaluate_ShouldUpdateWithoutSavingAndPreserveWorkflowIssues()
++    {
++        var (temp, folder, _, _, _) = CreateWorkflow();
++        using var cleanup = temp;
++        var state = new Service_WorkflowScreenshotReview().Load(folder);
++        var choice = state.Frames[0].Choice;
++        state.Sidecar.BlockingIssues.Add("Supervisor review");
++        choice.Selected = true;
++        var changed = Service_WorkflowScreenshotReview.Evaluate(state);
++        changed.BlockingIssues.Should().Contain(issue => issue.Contains("no alt text"));
++        changed.Warnings.Should().NotContain(issue => issue.Contains("No frames"));
++        changed.Warnings.Should().Contain(issue => issue.Contains("privacy note"));
++        choice.AltText = "Select the first load";
++        choice.PrivacyDisposition = "No identifiers visible";
++        choice.Decision = Enum_WorkflowScreenshotReviewDecision.Keep;
++        var corrected = Service_WorkflowScreenshotReview.Evaluate(changed);
++        corrected.BlockingIssues.Should().Equal("Supervisor review");
++        corrected.Warnings.Should().NotContain(issue => issue.Contains("privacy note"));
++        corrected.Warnings.Should().Contain(issue => issue.Contains("annotated image"));
++        File.Exists(state.SidecarPath).Should().BeFalse();
++    }
++
++    [Fact]
++    public void Load_ShouldUseManifestStepNumbers()
++    {
++        var (temp, folder, _, _, _) = CreateWorkflow();
++        using var cleanup = temp;
++        var review = new Service_WorkflowScreenshotReview();
++        var manifest = review.Load(folder).Manifest!;
++        manifest.Steps[0].StepNumber = 12;
++        manifest.Steps[1].StepNumber = 2;
++        new Service_WorkflowScreenshotManifestStore().Save(Path.Combine(folder, "Demo Flow.json"), manifest);
++        review.Load(folder).Frames[0].SourceFileName.Should().Be("Demo Flow-002.png");
++    }
++
++    [Fact]
++    public void Review_ShouldRejectNonLeafOutputAndAcceptCustomPng()
++    {
++        var (temp, folder, _, _, _) = CreateWorkflow();
++        using var cleanup = temp;
++        var review = new Service_WorkflowScreenshotReview();
++        var state = review.Load(folder);
++        Directory.CreateDirectory(Path.Combine(folder, "annotated"));
++        var frame = state.Frames[0];
++        frame.Choice.Output = "../raw/" + frame.SourceFileName;
++        review.SaveSidecar(folder, state.Sidecar);
++        review.Load(folder).Frames[0].RenderedPath.Should().BeNull();
++        var output = Path.Combine(folder, "annotated", "sample.png");
++        File.Copy(frame.RawPath, output);
++        frame.Choice.Output = "sample.png";
++        review.SaveSidecar(folder, state.Sidecar);
++        review.Load(folder).Frames[0].RenderedPath.Should().Be(output);
++    }
++
++    [Fact]
++    public void OpeningReviewWithoutManifest_ShouldLeaveRawFolderUntouched()
++    {
++        var (temp, folder, _, _, _) = CreateWorkflow();
++        using var cleanup = temp;
++        File.Delete(Path.Combine(folder, "Demo Flow.json"));
++        var raw = Path.Combine(folder, "raw");
++        File.WriteAllText(Path.Combine(raw, "pending.tmp"), "pending");
++        var before = Directory.GetFiles(raw);
++        var state = new Service_WorkflowScreenshotReview().Load(folder);
++        state.Frames.Should().HaveCount(2);
++        Directory.GetFiles(raw).Should().BeEquivalentTo(before);
++        Directory.Exists(Path.Combine(raw, "unmatched")).Should().BeFalse();
++        File.Exists(state.SidecarPath).Should().BeFalse();
++    }
++
++    [Fact]
++    public void UnlistedCapture_ShouldStayInPlaceAndAppearLast()
++    {
++        var (temp, folder, _, _, _) = CreateWorkflow();
++        using var cleanup = temp;
++        var raw = Path.Combine(folder, "raw", "000.png");
++        File.WriteAllBytes(raw, TestImages.CreatePng(30, 30, SKColors.Red));
++        var state = new Service_WorkflowScreenshotReview().Load(folder);
++        state.Frames.Last().SourceFileName.Should().Be("000.png");
++        state.Warnings.Should().Contain(note => note.Contains("Unlisted capture"));
++        File.Exists(raw).Should().BeTrue();
++    }
+ }

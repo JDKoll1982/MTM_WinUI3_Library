@@ -1,0 +1,176 @@
+<Window
+    x:Class="MTM_WinUI3_Library.Workflow_Screenshots.Windows.Window_WorkflowScreenshots_Initialize"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+        <Grid.Resources>
+            <Style x:Key="Surface" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="Padding" Value="18,16" />
+            </Style>
+            <Style x:Key="Hint" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <Style x:Key="Label" TargetType="TextBlock">
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+        </Grid.Resources>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto">
+            <StackPanel Padding="24,22,24,18" Spacing="12" MaxWidth="840" HorizontalAlignment="Stretch">
+                <Grid ColumnSpacing="14" Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="48" Height="48" CornerRadius="14"
+                            Background="{ThemeResource AccentFillColorDefaultBrush}">
+                        <FontIcon Glyph="&#xE722;" FontSize="24"
+                                  Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap"
+                                   Text="Set up capture" Visibility="{x:Bind ViewModel.IdleVisibility, Mode=OneWay}" />
+                        <TextBlock Style="{StaticResource Hint}" Text="Save screenshots as you work through each step."
+                                   Visibility="{x:Bind ViewModel.IdleVisibility, Mode=OneWay}" />
+                        <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap"
+                                   Text="Capture in progress" Visibility="{x:Bind ViewModel.ActiveVisibility, Mode=OneWay}" />
+                    </StackPanel>
+                </Grid>
+
+                <InfoBar IsClosable="False" IsOpen="True" Severity="Warning"
+                         Message="{x:Bind ViewModel.RepoIssueMessage, Mode=OneWay}"
+                         Visibility="{x:Bind ViewModel.RepoIssueVisibility, Mode=OneWay}" />
+
+                <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.IdleVisibility, Mode=OneWay}">
+                    <Border Style="{StaticResource Surface}">
+                        <StackPanel Spacing="10">
+                            <TextBox MinHeight="38" PlaceholderText="e.g. Receiving by receiver"
+                                     IsReadOnly="{x:Bind ViewModel.IsWorkflowNameReadOnly, Mode=OneWay}"
+                                     Text="{x:Bind ViewModel.WorkflowName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                                <TextBox.Header>
+                                    <TextBlock Style="{StaticResource Label}" Text="Workflow name" />
+                                </TextBox.Header>
+                            </TextBox>
+                            <TextBlock Style="{StaticResource Hint}" Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                       AutomationProperties.LiveSetting="Polite"
+                                       Text="{x:Bind ViewModel.NameErrorMessage, Mode=OneWay}"
+                                       Visibility="{x:Bind ViewModel.NameErrorVisibility, Mode=OneWay}" />
+                            <Border Height="1" Margin="0,4" Background="{ThemeResource CardStrokeColorDefaultBrush}" />
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Spacing="4" VerticalAlignment="Center">
+                                    <TextBlock Text="Auto-detect workflow" Style="{StaticResource Label}" />
+                                    <TextBlock Style="{StaticResource Hint}" AutomationProperties.LiveSetting="Polite"
+                                               Text="{x:Bind ViewModel.NamingHint, Mode=OneWay}" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" MinWidth="0" VerticalAlignment="Center"
+                                              AutomationProperties.Name="Auto-detect workflow"
+                                              OnContent="On" OffContent="Off"
+                                              IsOn="{x:Bind ViewModel.AutoDetectEnabled, Mode=TwoWay}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Surface}" Visibility="{x:Bind ViewModel.OutputVisibility, Mode=OneWay}">
+                        <Grid ColumnSpacing="14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE8B7;" FontSize="22" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <StackPanel Grid.Column="1" Spacing="3">
+                                <TextBlock Style="{StaticResource Label}" Text="Save location" />
+                                <TextBlock Style="{StaticResource Hint}" IsTextSelectionEnabled="True"
+                                           Text="{x:Bind ViewModel.OutputLabel, Mode=OneWay}"
+                                           ToolTipService.ToolTip="{x:Bind ViewModel.WorkspaceSummary, Mode=OneWay}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource Surface}" Visibility="{x:Bind ViewModel.OpenPreviousRunVisibility, Mode=OneWay}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Style="{StaticResource Label}" Text="{x:Bind ViewModel.PreviousRunText, Mode=OneWay}" />
+                            <TextBlock Style="{StaticResource Hint}" Text="{x:Bind ViewModel.ExactNameExistsText, Mode=OneWay}"
+                                       Visibility="{x:Bind ViewModel.ExactNameExistsVisibility, Mode=OneWay}" />
+                            <StackPanel Spacing="3" Visibility="{x:Bind ViewModel.NewTakeVisibility, Mode=OneWay}">
+                                <TextBlock Style="{StaticResource Hint}" Text="New take • Keeps the previous folder" />
+                                <TextBlock Style="{StaticResource Label}" Text="{x:Bind ViewModel.NewTakeName, Mode=OneWay}" />
+                            </StackPanel>
+                            <Button Click="OnOpenPreviousRunClick" Content="Open previous run" />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Spacing="6" Visibility="{x:Bind ViewModel.BroaderMatchVisibility, Mode=OneWay}">
+                        <TextBlock Style="{StaticResource Hint}" Text="{x:Bind ViewModel.BroaderMatchText, Mode=OneWay}" />
+                        <Button Click="OnUseBroaderMatchClick" Content="Use wildcard match" />
+                    </StackPanel>
+                    <Expander Header="Capture details" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                              Visibility="{x:Bind ViewModel.DetailsVisibility, Mode=OneWay}">
+                        <TextBlock Style="{StaticResource Hint}" Text="{x:Bind ViewModel.CaptureDetails, Mode=OneWay}"
+                                   IsTextSelectionEnabled="True" />
+                    </Expander>
+                </StackPanel>
+
+                <Border Style="{StaticResource Surface}" Visibility="{x:Bind ViewModel.ActiveVisibility, Mode=OneWay}">
+                    <StackPanel Spacing="12">
+                        <TextBlock Style="{StaticResource Label}" Text="{x:Bind ViewModel.ActiveSummary, Mode=OneWay}" />
+                        <TextBlock Style="{StaticResource Hint}" Text="{x:Bind ViewModel.ActivePath, Mode=OneWay}" IsTextSelectionEnabled="True" />
+                        <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.PendingCompletionVisibility, Mode=OneWay}">
+                            <InfoBar IsClosable="False" IsOpen="True" Severity="Warning"
+                                     Message="{x:Bind ViewModel.PendingCompletionMessage, Mode=OneWay}" />
+                            <Button Click="OnRetryFinalStepClick" Content="Retry final step" Style="{StaticResource AccentButtonStyle}" />
+                            <Button Click="OnFinishIncompleteClick" Content="Finish incomplete" />
+                        </StackPanel>
+                        <Button Click="OnCaptureNowClick" Content="Capture Now" />
+                        <TextBlock Style="{StaticResource Hint}" Text="Capture Now saves an extra screenshot. Closing this window keeps the session running." />
+                    </StackPanel>
+                </Border>
+                <TextBlock Style="{StaticResource Hint}" AutomationProperties.LiveSetting="Polite"
+                           Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                           Visibility="{x:Bind ViewModel.StatusVisibility, Mode=OneWay}" />
+                <Button Click="OnStartOverClick" Content="Start Over…"
+                        IsEnabled="{x:Bind ViewModel.CanStartOver, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.StartOverVisibility, Mode=OneWay}" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="1" Padding="16,14" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+            <Grid MaxWidth="800" ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button HorizontalAlignment="Right" Click="OnCloseClick" MinWidth="86">
+                    <Grid>
+                        <TextBlock Text="Cancel" Visibility="{x:Bind ViewModel.IdleVisibility, Mode=OneWay}" />
+                        <TextBlock Text="Close" Visibility="{x:Bind ViewModel.ActiveVisibility, Mode=OneWay}" />
+                    </Grid>
+                </Button>
+                <Button Grid.Column="1" Click="OnStartClick" Content="Start Capture" MinWidth="136"
+                        IsEnabled="{x:Bind ViewModel.CanStart, Mode=OneWay}" Style="{StaticResource AccentButtonStyle}"
+                        Visibility="{x:Bind ViewModel.StartCaptureVisibility, Mode=OneWay}" />
+                <Button Grid.Column="1" Click="OnStartNewTakeClick" Content="Start new take" MinWidth="136"
+                        IsEnabled="{x:Bind ViewModel.CanUseNewTake, Mode=OneWay}" Style="{StaticResource AccentButtonStyle}"
+                        Visibility="{x:Bind ViewModel.NewTakeVisibility, Mode=OneWay}" />
+                <Button Grid.Column="1" Click="OnStopClick" Content="Stop Capture" MinWidth="136"
+                        Visibility="{x:Bind ViewModel.ActiveVisibility, Mode=OneWay}" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

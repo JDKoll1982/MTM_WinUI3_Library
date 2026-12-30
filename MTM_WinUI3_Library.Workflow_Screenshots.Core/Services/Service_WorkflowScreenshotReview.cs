@@ -29,7 +29,7 @@ public sealed class Service_WorkflowScreenshotReview
             throw new DirectoryNotFoundException($"Workflow folder not found: {fullDirectory}");
         }
 
-        new Service_WorkflowScreenshotWorkspace().ReconcileRawFilesInDirectory(fullDirectory);
+        // Review is observational. Recovery belongs to an explicit maintenance operation.
         var workflowName = ResolveWorkflowName(fullDirectory);
         var manifestPath = Path.Combine(fullDirectory, Helper_WorkflowScreenshotName.GetManifestFileName(workflowName));
         var manifest = LoadManifest(manifestPath);
@@ -56,17 +56,28 @@ public sealed class Service_WorkflowScreenshotReview
                 .ToList()
             : [];
         var frames = new List<Model_WorkflowScreenshotReviewFrame>();
-        var blocking = new List<string>(sidecar.BlockingIssues);
-        var warnings = new List<string>();
-        var rawNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // Consume each saved decision at most once. A new copy must never steal
+        // a choice from an existing file with identical pixels.
+        var available = sidecar.Frames.ToList();
+        var existingNames = rawFiles.Select(file => Path.GetFileName(file))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         foreach (var rawFile in rawFiles)
         {
             var sourceFileName = Path.GetFileName(rawFile);
-            rawNames.Add(sourceFileName);
             var hash = ComputeSha256(rawFile);
-            var choice = sidecar.Frames.FirstOrDefault(frame =>
-                string.Equals(frame.SourceSha256, hash, StringComparison.OrdinalIgnoreCase));
+            var candidates = available.Where(item =>
+                string.Equals(item.SourceSha256, hash, StringComparison.OrdinalIgnoreCase)).ToList();
+            var choice = candidates.FirstOrDefault(item =>
+                string.Equals(item.Source, sourceFileName, StringComparison.OrdinalIgnoreCase));
+            if (choice is null && candidates.Count == 1 && !existingNames.Contains(candidates[0].Source))
+            {
+                choice = candidates[0];
+            }
+            if (choice is not null)
+            {
+                available.Remove(choice);
+            }
             if (choice is null)
             {
                 choice = new Model_WorkflowScreenshotReviewFrameChoice
@@ -83,21 +94,7 @@ public sealed class Service_WorkflowScreenshotReview
 
             steps.TryGetValue(sourceFileName, out var step);
             var outputName = string.IsNullOrWhiteSpace(choice.Output) ? sourceFileName : choice.Output.Trim();
-            var renderedPath = Path.Combine(annotatedDirectory, outputName);
-            var frameIssues = new List<string>();
-            if (choice.Selected && string.IsNullOrWhiteSpace(choice.AltText))
-            {
-                frameIssues.Add($"Selected frame '{sourceFileName}' has no alt text.");
-            }
-
-            if (choice.Blocking)
-            {
-                frameIssues.Add(string.IsNullOrWhiteSpace(choice.Issue)
-                    ? $"Frame '{sourceFileName}' is flagged as blocking."
-                    : $"Frame '{sourceFileName}': {choice.Issue}");
-            }
-
-            blocking.AddRange(frameIssues);
+            var renderedPath = IsPngLeaf(outputName) ? Path.Combine(annotatedDirectory, outputName) : null;
             frames.Add(new Model_WorkflowScreenshotReviewFrame(
                 sourceFileName,
                 hash,
@@ -108,43 +105,97 @@ public sealed class Service_WorkflowScreenshotReview
                 rawFile,
                 File.Exists(renderedPath) ? renderedPath : null,
                 choice,
-                frameIssues));
+                []));
         }
 
-        foreach (var missing in steps.Keys.Where(name => !rawNames.Contains(name)))
-        {
-            warnings.Add($"Manifest step '{missing}' has no raw PNG in the workflow folder.");
-        }
+        var ordered = frames.OrderBy(frame => frame.StepNumber ?? int.MaxValue)
+            .ThenBy(frame => frame.SourceFileName, StringComparer.OrdinalIgnoreCase).ToList();
+        return Evaluate(new Model_WorkflowScreenshotReviewState(
+            fullDirectory, workflowName, manifest, sidecarPath, sidecar, ordered, [], []));
+    }
 
-        if (manifest is null)
-        {
-            warnings.Add("Manifest not found; frame order falls back to raw file names.");
-        }
+    private static bool IsPngLeaf(string name) =>
+        !string.IsNullOrWhiteSpace(name)
+        && name.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
+        && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0
+        && name.IndexOfAny(['/', '\\', ':']) < 0;
 
-        var completionRecorded = manifest?.Completion == Enum_WorkflowScreenshotWorkflowCompletion.Completed;
-        if (!completionRecorded)
+    // Rebuild only the editorial checks. Preserve the snapshot of disk and manifest data.
+    public static Model_WorkflowScreenshotReviewState Evaluate(Model_WorkflowScreenshotReviewState state)
+    {
+        var blocking = new List<string>(state.Sidecar.BlockingIssues);
+        var warnings = new List<string>();
+        var names = state.Frames.Select(frame => frame.SourceFileName)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var missing in state.Manifest?.Steps ?? [])
         {
-            warnings.Add("Workflow completion is not recorded; this review covers an excerpt.");
-            if (sidecar.ClaimsFullWorkflow)
+            if (!names.Contains(missing.FileName))
+            {
+                warnings.Add($"Manifest step '{missing.FileName}' has no raw PNG in the workflow folder.");
+            }
+        }
+        if (state.Manifest is null)
+        {
+            warnings.Add("Manifest missing or unreadable. Frames are ordered by file name.");
+        }
+        else
+        {
+            var listed = state.Manifest.Steps.Select(step => step.FileName)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var extra in names.Where(name => !listed.Contains(name)))
+            {
+                warnings.Add($"Unlisted capture '{extra}' is shown after the recorded steps.");
+            }
+        }
+        if (state.Manifest?.Completion != Enum_WorkflowScreenshotWorkflowCompletion.Completed)
+        {
+            warnings.Add("Workflow completion is not recorded. Treat this as an excerpt.");
+            if (state.Sidecar.ClaimsFullWorkflow)
             {
                 blocking.Add("A full-workflow claim is blocked until completion evidence is recorded.");
             }
         }
-
-        if (!frames.Any(frame => frame.Choice.Selected))
+        if (!state.Frames.Any(frame => frame.Choice.Selected))
         {
             warnings.Add("No frames are selected for review.");
         }
 
-        return new Model_WorkflowScreenshotReviewState(
-            fullDirectory,
-            workflowName,
-            manifest,
-            sidecarPath,
-            sidecar,
-            frames,
-            blocking.Distinct(StringComparer.Ordinal).ToList(),
-            warnings.Distinct(StringComparer.Ordinal).ToList());
+        var checkedFrames = new List<Model_WorkflowScreenshotReviewFrame>();
+        foreach (var frame in state.Frames)
+        {
+            var item = frame.Choice;
+            var issues = new List<string>();
+            if (item.Selected && string.IsNullOrWhiteSpace(item.AltText))
+            {
+                issues.Add($"Selected frame '{frame.SourceFileName}' has no alt text.");
+            }
+            if (item.Blocking)
+            {
+                issues.Add(string.IsNullOrWhiteSpace(item.Issue)
+                    ? $"Frame '{frame.SourceFileName}' is flagged as blocking."
+                    : $"Frame '{frame.SourceFileName}': {item.Issue}");
+            }
+            if (item.Selected && frame.RenderedPath is null)
+            {
+                warnings.Add($"{frame.StepLabel} needs an annotated image.");
+            }
+            if (item.Selected && string.IsNullOrWhiteSpace(item.PrivacyDisposition))
+            {
+                warnings.Add($"{frame.StepLabel} needs a privacy note.");
+            }
+            if (item.Selected && item.Decision == Enum_WorkflowScreenshotReviewDecision.Undecided)
+            {
+                warnings.Add($"{frame.StepLabel} needs a decision.");
+            }
+            blocking.AddRange(issues);
+            checkedFrames.Add(frame with { Issues = issues });
+        }
+        return state with
+        {
+            Frames = checkedFrames,
+            BlockingIssues = blocking.Distinct(StringComparer.Ordinal).ToList(),
+            Warnings = warnings.Distinct(StringComparer.Ordinal).ToList(),
+        };
     }
 
     public void SaveSidecar(string workflowDirectory, Model_WorkflowScreenshotReviewSidecar sidecar)
@@ -247,7 +298,8 @@ public sealed class Service_WorkflowScreenshotReview
             if (File.Exists(manifestPath))
             {
                 var manifest = new Service_WorkflowScreenshotManifestStore().Load(manifestPath);
-                if (!string.IsNullOrWhiteSpace(manifest?.WorkflowName))
+                if (!string.IsNullOrWhiteSpace(manifest?.WorkflowName)
+                    && Helper_WorkflowScreenshotName.TryNormalize(manifest.WorkflowName, out _, out _))
                 {
                     return manifest.WorkflowName;
                 }

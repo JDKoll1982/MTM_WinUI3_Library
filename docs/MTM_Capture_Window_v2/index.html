@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MTM • Workflow Screenshots</title>
+<style>body{background:#11161e;color:#edf3fa;max-width:900px;margin:auto;padding:5vw;font:16px/1.55 system-ui}small,a{color:#74d8ff}h1{font-size:36px;margin:10px 0}p{color:#bed0db}nav{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0}button{font:inherit;border:1px solid #3b4857;color:inherit;background:#202a38;border-radius:8px;padding:8px 14px;cursor:pointer}button[aria-pressed=true]{background:#7adbff;color:#0a2332}figure{margin:0}img{display:block;width:100%;max-width:680px;margin:28px auto;border-radius:10px;box-shadow:0 15px 40px #0005}figcaption{text-align:center;color:#cadbe6}</style>
+<small>MTM &nbsp; / &nbsp; WORKFLOW SCREENSHOTS &nbsp; / &nbsp; V2</small>
+<h1>Capture setup</h1><p>Five design previews for the WinUI window. Select a state to inspect the layout. <a href="README.md">Implementation notes</a></p>
+<nav></nav><figure><img src="Design/ready.png" alt="Capture setup"><figcaption aria-live="polite"></figcaption></figure>
+<script>
+const states=[['ready','Suggested name','The workflow name and primary action share one clear path.'],['manual','Rules unavailable','Enter a name manually. Capture details contains the full lookup path.'],['light','Light theme','The same layout uses the Windows theme and accent.'],['retake','Previous run','A taller window shows the existing run and the new take together.'],['retry','Final step missed','Retry and finish options appear next to the warning.']]
+for(const [k,name,desc] of states){let b=document.createElement('button');b.textContent=name;document.querySelector('nav').append(b);b.onclick=()=>{for(const e of document.querySelectorAll('button'))e.setAttribute('aria-pressed',String(e===b));let img=document.querySelector('img');img.src='Design/'+k+'.png';img.alt=name;document.querySelector('figcaption').textContent=desc}}
+document.querySelector('button').click()
+</script></html>
