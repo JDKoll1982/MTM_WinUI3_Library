@@ -1,7 +1,7 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "files": {
-    "SKILL.md": "87c6bd429b78d6ec337a65177ace2691eb1ce0f8645f04a24962b9445d741a1a",
+    "SKILL.md": "b3480135c2b65defc180dba326b855963fe98f01097af198ace93cb717358a0b",
     "scripts/check.py": "22d6a042d9f78b9239a8817539d498465e366de68ca148cb2b99e95b9be1a211",
     "scripts/test_check.py": "7c62d450caaa378e095b1938d3a6f50b923b434c53bee4b2d6c8e318b3c9b451"
   }

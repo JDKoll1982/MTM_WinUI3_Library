@@ -1,6 +1,7 @@
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using MTM_WinUI3_Library.Workflow_Screenshots.Services;
 using MTM_WinUI3_Library.Workflow_Screenshots.ViewModels;
 
 namespace MTM_WinUI3_Library.Workflow_Screenshots.Windows;
@@ -16,9 +17,14 @@ public sealed partial class Window_WorkflowScreenshots_Review : Window
         ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
         InitializeComponent();
         Title = "Workflow Screenshots Review";
+        Helper_WorkflowScreenshotInternalWindows.Register(this);
         AppWindow.Closing += OnClosing;
         var appWindow = AppWindow;
-        Closed += (_, _) => appWindow.Closing -= OnClosing;
+        Closed += (_, _) =>
+        {
+            Helper_WorkflowScreenshotInternalWindows.Unregister(this);
+            appWindow.Closing -= OnClosing;
+        };
     }
 
     public ViewModel_WorkflowScreenshots_Review ViewModel { get; }

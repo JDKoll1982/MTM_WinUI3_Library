@@ -147,4 +147,6 @@ public static class Helper_WorkflowScreenshotName
     public static string GetAnnotationSpecFileName(string workflowName) => $"{workflowName}.annotations.json";
 
     public static string GetReviewSidecarFileName(string workflowName) => $"{workflowName}.review.json";
+
+    public static string GetActivityLogFileName(string workflowName) => $"{workflowName}.activity.json";
 }

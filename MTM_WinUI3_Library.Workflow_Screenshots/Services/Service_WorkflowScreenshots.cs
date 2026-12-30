@@ -19,6 +19,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     private static readonly TimeSpan WorkflowStepSettleDelay = TimeSpan.FromMilliseconds(350);
     private const int UiPollIntervalMs = 500;
     private const double UiPollChangeThresholdPercent = 0.2;
+    private const double InteractiveCaptureMinimumChangePercent = 0.0001;
 
     private readonly IService_WorkflowScreenshotSettingsStore _settingsStore;
     private readonly Service_WorkflowScreenshotWorkspace _workspace;
@@ -27,13 +28,16 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     private readonly IService_WorkflowScreenshotImageDiff _imageDiff;
     private readonly Service_WorkflowScreenshotWindowHooks _hooks;
     private readonly Service_WorkflowScreenshotUiObserver _uiObserver;
+    private readonly Service_WorkflowScreenshotInputHooks _inputHooks = new();
     private readonly Model_WorkflowScreenshotLibraryOptions _options;
     private readonly Service_WorkflowScreenshotTriggerSignalHistory _triggerSignalHistory = new();
     private readonly Service_WorkflowScreenshotTriggerConfigStore _triggerConfigStore = new();
     private readonly Service_WorkflowScreenshotTriggerDetector _triggerDetector;
+    private readonly Service_WorkflowScreenshotWindowTracker _windowTracker;
     private const int ContextSignalPriority = 3;
     private readonly SemaphoreSlim _captureGate = new(1, 1);
     private readonly object _debounceSync = new();
+    private readonly HashSet<IntPtr> _pendingAutoCaptureWindows = new();
     private readonly PointerEventHandler _pointerReleasedHandler;
     private readonly KeyEventHandler _keyUpHandler;
 
@@ -42,8 +46,8 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     private IntPtr _hwnd;
     private Window_WorkflowScreenshots_Initialize? _initializeWindow;
     private CancellationTokenSource? _autoCaptureCts;
-    private byte[]? _lastCapturedPng;
-    private byte[]? _lastObservedPng;
+    private IntPtr _preferredAutoCaptureWindow;
+    private bool _forceNextAutoCapture;
     private bool _suppressObserver;
     private bool _initialCapturePending;
     private int _sessionGeneration;
@@ -75,6 +79,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         _uiObserver = uiObserver ?? throw new ArgumentNullException(nameof(uiObserver));
         _options = options ?? throw new ArgumentNullException(nameof(options));
         _triggerDetector = new Service_WorkflowScreenshotTriggerDetector(_workspace);
+        _windowTracker = new Service_WorkflowScreenshotWindowTracker(_imageDiff);
 
         _settings = _settingsStore.Load();
         _settings.Normalize();
@@ -84,8 +89,12 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
 
         _hooks.CaptureNowPressed += (_, _) => _ = CaptureNowAsync();
         _hooks.ToggleSessionPressed += (_, _) => OnToggleHotkey();
-        _hooks.UserInputDetected += (_, _) => OnUiActivityDetected();
+        _hooks.UserInputDetected += (_, _) => OnInteractiveActivityDetected();
         _uiObserver.UiActivityDetected += (_, _) => OnUiActivityDetected();
+        _uiObserver.InteractiveActivityDetected += (_, _) => OnInteractiveActivityDetected();
+        _uiObserver.PopupActivityDetected += (_, e) => OnPopupActivityDetected(e.PopupWindowHandle);
+        _inputHooks.MouseInput += (_, e) => RecordMouseInput(e);
+        _inputHooks.KeyboardInput += (_, e) => RecordKeyboardInput(e);
     }
 
     public event EventHandler? StateChanged;
@@ -218,6 +227,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         var generation = ++_sessionGeneration;
         if (_session.IsActive)
         {
+            _inputHooks.Stop();
             _session.Stop();
         }
 
@@ -236,8 +246,8 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             return result;
         }
 
-        _lastCapturedPng = null;
-        _lastObservedPng = null;
+        _windowTracker.Reset(_hwnd);
+        _inputHooks.Start();
         LastError = null;
         _lastStepOutcome = null;
         _lastSavedCapture = null;
@@ -254,14 +264,14 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     public Task StopSessionAsync()
     {
         _sessionGeneration++;
+        _inputHooks.Stop();
         CancelPendingAutoCapture();
         _initialCapturePending = false;
         _suppressObserver = true;
         _hasPendingWorkflowCompletion = false;
         _pendingWorkflowCompletionStepName = null;
         _session.Stop();
-        _lastCapturedPng = null;
-        _lastObservedPng = null;
+        _windowTracker.Reset();
         _suppressObserver = _initializeWindow is not null;
         UpdateAutoWorkflowState();
         RaiseStateChanged();
@@ -294,6 +304,18 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             return;
         }
 
+        _session.AddActivityEvent(
+            Enum_WorkflowScreenshotActivityCategory.App,
+            "workflowStep",
+            configure: activityEvent =>
+            {
+                activityEvent.Message = stepName;
+                activityEvent.Properties = new Dictionary<string, object?>
+                {
+                    ["stepName"] = stepName,
+                    ["isWorkflowComplete"] = isWorkflowComplete,
+                };
+            });
         await ExecuteWorkflowStepAsync(stepName, isWorkflowComplete);
     }
 
@@ -435,6 +457,21 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     {
         var signal = new Model_WorkflowScreenshotTriggerSignal(kind, value);
         _triggerSignalHistory.Record(signal);
+        if (_session.IsActive)
+        {
+            _session.AddActivityEvent(
+                Enum_WorkflowScreenshotActivityCategory.App,
+                "workflowTrigger",
+                configure: activityEvent =>
+                {
+                    activityEvent.Properties = new Dictionary<string, object?>
+                    {
+                        ["kind"] = kind.ToString(),
+                        ["value"] = value,
+                    };
+                });
+        }
+
         var autoStateChanged = UpdateAutoWorkflowState(signal);
         RaiseWorkflowTriggerSignal(signal);
         if (autoStateChanged)
@@ -442,6 +479,90 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             RaiseStateChanged();
         }
     }
+
+    public void RecordAppLogEvent(
+        string severity,
+        string message,
+        string? context = null,
+        IReadOnlyDictionary<string, object?>? properties = null,
+        Exception? exception = null)
+    {
+        if (!_session.IsActive)
+        {
+            return;
+        }
+
+        _session.AddActivityEvent(
+            Enum_WorkflowScreenshotActivityCategory.App,
+            "log",
+            configure: activityEvent =>
+            {
+                activityEvent.Severity = severity;
+                activityEvent.Message = message;
+                activityEvent.Context = context;
+                if (exception is not null)
+                {
+                    activityEvent.ExceptionType = exception.GetType().FullName;
+                    activityEvent.ExceptionMessage = exception.Message;
+                }
+
+                if (properties is { Count: > 0 })
+                {
+                    var copy = new Dictionary<string, object?>(StringComparer.Ordinal);
+                    foreach (var property in properties)
+                    {
+                        copy[property.Key] = NormalizePropertyValue(property.Value);
+                    }
+
+                    activityEvent.Properties = copy;
+                }
+            });
+    }
+
+    private void RecordMouseInput(Model_WorkflowScreenshotMouseInputEventArgs input)
+    {
+        _session.AddActivityEvent(
+            Enum_WorkflowScreenshotActivityCategory.Mouse,
+            input.Action,
+            input.TimestampUtc,
+            activityEvent =>
+            {
+                activityEvent.WindowTitle = input.WindowTitle;
+                activityEvent.ScreenX = input.ScreenX;
+                activityEvent.ScreenY = input.ScreenY;
+                activityEvent.ClientX = input.ClientX;
+                activityEvent.ClientY = input.ClientY;
+                activityEvent.Button = input.Button;
+                activityEvent.WheelDelta = input.WheelDelta;
+            });
+    }
+
+    private void RecordKeyboardInput(Model_WorkflowScreenshotKeyboardInputEventArgs input)
+    {
+        _session.AddActivityEvent(
+            Enum_WorkflowScreenshotActivityCategory.Keyboard,
+            input.Action,
+            input.TimestampUtc,
+            activityEvent =>
+            {
+                activityEvent.WindowTitle = input.WindowTitle;
+                activityEvent.VirtualKey = input.VirtualKey;
+                activityEvent.Key = input.Key;
+                activityEvent.Modifiers = string.IsNullOrEmpty(input.Modifiers)
+                    ? null
+                    : input.Modifiers;
+            });
+    }
+
+    private static object? NormalizePropertyValue(object? value) =>
+        value switch
+        {
+            null => null,
+            string or bool or byte or sbyte or short or ushort or int or uint or long or ulong
+                or float or double or decimal or DateTime or DateTimeOffset or Guid => value,
+            Enum enumValue => enumValue.ToString(),
+            _ => value.ToString(),
+        };
 
     public IReadOnlyList<Model_WorkflowScreenshotTriggerSignal> GetRecentWorkflowTriggerSignals() =>
         _triggerSignalHistory.Snapshot();
@@ -512,6 +633,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     public void Dispose()
     {
         CancelPendingAutoCapture();
+        _inputHooks.Dispose();
         _hooks.Dispose();
         _uiObserver.Dispose();
         _captureGate.Dispose();
@@ -535,7 +657,8 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
                 "Session start",
                 requireSignificantChange: false,
                 generation,
-                CancellationToken.None);
+                CancellationToken.None,
+                preferredWindow: _hwnd);
         }
         catch (OperationCanceledException)
         {
@@ -551,7 +674,6 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             if (generation == _sessionGeneration)
             {
                 _initialCapturePending = false;
-                _lastObservedPng = _lastCapturedPng;
                 _suppressObserver = _initializeWindow is not null;
                 if (_session.IsActive)
                 {
@@ -592,25 +714,51 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             try
             {
                 if (generation != _sessionGeneration
-                    || !_session.IsActive
-                    || _suppressObserver
-                    || !_windowCapture.IsWindowCapturable(_hwnd))
+                    || !_session.IsActive)
+                {
+                    return;
+                }
+
+                if (_suppressObserver)
                 {
                     continue;
                 }
 
-                var observed = await _windowCapture.CapturePngAsync(_hwnd);
-                if (_lastObservedPng is null)
+                _windowTracker.Prune(hwnd => Helper_WorkflowScreenshotWin32.IsWindow(hwnd));
+                var candidates = GetCaptureCandidates();
+                foreach (var window in candidates)
                 {
-                    _lastObservedPng = observed;
-                    continue;
-                }
+                    if (generation != _sessionGeneration || !_session.IsActive)
+                    {
+                        return;
+                    }
 
-                var changedPercent = _imageDiff.ComputeChangedPercent(_lastObservedPng, observed);
-                if (changedPercent >= UiPollChangeThresholdPercent)
-                {
-                    _lastObservedPng = observed;
-                    OnUiActivityDetected();
+                    if (_suppressObserver)
+                    {
+                        break;
+                    }
+
+                    if (!_windowCapture.IsWindowCapturable(window))
+                    {
+                        continue;
+                    }
+
+                    try
+                    {
+                        var observed = await _windowCapture.CapturePngAsync(window);
+                        if (_windowTracker.Observe(window, observed, UiPollChangeThresholdPercent))
+                        {
+                            OnUiActivityDetected(window);
+                        }
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        return;
+                    }
+                    catch
+                    {
+                        // A window can close or reject PrintWindow between enumeration and capture.
+                    }
                 }
             }
             catch (OperationCanceledException)
@@ -633,7 +781,9 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         string? stepName,
         bool requireSignificantChange,
         int generation,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        IntPtr preferredWindow = default,
+        double? minimumChangePercentOverride = null)
     {
         try
         {
@@ -654,7 +804,9 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
                 stepName,
                 requireSignificantChange,
                 generation,
-                cancellationToken);
+                cancellationToken,
+                preferredWindow,
+                minimumChangePercentOverride);
         }
         finally
         {
@@ -667,7 +819,9 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         string? stepName,
         bool requireSignificantChange,
         int generation,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        IntPtr preferredWindow = default,
+        double? minimumChangePercentOverride = null)
     {
         if (generation != _sessionGeneration || !_session.IsActive)
         {
@@ -679,7 +833,8 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
 
         try
         {
-            if (_hwnd == IntPtr.Zero || !_windowCapture.IsWindowCapturable(_hwnd))
+            var targetWindow = ResolveCaptureTarget(preferredWindow);
+            if (targetWindow == IntPtr.Zero || !_windowCapture.IsWindowCapturable(targetWindow))
             {
                 var unavailable = "The application window is minimized or not visible.";
                 LastError = unavailable;
@@ -691,7 +846,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
                     unavailable);
             }
 
-            var png = await _windowCapture.CapturePngAsync(_hwnd, cancellationToken);
+            var png = await _windowCapture.CapturePngAsync(targetWindow, cancellationToken);
             if (generation != _sessionGeneration || !_session.IsActive)
             {
                 return new Model_WorkflowScreenshotStepOutcome(
@@ -700,18 +855,17 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
                     null);
             }
 
-            if (requireSignificantChange && _lastCapturedPng is not null)
+            var minimumChangePercent = minimumChangePercentOverride
+                ?? _settings.AutoCaptureMinimumChangePercent;
+            if (requireSignificantChange
+                && !_windowTracker.RequiresSave(targetWindow, png, minimumChangePercent))
             {
-                var changedPercent = _imageDiff.ComputeChangedPercent(_lastCapturedPng, png);
-                if (changedPercent < _settings.AutoCaptureMinimumChangePercent)
-                {
-                    _lastStepOutcome = Enum_WorkflowScreenshotCaptureOutcome.BelowThreshold;
-                    RaiseStateChanged();
-                    return new Model_WorkflowScreenshotStepOutcome(
-                        Enum_WorkflowScreenshotCaptureOutcome.BelowThreshold,
-                        null,
-                        null);
-                }
+                _lastStepOutcome = Enum_WorkflowScreenshotCaptureOutcome.BelowThreshold;
+                RaiseStateChanged();
+                return new Model_WorkflowScreenshotStepOutcome(
+                    Enum_WorkflowScreenshotCaptureOutcome.BelowThreshold,
+                    null,
+                    null);
             }
 
             if (generation != _sessionGeneration)
@@ -726,7 +880,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
                 png,
                 trigger,
                 stepName,
-                _windowCapture.GetWindowTitle(_hwnd));
+                _windowCapture.GetWindowTitle(targetWindow));
             if (saved is null)
             {
                 return new Model_WorkflowScreenshotStepOutcome(
@@ -735,8 +889,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
                     null);
             }
 
-            _lastCapturedPng = png;
-            _lastObservedPng = png;
+            _windowTracker.MarkCaptured(targetWindow, png);
             _lastSavedCapture = saved;
             _lastStepOutcome = Enum_WorkflowScreenshotCaptureOutcome.Saved;
             LastError = null;
@@ -779,7 +932,36 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         NotifyWorkflowTrigger(Enum_WorkflowScreenshotTriggerKind.Hotkey);
     }
 
-    private void OnUiActivityDetected()
+    private void OnInteractiveActivityDetected()
+    {
+        MarkInteractiveCapture();
+        OnUiActivityDetected();
+    }
+
+    private void OnPopupActivityDetected(IntPtr popupWindow)
+    {
+        MarkInteractiveCapture();
+        OnUiActivityDetected(ResolvePopupOwner(popupWindow));
+    }
+
+    private void MarkInteractiveCapture()
+    {
+        if (!_session.IsActive
+            || _suppressObserver
+            || !_settings.AutoCaptureOnUiChange
+            || _hostWindow is null
+            || _initializeWindow is not null)
+        {
+            return;
+        }
+
+        lock (_debounceSync)
+        {
+            _forceNextAutoCapture = true;
+        }
+    }
+
+    private void OnUiActivityDetected(IntPtr preferredWindow = default)
     {
         if (!_session.IsActive)
         {
@@ -799,9 +981,16 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             return;
         }
 
+        preferredWindow = ResolvePopupOwner(preferredWindow);
         CancellationToken token;
         lock (_debounceSync)
         {
+            if (preferredWindow != IntPtr.Zero)
+            {
+                _pendingAutoCaptureWindows.Add(preferredWindow);
+                _preferredAutoCaptureWindow = preferredWindow;
+            }
+
             _autoCaptureCts?.Cancel();
             _autoCaptureCts?.Dispose();
             _autoCaptureCts = new CancellationTokenSource();
@@ -831,12 +1020,54 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             return;
         }
 
-        await CaptureStepAsync(
-            Enum_WorkflowScreenshotCaptureTrigger.UiChange,
-            "Screen change",
-            requireSignificantChange: true,
-            generation,
-            token);
+        List<IntPtr> targets;
+        bool forceInteractiveCapture;
+        lock (_debounceSync)
+        {
+            forceInteractiveCapture = _forceNextAutoCapture;
+            _forceNextAutoCapture = false;
+            if (_pendingAutoCaptureWindows.Count == 0)
+            {
+                targets = [IntPtr.Zero];
+            }
+            else
+            {
+                var preferred = _preferredAutoCaptureWindow;
+                targets = _pendingAutoCaptureWindows
+                    .OrderBy(window => window == preferred ? 0 : 1)
+                    .ToList();
+                _pendingAutoCaptureWindows.Clear();
+                _preferredAutoCaptureWindow = IntPtr.Zero;
+            }
+        }
+
+        foreach (var target in targets)
+        {
+            if (token.IsCancellationRequested
+                || generation != _sessionGeneration
+                || !_session.IsActive
+                || _suppressObserver
+                || !_settings.AutoCaptureOnUiChange)
+            {
+                return;
+            }
+
+            if (target != IntPtr.Zero && !GetCaptureCandidates().Contains(target))
+            {
+                continue;
+            }
+
+            await CaptureStepAsync(
+                Enum_WorkflowScreenshotCaptureTrigger.UiChange,
+                "Screen change",
+                requireSignificantChange: true,
+                generation,
+                token,
+                preferredWindow: target,
+                minimumChangePercentOverride: forceInteractiveCapture
+                    ? InteractiveCaptureMinimumChangePercent
+                    : null);
+        }
     }
 
     private void CancelPendingAutoCapture()
@@ -846,7 +1077,90 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             _autoCaptureCts?.Cancel();
             _autoCaptureCts?.Dispose();
             _autoCaptureCts = null;
+            _pendingAutoCaptureWindows.Clear();
+            _preferredAutoCaptureWindow = IntPtr.Zero;
+            _forceNextAutoCapture = false;
         }
+    }
+
+    private List<IntPtr> GetCaptureCandidates()
+    {
+        var candidates = new List<IntPtr>();
+        if (_hwnd == IntPtr.Zero)
+        {
+            return candidates;
+        }
+
+        foreach (var window in _windowCapture.EnumerateAppWindows(_hwnd))
+        {
+            if (window == IntPtr.Zero
+                || Helper_WorkflowScreenshotInternalWindows.Contains(window)
+                || candidates.Contains(window))
+            {
+                continue;
+            }
+
+            candidates.Add(window);
+        }
+
+        return candidates;
+    }
+
+    private IntPtr ResolvePopupOwner(IntPtr window)
+    {
+        if (window == IntPtr.Zero)
+        {
+            return IntPtr.Zero;
+        }
+
+        var candidates = GetCaptureCandidates();
+        if (candidates.Contains(window))
+        {
+            return window;
+        }
+
+        return Helper_WorkflowScreenshotWindowClassification.FindOwningAppWindow(window, candidates);
+    }
+
+    private IntPtr ResolveCaptureTarget(IntPtr preferredWindow)
+    {
+        var candidates = GetCaptureCandidates();
+        if (preferredWindow != IntPtr.Zero)
+        {
+            if (candidates.Contains(preferredWindow))
+            {
+                return preferredWindow;
+            }
+
+            var preferredOwner = Helper_WorkflowScreenshotWindowClassification.FindOwningAppWindow(
+                preferredWindow,
+                candidates);
+            return preferredOwner != IntPtr.Zero ? preferredOwner : IntPtr.Zero;
+        }
+
+        var foreground = _windowCapture.GetForegroundWindowHandle();
+        if (foreground != IntPtr.Zero)
+        {
+            if (candidates.Contains(foreground))
+            {
+                return foreground;
+            }
+
+            var foregroundOwner = Helper_WorkflowScreenshotWindowClassification.FindOwningAppWindow(
+                foreground,
+                candidates);
+            if (foregroundOwner != IntPtr.Zero)
+            {
+                return foregroundOwner;
+            }
+        }
+
+        if (candidates.Contains(_hwnd))
+        {
+            return _hwnd;
+        }
+
+        return candidates.Count > 0 ? candidates[0] : IntPtr.Zero;
     }
 
     private void RegisterHotkeys()
@@ -881,9 +1195,9 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     private void RaiseWorkflowTriggerSignal(Model_WorkflowScreenshotTriggerSignal signal) =>
         WorkflowTriggerSignal?.Invoke(this, signal);
 
-    private void OnRootPointerReleased(object sender, PointerRoutedEventArgs e) => OnUiActivityDetected();
+    private void OnRootPointerReleased(object sender, PointerRoutedEventArgs e) => OnInteractiveActivityDetected();
 
-    private void OnRootKeyUp(object sender, KeyRoutedEventArgs e) => OnUiActivityDetected();
+    private void OnRootKeyUp(object sender, KeyRoutedEventArgs e) => OnInteractiveActivityDetected();
 
     private string ResolveAppName()
     {

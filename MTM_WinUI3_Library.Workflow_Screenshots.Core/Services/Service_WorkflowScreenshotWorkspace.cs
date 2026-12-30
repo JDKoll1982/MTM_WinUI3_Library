@@ -28,7 +28,8 @@ public sealed class Service_WorkflowScreenshotWorkspace
             rawDirectory,
             annotatedDirectory,
             Path.Combine(workflowDirectory, Helper_WorkflowScreenshotName.GetManifestFileName(workflowName)),
-            Path.Combine(workflowDirectory, Helper_WorkflowScreenshotName.GetAnnotationSpecFileName(workflowName)));
+            Path.Combine(workflowDirectory, Helper_WorkflowScreenshotName.GetAnnotationSpecFileName(workflowName)),
+            Path.Combine(workflowDirectory, Helper_WorkflowScreenshotName.GetActivityLogFileName(workflowName)));
     }
 
     public bool WorkflowExists(

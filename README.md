@@ -168,6 +168,17 @@ not performed in this session.
 - **Automatic capture:** after a UI change settles (`AutoCaptureSettleDelayMs`, default 700 ms), the
   app window is captured and compared with the previous capture. It is saved only when the changed-pixel
   percentage meets `AutoCaptureMinimumChangePercent` (default 1.5%). Trigger `UiChange`.
+- **Popups and interactive state changes:** UI Automation show, state, value, selection and invoke
+  events also trigger auto-capture. Open ComboBox dropdowns, Flyouts, MenuFlyouts and context menus
+  are composited into their owner window capture in screen position, so the saved frame shows the
+  open surface in context. Checkbox, toggle button, ToggleSwitch, radio button, slider and selection
+  changes bypass the normal changed-pixel threshold so small state changes are still captured.
+- **Other app windows:** during a session every capturable top-level window owned by the host app is
+  monitored, not just the main window. Dialogs and secondary windows (for example a print preview
+  window) are captured individually when they appear or change, and each window is diffed against its
+  own previous capture. Manual and workflow-step captures target the foreground app window (falling
+  back to the host window). The library's own initialize and review windows are excluded.
+  `windowTitle` in the manifest identifies the captured window.
 - **Explicit step API:** `NotifyWorkflowStepAsync` captures after a short settle (trigger `WorkflowStep`).
   A final step (`isWorkflowComplete: true`) bypasses the change threshold, records `completion:
   "completed"` and `workflowCompletedAtUtc` only after the frame is saved, then stops. If that capture
@@ -175,6 +186,12 @@ not performed in this session.
   Stopping manually without a completed final step records `completion: "incomplete"`.
 - **Manual capture:** `Capture Now` hotkey (default `Ctrl+Shift+F9`) or the **Capture Now** button in the
   active initialize window captures immediately (trigger `Manual`).
+- **Activity log:** every session writes `<Workflow>.activity.json` beside the manifest from session
+  start through stop. It records all mouse actions and keyboard actions in the host application's
+  windows (secondary windows and popups included), plus app events forwarded through
+  `RecordAppLogEvent` and library lifecycle/capture events. Hosts forward their logger output to
+  `RecordAppLogEvent`; the MTM Receiving host does this through `Service_LoggingUtility` and a
+  Serilog sink.
 - **Stop:** `Start / Stop` hotkey (default `Ctrl+Shift+F10`) or **Stop Capture** ends the session.
 - **Session generations:** delayed work from an earlier session cannot save to or close a newer
   session; raw PNGs are written through temporary files and promoted atomically.
@@ -188,6 +205,7 @@ Everything is written under the resolved repo root:
 ```text
 docs/Tutorial Screenshots/{WorkflowName}/
   {WorkflowName}.json                 # manifest: workflow, app, timestamps, completion, steps
+  {WorkflowName}.activity.json        # mouse/keyboard/app event timeline for the session
   {WorkflowName}.annotations.json     # agent-authored markup spec (written separately)
   {WorkflowName}.review.json          # review sidecar: choices, alt text, blocking issues
   raw/

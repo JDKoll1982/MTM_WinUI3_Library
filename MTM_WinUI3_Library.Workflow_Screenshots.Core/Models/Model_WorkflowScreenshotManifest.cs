@@ -32,6 +32,8 @@ public sealed class Model_WorkflowScreenshotManifest
 
     public string OutputFolderRelativePath { get; set; } = string.Empty;
 
+    public string? ActivityFileName { get; set; }
+
     public List<Model_WorkflowScreenshotStep> Steps { get; set; } = [];
 }
 

@@ -65,8 +65,10 @@
                         <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
                                       HorizontalScrollMode="Enabled">
                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                <Button Click="OnOriginalViewClick" Content="Original" />
-                                <Button Click="OnRenderedViewClick" Content="Annotated" />
+                                <ToggleButton Click="OnOriginalViewClick" Content="Original"
+                                              IsChecked="{x:Bind ViewModel.IsOriginalViewActive, Mode=OneWay}" />
+                                <ToggleButton Click="OnRenderedViewClick" Content="Annotated"
+                                              IsChecked="{x:Bind ViewModel.IsAnnotatedViewActive, Mode=OneWay}" />
                                 <Button Click="OnFitModeClick" Content="Fit" />
                                 <Button Click="OnActualSizeModeClick" Content="Actual size" />
                             </StackPanel>

@@ -179,15 +179,21 @@ public partial class ViewModel_WorkflowScreenshots_Review : ObservableObject
         SelectedFrame = Frames[(index + 1) % Frames.Count];
     }
 
+    public bool IsOriginalViewActive => _showOriginal;
+
+    public bool IsAnnotatedViewActive => !_showOriginal;
+
     public void SetOriginalView()
     {
         _showOriginal = true;
+        NotifyViewModeChanged();
         LoadPreview();
     }
 
     public void SetRenderedView()
     {
         _showOriginal = false;
+        NotifyViewModeChanged();
         LoadPreview();
     }
 
@@ -207,7 +213,6 @@ public partial class ViewModel_WorkflowScreenshots_Review : ObservableObject
 
     partial void OnSelectedFrameChanged(Model_WorkflowScreenshotReviewFrame? value)
     {
-        _showOriginal = false;
         SyncEditorFromSelection();
         LoadPreview();
         UpdateSummary();
@@ -351,6 +356,12 @@ public partial class ViewModel_WorkflowScreenshots_Review : ObservableObject
         PreviewAutomationName = PreviewNotice;
         OnPropertyChanged(nameof(PreviewImageVisibility));
         OnPropertyChanged(nameof(PreviewNoticeVisibility));
+    }
+
+    private void NotifyViewModeChanged()
+    {
+        OnPropertyChanged(nameof(IsOriginalViewActive));
+        OnPropertyChanged(nameof(IsAnnotatedViewActive));
     }
 
     private void UpdatePreviewModeText()

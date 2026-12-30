@@ -6,7 +6,8 @@ public sealed record Model_WorkflowScreenshotWorkflowPaths(
     string RawDirectory,
     string AnnotatedDirectory,
     string ManifestFilePath,
-    string AnnotationSpecFilePath);
+    string AnnotationSpecFilePath,
+    string ActivityLogFilePath);
 
 public sealed record Model_WorkflowScreenshotRepoRootResolution(
     string? RepoRoot,

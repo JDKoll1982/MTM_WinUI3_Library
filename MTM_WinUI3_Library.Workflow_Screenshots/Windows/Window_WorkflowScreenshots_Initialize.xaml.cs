@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using MTM_WinUI3_Library.Workflow_Screenshots.Core.Services;
+using MTM_WinUI3_Library.Workflow_Screenshots.Services;
 using MTM_WinUI3_Library.Workflow_Screenshots.ViewModels;
 
 namespace MTM_WinUI3_Library.Workflow_Screenshots.Windows;
@@ -14,6 +15,7 @@ public sealed partial class Window_WorkflowScreenshots_Initialize : Window
         ViewModel = viewModel;
         InitializeComponent();
         Title = "Workflow Screenshots";
+        Helper_WorkflowScreenshotInternalWindows.Register(this);
         ViewModel.SessionStarted += OnSessionStarted;
         ViewModel.ReviewRequested += OnReviewRequested;
         Closed += OnClosed;
@@ -120,6 +122,7 @@ public sealed partial class Window_WorkflowScreenshots_Initialize : Window
 
     private void OnClosed(object sender, WindowEventArgs args)
     {
+        Helper_WorkflowScreenshotInternalWindows.Unregister(this);
         ViewModel.SessionStarted -= OnSessionStarted;
         ViewModel.ReviewRequested -= OnReviewRequested;
         Closed -= OnClosed;

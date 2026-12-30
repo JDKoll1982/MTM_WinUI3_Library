@@ -84,6 +84,16 @@ public interface IService_WorkflowScreenshotService
     void NotifyWorkflowTrigger(Enum_WorkflowScreenshotTriggerKind kind, string? value = null);
 
     /// <summary>
+    /// Adds a host application log event to the active workflow activity log. No-op while idle.
+    /// </summary>
+    void RecordAppLogEvent(
+        string severity,
+        string message,
+        string? context = null,
+        IReadOnlyDictionary<string, object?>? properties = null,
+        Exception? exception = null);
+
+    /// <summary>
     /// Returns the recent contextual signals (<c>WindowTitle</c>, <c>PageNavigation</c>,
     /// <c>HostCall</c>) recorded by the service in chronological order, newest last.
     /// </summary>
