@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <RootNamespace>MTM_WinUI3_Library.Factory_Wayfinding.TestHost</RootNamespace>
+    <AssemblyName>MTM_WinUI3_Library.Factory_Wayfinding.TestHost</AssemblyName>
+    <UseWinUI>true</UseWinUI>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsSdkPackageVersion>10.0.28000.87</WindowsSdkPackageVersion>
+    <Platforms>x64</Platforms>
+    <Platform>x64</Platform>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Mapsui.Nts" Version="5.2.0" />
+    <PackageReference Include="Mapsui.WinUI" Version="5.2.0" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2957" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.0" />
+    <PackageReference Include="NetTopologySuite" Version="2.6.0" />
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="Svg.Skia" Version="3.2.1" />
+    <ProjectReference Include="..\MTM_WinUI3_Library.Factory_Wayfinding.Core\MTM_WinUI3_Library.Factory_Wayfinding.Core.csproj" />
+    <ProjectReference Include="..\MTM_WinUI3_Library.Factory_Wayfinding\MTM_WinUI3_Library.Factory_Wayfinding.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\maps\demo\map.json" Link="maps\demo\map.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\maps\demo\floor.svg" Link="maps\demo\floor.svg" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

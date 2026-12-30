@@ -1,0 +1,57 @@
+<Page
+    x:Class="MTM_WinUI3_Library.Factory_Wayfinding.TestHost.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+    <Grid Padding="12" RowSpacing="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
+            <TextBlock
+                VerticalAlignment="Center"
+                Style="{StaticResource BodyStrongTextBlockStyle}"
+                Text="Test harness" />
+            <TextBlock
+                VerticalAlignment="Center"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="Simulated starting point" />
+            <ComboBox
+                x:Name="LocationCombo"
+                MinWidth="380"
+                AutomationProperties.AutomationId="TestHarness.Location"
+                AutomationProperties.Name="Simulated starting point"
+                SelectionChanged="OnLocationChanged" />
+            <Button
+                AutomationProperties.AutomationId="TestHarness.ReloadMap"
+                AutomationProperties.Name="Reload map"
+                Click="OnReloadMapClicked"
+                Content="Reload map" />
+            <Button
+                AutomationProperties.AutomationId="TestHarness.ResetEdges"
+                AutomationProperties.Name="Reset all edges to open"
+                Click="OnResetClosuresClicked"
+                Content="Reset edges" />
+            <TextBlock
+                x:Name="HostStatusText"
+                VerticalAlignment="Center"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Expander
+            Grid.Row="1"
+            HorizontalAlignment="Stretch"
+            Header="Walkable edges (uncheck to close)"
+            IsExpanded="False">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel x:Name="EdgesPanel" Orientation="Horizontal" Spacing="8" />
+            </ScrollViewer>
+        </Expander>
+
+        <Grid x:Name="PageHost" Grid.Row="2" />
+    </Grid>
+</Page>

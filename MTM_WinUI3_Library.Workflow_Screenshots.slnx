@@ -8,6 +8,21 @@
   <Project Path="MTM_WinUI3_Library.Workflow_Screenshots/MTM_WinUI3_Library.Workflow_Screenshots.csproj">
     <Platform Project="x64" />
   </Project>
+  <Project Path="MTM_WinUI3_Library.Factory_Wayfinding.Cli/MTM_WinUI3_Library.Factory_Wayfinding.Cli.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="MTM_WinUI3_Library.Factory_Wayfinding.Core/MTM_WinUI3_Library.Factory_Wayfinding.Core.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="MTM_WinUI3_Library.Factory_Wayfinding.TestHost/MTM_WinUI3_Library.Factory_Wayfinding.TestHost.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="MTM_WinUI3_Library.Factory_Wayfinding.Tests/MTM_WinUI3_Library.Factory_Wayfinding.Tests.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="MTM_WinUI3_Library.Factory_Wayfinding/MTM_WinUI3_Library.Factory_Wayfinding.csproj">
+    <Platform Project="x64" />
+  </Project>
   <Project Path="MTM_WinUI3_Library.Workflow_Screenshots.Cli/MTM_WinUI3_Library.Workflow_Screenshots.Cli.csproj">
     <Platform Project="x64" />
   </Project>

@@ -10,12 +10,91 @@ Reusable WinUI 3 libraries shared across MTM desktop applications.
 | `MTM_WinUI3_Library.Workflow_Screenshots.Core` | Platform-neutral core: workflow naming, repo root resolution, settings store, session manifest, image diff, annotation spec and SkiaSharp renderer. |
 | `MTM_WinUI3_Library.Workflow_Screenshots.Cli` | Command-line annotation renderer (`workflow-shots render`). |
 | `MTM_WinUI3_Library.Workflow_Screenshots.Tests` | xUnit + FluentAssertions unit tests. |
+| `MTM_WinUI3_Library.Factory_Wayfinding.Core` | Preview: offline map models, validation/store, search ranking, single-floor routing and calibration. |
+| `MTM_WinUI3_Library.Factory_Wayfinding` | Preview: WinUI 3 `FactoryMapControl` and `FactoryWayfindingPage` with local Mapsui layers, search, details, routing, back stack and `AddFactoryWayfinding` DI registration; positioning providers and map editor are not implemented yet. |
+| `MTM_WinUI3_Library.Factory_Wayfinding.Cli` | `factory-map` map validation, search, route inspection, CSV draft import and benchmark. |
+| `MTM_WinUI3_Library.Factory_Wayfinding.Tests` | xUnit tests for the Factory Wayfinding Core and CLI (xUnit `Assert`). |
 
 ## Requirements
 
-- Windows 10 1809 or later (x64)
+- Workflow Screenshots: Windows 10 1809 or later (x64)
+- Factory Wayfinding (preview): declared minimum Windows 10 build 19041 (x64), from the `Mapsui.WinUI` 5.2.0 package target; runtime verified only on Windows 11 build 26200
 - .NET 10 SDK and Windows App SDK 2.7.0
 - Repository root auto-detected by walking up to `.git`, or set in settings / `MTM_WORKFLOW_SCREENSHOTS_REPO_ROOT`
+
+## Factory Wayfinding (preview)
+
+Preview status: the offline Core engine, CLI, tests and read-only WinUI map control/page (Milestone
+2.1) are implemented. Manual/QR/GPS/BLE positioning providers, the map editor, signed MSIX
+installation, hardware tests and Windows 10 build 19041 runtime tests are not implemented or were
+not run in this milestone. No employee data, radio calls, remote map content or real floor imports
+are used.
+
+Tested commands:
+
+```powershell
+dotnet test MTM_WinUI3_Library.Factory_Wayfinding.Tests/MTM_WinUI3_Library.Factory_Wayfinding.Tests.csproj -p:Platform=x64
+dotnet build MTM_WinUI3_Library.Factory_Wayfinding/MTM_WinUI3_Library.Factory_Wayfinding.csproj -p:Platform=x64
+dotnet run --project MTM_WinUI3_Library.Factory_Wayfinding.Cli -- validate maps/demo/map.json F1 dock rack
+dotnet run --project MTM_WinUI3_Library.Factory_Wayfinding.Cli -- search maps/demo/map.json "Rack A-12" --from d
+dotnet run --project MTM_WinUI3_Library.Factory_Wayfinding.Cli -- walk maps/demo/map.json a12
+dotnet run --project MTM_WinUI3_Library.Factory_Wayfinding.Cli -- benchmark
+```
+
+Import appends rack, press or equipment rows to a new draft beside the plan and refuses existing output:
+
+```powershell
+New-Item -ItemType Directory -Force scratch\demo | Out-Null
+Copy-Item maps\demo\map.json,maps\demo\floor.svg,maps\demo\import.csv scratch\demo\
+dotnet run --project MTM_WinUI3_Library.Factory_Wayfinding.Cli -- import scratch\demo\map.json scratch\demo\import.csv scratch\demo\draft.json
+dotnet run --project MTM_WinUI3_Library.Factory_Wayfinding.Cli -- validate scratch\demo\draft.json
+```
+
+Key APIs: `Service_FactoryMapStore` (`LoadAsync`, `Validate`, `SaveAsync` with atomic replace and
+`map.previous.json` backup), `Service_AssetSearch.Search` and `Service_Route.FindRoute` /
+`FindRouteToAsset`. `FactoryMap.ReadDemo` reads the synthetic demo map for the DI snippet in
+[`docs/MTM_Wayfinding_Starter/docs/Host.md`](docs/MTM_Wayfinding_Starter/docs/Host.md).
+
+WinUI surfaces: `AddFactoryWayfinding(options => ...)` registers `FactoryWayfindingOptions`,
+`IService_FactoryWayfindingMapProvider`, `ViewModel_FactoryWayfinding`, `FactoryWayfindingPage`
+and `FactoryMapControl`. Configure `MapFilePath`, `SiteRoot` + `Site`, or `ValidatedMap` (the
+validated-map overload remains for demos and also registers Core search/route services).
+`FactoryMapControl` renders separate in-memory layers for the local floor plan (sanitized SVG
+rasterized locally, or PNG/JPEG), asset footprints, route, accuracy ring, origin, selection halo
+and pins. The page provides search with debounce, result selection, details card, Show on map,
+Take me there, route steps, status/live region, map zoom/fit, keyboard shortcuts (Ctrl+F, Down,
+Enter, Escape) and a back stack that restores query, selection and result scroll. Hosts supply a
+window-scoped page after `DispatcherQueue` and `XamlRoot` exist and pass starting points through
+`ViewModel_FactoryWayfinding.SetPositionAsync(PositionSample)`; subscribe to `StartPointRequested`
+to focus the host's check-in UI. There is no network or tile layer.
+
+### Local wayfinding test window
+
+Run the WinUI test harness (x64, local synthetic demo map only):
+
+```powershell
+dotnet run --project MTM_WinUI3_Library.Factory_Wayfinding.TestHost/MTM_WinUI3_Library.Factory_Wayfinding.TestHost.csproj -p:Platform=x64
+```
+
+The harness hosts the production `FactoryWayfindingPage` over `maps/demo/map.json` and `floor.svg`
+and adds simulated starting-point, edge-closure, reset and reload controls. It lets you search
+assets, focus map pins, select manual checkpoints, simulated 5 m GPS, rejected 80 m GPS or a
+simulated beacon, view turn-by-turn steps, click pins and test detours. Pass
+`--map <path-or-directory>` to load another local validated map folder. All locations are simulated:
+no radio calls or network access.
+
+Milestone 2 projection verification samples local snapshot pixels for both the sanitized SVG plan
+and a raster PNG plan across fit, zoom-in and zoom-out profiles, checking every asset pin, all four
+floor corners and memory-only layers:
+
+```powershell
+dotnet run --project MTM_WinUI3_Library.Factory_Wayfinding.TestHost/MTM_WinUI3_Library.Factory_Wayfinding.TestHost.csproj -p:Platform=x64 -- --verify --verify-output artifacts\wayfinding-m2-verification.log
+```
+
+Verified runtime and remaining gaps: the page, map layers, hit testing, zoom, search, details, back
+stack and projection verification were exercised on Windows 11 build 26200 x64; Windows 10 build
+19041 runtime, signed MSIX installation, GPS/BLE hardware tests and GitHub Actions execution were
+not performed in this session.
 
 ## Host integration
 
@@ -246,4 +325,5 @@ See [`docs/annotation-spec.md`](docs/annotation-spec.md) for the full spec and a
 ```powershell
 dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx
 dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj
+dotnet test MTM_WinUI3_Library.Factory_Wayfinding.Tests/MTM_WinUI3_Library.Factory_Wayfinding.Tests.csproj -p:Platform=x64
 ```
