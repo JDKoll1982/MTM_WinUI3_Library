@@ -1,17 +1,26 @@
 {
   "id": "C05",
-  "status": "open",
-  "feature_dir": "",
+  "status": "verified",
+  "feature_dir": "specs/014-edit-details-timestamps",
   "results": {
-    "C05.01": "",
-    "C05.02": "",
-    "C05.03": "",
-    "C05.04": ""
+    "C05.01": "EditDetailsAsync validates the requested display name with Helper_WorkflowScreenshotName.TryNormalize and runs a changed name through Service_WorkflowScreenshotWorkflowRename.Rename under one output-root writer lock, so the folder, manifest and embedded names follow the new name or nothing moves; notes are stored trimmed or cleared to null and capture mode is not an input. Tests EditDetails_ShouldRenameThroughTheTransactionalRename_AndStoreTrimmedNotes, EditDetails_ShouldClearNotes_WhenNotesAreBlankOrWhitespace, EditDetails_ShouldSaveOtherFieldsWithoutRenaming_WhenDisplayNameIsEmptyOrUnchanged, EditDetails_ShouldAllowCaseOnlyDisplayNameChange, EditDetails_ShouldRefuseInvalidNewName_WithoutChangingAnything and EditDetails_ShouldKeepVideoCaptureModeFileAndMetadata passed.",
+    "C05.02": "Completion transitions read _timeProvider.GetUtcNow(): InProgress clears EndedAtUtc and WorkflowCompletedAtUtc, Completed records both with ??= now, Incomplete records EndedAtUtc when missing and clears WorkflowCompletedAtUtc, and a null completion leaves status and both dates untouched. Red test EditDetails_ShouldRecordBothDatesFromTheClock_WhenCompletionIsCompleted failed with EndedAtUtc null before T006 added manifest.EndedAtUtc ??= now. Tests EditDetails_ShouldClearBothDates_WhenCompletionIsInProgress, EditDetails_ShouldRecordBothDatesFromTheClock_WhenCompletionIsCompleted, EditDetails_ShouldKeepEarlierEndDate_AndRecordOnlyTheMissingCompletionDate_WhenCompleted, EditDetails_ShouldRecordTheEndDateAndClearCompletion_WhenIncomplete, EditDetails_ShouldKeepRecordedDates_WhenCompletedIsSavedAgain and EditDetails_ShouldLeaveStatusAndDatesUntouched_WhenCompletionIsNull passed.",
+    "C05.03": "Manual completion edits only the manifest notes, completion, endedAtUtc and workflowCompletedAtUtc: HashInventoryWithoutManifest and ManifestFingerprintWithoutEditableFields prove raw, annotated, review, annotation, controls, activity and video files stay byte-identical and steps and video metadata unchanged across every transition for screenshot and video workflows, with blank notes cleared. Tests EditDetails_ShouldLeaveCapturedEvidenceByteIdentical_AcrossEveryCompletionTransition_ForScreenshotWorkflow and EditDetails_ShouldLeaveCapturedEvidenceByteIdentical_AcrossEveryCompletionTransition_ForVideoWorkflow passed; the 21 focused EditDetails tests and 317 Screenshots tests are green.",
+    "C05.04": "Locked manifests refuse cleanly: FileShare.None returns ManifestUnreadable before any rename, a readable-but-locked manifest returns SaveFailed with the manifest bytes identical and no .tmp left because Service_WorkflowScreenshotManifestStore.Save now deletes its temp file on failure (red Save_should_leave_no_temporary_file_when_the_manifest_cannot_be_replaced), a combined rename draft on a locked manifest returns RenameFailed with nothing applied, and exact or case-only duplicate names return TargetExists with both workflows untouched; repeating the same draft after release succeeds. Tests EditDetails_ShouldRefuseExclusivelyLockedManifest_AsManifestUnreadable_EvenWithANewName, EditDetails_ShouldRefuseReadableLockedManifest_AsSaveFailed_WithNoTemporaryFile_AndSucceedAfterRelease, EditDetails_ShouldReturnRenameFailed_AndApplyNothing_WhenTheRenameIsRefusedByALockedSidecar, EditDetails_ShouldRefuseDuplicateDisplayNames_ExactlyOrByCase_WithoutChangingEitherWorkflow and EditDetails_ShouldRefuseReadableLockedManifestWithANewName_AsRenameFailed_AndSucceedAfterRelease passed."
   },
   "views": {
-    "10-details": ""
+    "10-details": "Core integration contract recorded in specs/014-edit-details-timestamps/mtm-verification.md for the Edit details dialog owned by the management UI card C08: title Edit workflow details, Display name, Notes, Completion status, read-only Mode Screenshots · Read-only, Cancel and Save changes; calls IService_WorkflowScreenshotService.EditWorkflowDetailsAsync(workflowName, newName, notes, completion), keeps the draft on refusal and maps InvalidName, SessionActive, Busy, UnownedTarget, ManifestUnreadable, ManifestMissing, TargetExists, RenameInvalidMap, RenameFailed, RenameRecoveryRequired and SaveFailed inline; no management window or Edit details dialog exists in this repository yet, so no live Windows observation is claimed."
   },
-  "evidence_files": [],
-  "verification": "",
-  "reason": ""
+  "evidence_files": [
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotManifestStore.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotManifestTests.cs",
+    "Workflow_Screenshots_Spec.md",
+    "specs/014-edit-details-timestamps/mtm-verification.md",
+    "specs/014-edit-details-timestamps/mtm-mcp.json"
+  ],
+  "verification": "Windows 11, .NET 10, Windows App SDK 2.7.0, x64. dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests -p:Platform=x64 --filter FullyQualifiedName~EditDetails: 21 passed, 0 failed, exit 0; full Screenshots.Tests: 317 passed, 0 failed, exit 0; Factory_Wayfinding.Tests: 89 passed, 0 failed, exit 0; dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -c Release -p:Platform=x64: 0 warnings, 0 errors, exit 0; pwsh -NoProfile -File eng/verify-ci.ps1: exit 0, Local CI passed in 58.8s (layout pass, format verify pass, Spec Kit setup 33/33).",
+  "reason": "",
+  "passed_at": "2026-12-31T19:02:55.449989+00:00"
 }
