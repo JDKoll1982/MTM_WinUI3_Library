@@ -1,0 +1,33 @@
+{
+  "card": "E01",
+  "servers": {
+    "serena": {
+      "status": "unavailable",
+      "reason": "Serena stayed connected with MTM_WinUI3_Library active, but the C# symbol lookup is unavailable: lsp.find_symbol for Service_WorkflowScreenshotSettledFramePolicy returned an empty list and no language server is configured.",
+      "fallback": "Repository search with grep and glob over the Core services, models and tests, then local dotnet build and focused dotnet test runs to confirm the call sites and behaviour.",
+      "result": "fs.search_for_pattern located the new policy class at line 10 of the Services folder, and repository reads traced ImageDiff, WindowTracker, RunDebouncedAutoCaptureAsync and the test support helpers; the new policy and comparer were verified through 36 focused tests and the full 216-test suite."
+    },
+    "microsoft-learn": {
+      "status": "used",
+      "tool": "microsoft-learn-microsoft_docs_search",
+      "target": "TimeProvider class and FakeTimeProvider under Microsoft.Extensions.TimeProvider.Testing on .NET",
+      "result": "The documentation shows TimeProvider is the injectable time abstraction and FakeTimeProvider ships in a separate NuGet package; the repository already owns a TestTimeProvider that overrides GetUtcNow, so the policy depends on System.TimeProvider only and no package was added."
+    },
+    "context7": {
+      "status": "used",
+      "tool": "context7-query-docs",
+      "target": "xUnit /xunit/xunit Theory, InlineData and MemberData patterns checked against the pinned xUnit 2.9.3 with FluentAssertions 8.10.0",
+      "result": "The examples confirmed MemberData with IEnumerable<object[]> rows and the Theory and InlineData attribute surface; the reference vector port uses only Fact, Theory, MemberData and InlineData already present in the pinned packages, with no upgrade required."
+    },
+    "winapp": {
+      "status": "out-of-scope",
+      "reason": "Core-only card: two new Core services and a transient model with no UI, window or control change and no linked view; the capture-integration card owns the live behaviour and no window is started here."
+    },
+    "sonarqube": {
+      "status": "unavailable",
+      "reason": "The user-level SonarQube server lists only MTM_Waitlist, MTM_WIP_Application and MTM_Receiving_Application; no project exists for MTM_WinUI3_Library so the new policy and comparer files have no analysed branch or findings.",
+      "fallback": "Local analyzers and tests: Release x64 build with 0 warnings and 0 errors, 36 focused settled-frame tests inside the 216-test Screenshots suite, and the independent read-only review of the five new files.",
+      "result": "No SonarQube rule findings could be read for the touched files; no clean scan is claimed and the local build, test and review evidence stands instead."
+    }
+  }
+}

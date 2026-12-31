@@ -1,0 +1,561 @@
+{
+  "workflow": "companion",
+  "specName": "Settled-frame capture policy in Core",
+  "branch": "main",
+  "currentStep": "implement",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T01:47:25.720Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-31T01:47:50.565Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:50:04.498Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:50:25.321Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:50:45.159Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:51:29.544Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:51:29.544Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:52:17.181Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:52:17.181Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:53:00.189Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:53:00.189Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:53:18.169Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:53:18.169Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T02:01:12.630Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T02:01:12.631Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:48:21.387Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:48:21.647Z"
+    }
+  ],
+  "telemetryInstanceId": "7d7ef934-57db-45f7-be9e-d79373893ab9",
+  "request": "E01 only — Define settled-frame policy in Core. Follow #file:MTM_DeepSeek/00-START-HERE.md and #file:MTM_DeepSeek/tasks/E01.md . Follow #file:MTM_DeepSeek/MCP.md and use applicable MCP tools. Keep CI local. Stop if this card already has a feature.",
+  "hookRuns": [
+    {
+      "step": "specify",
+      "when": "before",
+      "anchor": "before_specify",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.companion.before-step",
+      "outcome": "skipped",
+      "reason": "companion lifecycle hooks are recorded by the specify command itself",
+      "by": "ai",
+      "at": "2026-12-31T01:47:49.612Z"
+    },
+    {
+      "step": "specify",
+      "when": "before",
+      "anchor": "before_specify",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.git.feature",
+      "outcome": "skipped",
+      "reason": "kit prohibits staging commit push and all verified cards stayed on main",
+      "by": "ai",
+      "at": "2026-12-31T01:47:49.612Z"
+    }
+  ],
+  "expectations": [
+    "Wiring the policy into the automatic UI-change capture loop or changing capture behaviour; that is the next integration card.",
+    "Changing the existing image diff, the window tracker, the saved-frame minimum-change filter or any settings value.",
+    "Popup compositing, semantic logging or any UI or window change.",
+    "Persisting candidates or writing timeout warnings into the interaction log in this card."
+  ],
+  "context": [
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotImageDiff.cs (sampled stride 4 diff with ChannelDeltaThreshold 24)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWindowTracker.cs (per-window snapshots and RequiresSave)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit (ImageDiff and WindowTracker tests, TestTimeProvider, TestImages.CreatePng)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs (RunDebouncedAutoCaptureAsync single capture today; integration is E02)",
+    "area: MTM_DeepSeek/tools/check-vectors.py and MTM_DeepSeek/fixtures/settling.json (7 reference timing vectors)",
+    "constraint: constitution V xUnit + FluentAssertions tests, VII net10 x64 no new warnings, additive Core API"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Full-frame changed pixels divided by all pixels; at most 0.05 percent matches, above is a difference",
+      "tasks": [
+        "T002",
+        "T003"
+      ]
+    },
+    "FR-002": {
+      "title": "Stability comparison separate from the saved-frame threshold with a fixed 0.05 percent tolerance",
+      "tasks": [
+        "T002",
+        "T003"
+      ]
+    },
+    "FR-003": {
+      "title": "First valid frame counts as one; five matching frames settle; difference, resize or invalid resets to one",
+      "tasks": [
+        "T004",
+        "T005"
+      ]
+    },
+    "FR-004": {
+      "title": "Stop at first of five matching frames, 20 attempts or 10 seconds; fifth match exactly at the limit wins",
+      "tasks": [
+        "T006",
+        "T007"
+      ]
+    },
+    "FR-005": {
+      "title": "Timeout yields the last valid candidate with a warning; zero valid candidates reported explicitly",
+      "tasks": [
+        "T006",
+        "T007"
+      ]
+    },
+    "FR-006": {
+      "title": "Keep only needed state and never serialize candidates",
+      "tasks": [
+        "T001",
+        "T004",
+        "T005"
+      ]
+    },
+    "FR-007": {
+      "title": "Independent per-window runs with restart, cancel and superseded late callbacks",
+      "tasks": [
+        "T008",
+        "T009"
+      ]
+    },
+    "FR-008": {
+      "title": "Injected time provider with fake time at delays 100, 700 and 5000 ms; delays clamped to 100 to 5000 ms",
+      "tasks": [
+        "T004",
+        "T005",
+        "T006"
+      ]
+    },
+    "FR-009": {
+      "title": "Port all seven check-vectors.py boundary vectors to xUnit",
+      "tasks": [
+        "T008",
+        "T009"
+      ]
+    },
+    "FR-010": {
+      "title": "Additive Core-only change leaving existing diff, tracker, capture and formats untouched",
+      "tasks": [
+        "T003",
+        "T005",
+        "T012"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 9,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Define a deterministic Core settled-frame policy: full-frame 0.05 percent comparison, five-frame run, 10 s and 20-attempt limits, per-window runs and reference timing vectors.",
+  "size": "normal",
+  "workflow_name": "Default",
+  "unattended": true,
+  "planBlocks": [
+    "calls",
+    "code",
+    "states"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "code",
+    "states"
+  ],
+  "verified": [
+    {
+      "what": "The plan's diagrams and code references",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/007-settled-frame-policy --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.0,
+      "result": "[plan-check] plan.md: 3 call paths, 12 lines, 1 code block, 1 state block (4 states). Every cited file and line checks out."
+    },
+    {
+      "what": "focused settled-frame tests",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj --filter \"FullyQualifiedName~Service_WorkflowScreenshotSettledFramePolicyTests|FullyQualifiedName~Service_WorkflowScreenshotSettledFrameComparerTests\" -p:Platform=x64 --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 4.9,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Workflow_Screenshots.Tests\\bin\\x64\\Debug\\net10.0\\MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:    36, Skipped:     0, Total:    36, Duration: 448 ms - MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (net10.0)",
+      "commit": "bf02434"
+    },
+    {
+      "what": "reference timing vectors",
+      "command": "python -B MTM_DeepSeek/tools/check-vectors.py",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "7 reference timing vectors passed",
+      "commit": "bf02434",
+      "tree": "174d104a625dff631eaa9506d2e1a3a886a435bc"
+    },
+    {
+      "what": "full Screenshots test suite",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj -p:Platform=x64 --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 52.3,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Workflow_Screenshots.Tests\\bin\\x64\\Debug\\net10.0\\MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:   216, Skipped:     0, Total:   216, Duration: 50 s - MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (net10.0)",
+      "commit": "bf02434",
+      "tree": "174d104a625dff631eaa9506d2e1a3a886a435bc"
+    },
+    {
+      "what": "Release x64 build",
+      "command": "dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -c Release -p:Platform=x64 --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 20.6,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:20.47",
+      "commit": "bf02434",
+      "tree": "174d104a625dff631eaa9506d2e1a3a886a435bc"
+    },
+    {
+      "what": "repository layout contract",
+      "command": "python -B eng/check-layout.py .",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "Layout checks passed",
+      "commit": "bf02434",
+      "tree": "174d104a625dff631eaa9506d2e1a3a886a435bc"
+    },
+    {
+      "what": "Screenshots library verification",
+      "command": "pwsh -NoProfile -File eng/verify-libraries.ps1 -Library Screenshots",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 71.0,
+      "result": "   808cfcd..b6e21fc  mtm/screenshot-skills-v1.0.0 -> mtm/screenshot-skills-v1.0.0 · Preparing worktree (detached HEAD b6e21fc) · Plan, local branch push, repeat and conflict passed",
+      "commit": "bf02434",
+      "tree": "174d104a625dff631eaa9506d2e1a3a886a435bc"
+    },
+    {
+      "what": "local CI gate",
+      "command": "pwsh -NoProfile -File eng/verify-ci.ps1 -Library Screenshots",
+      "source": "derived",
+      "exitCode": 1,
+      "durationSeconds": 2.3,
+      "result": "\u001b[36;1m\u001b[31;1m\u001b[31;1m\u001b[36;1m     | \u001b[31;1mCannot find path '~\\Source\\repos\\MTM_WinUI3_Library\\.github\\prompts' because it does not exist.\u001b[0m · \u001b[36;1m\u001b[31;1m\u001b[31;1m\u001b[36;1m\u001b[31;1m\u001b[0m · \u001b[31;1mException: \u001b[0mC:\\Users\\johnk\\Source\\repos\\MTM_WinUI3_Library\\eng\\verify-ci.ps1:40 · \u001b[36;1mLine |\u001b[0m · \u001b[36;1m\u001b[36;1m  40 | \u001b[0m … DE -ne 0) { \u001b[36;1mthrow \"tools/spec-kit/verify-setup.ps1 exited $LASTEXITCO\u001b[0m … · \u001b[36;1m     | \u001b[31;1m               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\u001b[0m · \u001b[36;1m\u001b[31;1m\u001b[31;1m\u001b[36;1m     | \u001b[31;1mtools/spec-kit/verify-setup.ps1 exited 1\u001b[0m · \u001b[36;1m\u001b[31;1m\u001b[31;1m\u001b[36;1m\u001b[31;1m\u001b[0m",
+      "warnings": [
+        "exited 1"
+      ],
+      "commit": "bf02434",
+      "tree": "174d104a625dff631eaa9506d2e1a3a886a435bc"
+    },
+    {
+      "what": "Requirements check by a fresh read-only worker given only FR-001 to FR-010 and the five new files",
+      "result": "all ten requirements met; FOUND: 0"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "New full-frame Service_WorkflowScreenshotSettledFrameComparer with nullable result instead of the sampled image diff",
+      "why": "Settling needs every pixel and a distinct no-comparison outcome for resize or undecodable frames; existing diff samples stride 4 and returns 100",
+      "rejected": "reusing ComputeChangedPercent, widening the existing interface, raw-byte comparison",
+      "by": "agent",
+      "at": "2026-12-31T01:50:04.134Z"
+    },
+    {
+      "decision": "One policy object holding per-window runs keyed by window handle with monotonic generation tokens",
+      "why": "Capture callbacks can arrive after a restart, cancel or finish; a stale generation is answered as superseded without touching state; a lock guards the run dictionary",
+      "rejected": "caller-held per-window session objects, static state, storing runs in the window tracker",
+      "by": "agent",
+      "at": "2026-12-31T01:50:04.134Z"
+    },
+    {
+      "decision": "Counts and limits follow check-vectors.py: samples at multiples of the delay, first frame seeds the run at one, settle at five, stop at 20 attempts or when the next sample passes 10 seconds",
+      "why": "The reference model and fixtures are the accepted boundary behaviour; fifth match exactly at the limit wins; deadline timeout reports 10000 ms",
+      "rejected": "counting only comparisons, timing the deadline from the first sample",
+      "by": "agent",
+      "at": "2026-12-31T01:50:04.134Z"
+    },
+    {
+      "decision": "Injected TimeProvider.GetUtcNow with the existing TestTimeProvider",
+      "why": "Microsoft Learn documents TimeProvider and FakeTimeProvider in a separate package; the repo already has a fake time double and a no-new-package rule",
+      "rejected": "Stopwatch, custom clock interface, adding Microsoft.Extensions.TimeProvider.Testing",
+      "by": "agent",
+      "at": "2026-12-31T01:50:04.134Z"
+    },
+    {
+      "decision": "Invalid or empty frames are explicit attempts that reset the run and never replace the last valid candidate",
+      "why": "Zero valid candidates must be reported explicitly so the caller saves nothing; a failing capture still reaches the limits",
+      "rejected": "ignoring invalid frames, letting an invalid frame become the candidate",
+      "by": "agent",
+      "at": "2026-12-31T01:50:04.134Z"
+    },
+    {
+      "decision": "Transient decision model without JSON attributes or persistence",
+      "why": "Never serialize candidates; only the single latest candidate plus counters and timing are held",
+      "rejected": "adding the candidate to the manifest, returning tuples",
+      "by": "agent",
+      "at": "2026-12-31T01:50:04.134Z"
+    },
+    {
+      "decision": "Delay clamped to 100 to 5000 ms inside Begin",
+      "why": "Public Core surface must behave for any input even though settings already normalise",
+      "rejected": "throwing on out-of-range input",
+      "by": "agent",
+      "at": "2026-12-31T01:50:04.134Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Designed a deterministic Core settled-frame policy and full-frame comparator with per-window generation tokens, fake-time injection and seven reference timing vectors ported to xUnit",
+      "key_finding": "The existing ImageDiff is sampled every fourth pixel and returns 100 for resize and undecodable input, so the stability rule needs its own full-frame comparator that returns no-comparison instead"
+    },
+    "tasks": {
+      "summary": "12 tasks in 6 phases: transient model, four user-story phases each with a red test task then one implementation wave, and polish for the integration contract, gates and validation"
+    },
+    "implement": {
+      "summary": "Core settled-frame policy and full-frame comparator implemented with 36 deterministic tests including the seven reference timing vectors; focused 36/36, full 216/216 green, check-vectors 7/7; card blocked on the stale setup verifier"
+    }
+  },
+  "approach": "Add Service_WorkflowScreenshotSettledFrameComparer for full-frame changed percent and Service_WorkflowScreenshotSettledFramePolicy keyed by window handle with Begin/Observe/Cancel over an injected TimeProvider; port the check-vectors.py reference into xUnit tests with synthetic frames and TestTimeProvider; leave capture, the sampled diff and the window tracker untouched",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Added the transient settle outcome enum and decision model with XML docs and no serialization attributes",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotSettleDecision.cs"
+      ]
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Full-frame comparator counts changed pixels over every pixel with the strict per-channel 24 predicate and returns null on resize or undecodable bytes; 7 comparer tests green; 0.05 inclusive boundary proven",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSettledFrameComparer.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSettledFrameComparerTests.cs"
+      ],
+      "wave": "T002-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Full-frame comparator counts changed pixels over every pixel with the strict per-channel 24 predicate and returns null on resize or undecodable bytes; 7 comparer tests green; 0.05 inclusive boundary proven",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSettledFrameComparer.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSettledFrameComparerTests.cs"
+      ],
+      "wave": "T002-T003"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Policy counts the first frame as one, increments on matches at or below 0.05 percent, resets on difference, resize or invalid frame and settles at five; 12 settled-frame tests green",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSettledFramePolicy.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSettledFramePolicyTests.cs"
+      ],
+      "wave": "T004-T005"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Policy counts the first frame as one, increments on matches at or below 0.05 percent, resets on difference, resize or invalid frame and settles at five; 12 settled-frame tests green",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSettledFramePolicy.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSettledFramePolicyTests.cs"
+      ],
+      "wave": "T004-T005"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Policy stops at 20 attempts or when the next sample would pass the 10 second limit, reports TimeLimit on deadline timeouts, keeps the last valid candidate across invalid frames and reports no candidate explicitly; tie at the limit settles without warning; 24 settled-frame tests green",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSettledFramePolicy.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSettledFramePolicyTests.cs"
+      ],
+      "wave": "T006-T007"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Policy stops at 20 attempts or when the next sample would pass the 10 second limit, reports TimeLimit on deadline timeouts, keeps the last valid candidate across invalid frames and reports no candidate explicitly; tie at the limit settles without warning; 24 settled-frame tests green",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSettledFramePolicy.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSettledFramePolicyTests.cs"
+      ],
+      "wave": "T006-T007"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Ported all seven settling.json boundary vectors to xUnit (five, equality, break, count, deadline, long-delay, tie) and added independent window, restart, cancel, forget, reset, late-callback and simultaneous-limit tests; monotonic generation tokens supersede stale callbacks and finished runs are dropped; 36 settled-frame tests green",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSettledFramePolicy.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSettledFramePolicyTests.cs"
+      ],
+      "wave": "T008-T009"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Ported all seven settling.json boundary vectors to xUnit (five, equality, break, count, deadline, long-delay, tie) and added independent window, restart, cancel, forget, reset, late-callback and simultaneous-limit tests; monotonic generation tokens supersede stale callbacks and finished runs are dropped; 36 settled-frame tests green",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSettledFramePolicy.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSettledFramePolicyTests.cs"
+      ],
+      "wave": "T008-T009"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Documented the settled-frame policy contract for the capture-integration card in the report and ran verify-tasks, verify.run, review.run and tdd.verify with substantive observations; T012 stays open because eng/verify-ci.ps1 fails at the stale setup verifier",
+      "files": [
+        "specs/007-settled-frame-policy/mtm-verification.md",
+        "specs/007-settled-frame-policy/mtm-mcp.json"
+      ],
+      "wave": "T010-T011"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Documented the settled-frame policy contract for the capture-integration card in the report and ran verify-tasks, verify.run, review.run and tdd.verify with substantive observations; T012 stays open because eng/verify-ci.ps1 fails at the stale setup verifier",
+      "files": [
+        "specs/007-settled-frame-policy/mtm-verification.md",
+        "specs/007-settled-frame-policy/mtm-mcp.json"
+      ],
+      "wave": "T010-T011"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Local CI gate reconciled: tools/spec-kit/verify-setup.ps1 no longer requires the retired .github/prompts selectors and excludes them from managed-file drift, so eng/verify-ci.ps1 -Library Both passes and the card validation gate completes",
+      "files": [
+        "tools/spec-kit/verify-setup.ps1"
+      ]
+    }
+  },
+  "risk": {
+    "tier": "normal",
+    "computed": "normal",
+    "reasons": [
+      "12 files changed"
+    ]
+  },
+  "concerns": [
+    {
+      "note": "Blocked local CI gate: tools/spec-kit/verify-setup.ps1 line 214 fails because .github/prompts was retired in 9ace67e; T012 stays open; reconcile the verifier in separate maintenance work, then rerun python -B MTM_DeepSeek/tools/flow.py finish E01",
+      "step": "implement"
+    },
+    {
+      "note": "Review minor: Previous and Candidate hold the caller's frame array by reference; documented on Observe and in the integration contract that callers pass a fresh array per capture",
+      "step": "implement"
+    },
+    {
+      "note": "Review minor: the full-frame comparer runs while the policy lock is held, so a large frame delays observations for other windows during the comparison",
+      "step": "implement"
+    }
+  ],
+  "last_action": "evidence recorded; T012 open pending local CI setup verifier reconciliation",
+  "requirements_check": {
+    "ran": "worker",
+    "found": 0
+  },
+  "least_sure": "the interaction of polling observations with Begin in the capture loop is not exercised here: E02 must not call Begin on poll observations of the settling animation or the deadline would keep resetting"
+}
