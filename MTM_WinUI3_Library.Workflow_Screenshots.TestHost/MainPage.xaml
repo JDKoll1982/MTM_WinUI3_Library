@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:MTM_WinUI3_Library.Workflow_Screenshots.Controls"
+    xmlns:helpers="using:MTM_WinUI3_Library.Workflow_Screenshots.TestHost.Helpers"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
     Unloaded="OnPageUnloaded">
     <Grid>
@@ -89,7 +90,7 @@
                                 AutomationProperties.AutomationId="TestHost.OpenDropdown"
                                 AutomationProperties.Name="Open dropdown"
                                 Click="OnOpenDropdownClick"
-                                Content="Open dropdown" />
+                                helpers:Helper_MarqueeTextButton.Text="Open dropdown" />
                             <Button
                                 x:Name="FlyoutButton"
                                 Grid.Row="0"
@@ -98,7 +99,7 @@
                                 AutomationProperties.AutomationId="TestHost.ShowFlyout"
                                 AutomationProperties.Name="Show flyout"
                                 Click="OnShowFlyoutClick"
-                                Content="Show flyout">
+                                helpers:Helper_MarqueeTextButton.Text="Show flyout">
                                 <Button.Flyout>
                                     <Flyout>
                                         <StackPanel Spacing="8">
@@ -119,7 +120,7 @@
                                 AutomationProperties.AutomationId="TestHost.OpenPreview"
                                 AutomationProperties.Name="Open preview"
                                 Click="OnOpenPreviewClick"
-                                Content="Open preview" />
+                                helpers:Helper_MarqueeTextButton.Text="Open preview" />
                             <Button
                                 x:Name="ManualStepButton"
                                 Grid.Row="1"
@@ -128,7 +129,7 @@
                                 AutomationProperties.AutomationId="TestHost.ReportManualStep"
                                 AutomationProperties.Name="Report manual step"
                                 Click="OnManualStepClick"
-                                Content="Report manual step" />
+                                helpers:Helper_MarqueeTextButton.Text="Report manual step" />
                             <Button
                                 x:Name="FinalStepButton"
                                 Grid.Row="2"
@@ -137,7 +138,7 @@
                                 AutomationProperties.AutomationId="TestHost.ReportFinalStep"
                                 AutomationProperties.Name="Report final step"
                                 Click="OnFinalStepClick"
-                                Content="Report final step" />
+                                helpers:Helper_MarqueeTextButton.Text="Report final step" />
                             <Button
                                 x:Name="SimulateFailureButton"
                                 Grid.Row="2"
@@ -146,7 +147,7 @@
                                 AutomationProperties.AutomationId="TestHost.SimulateWriteFailure"
                                 AutomationProperties.Name="Simulate a write failure"
                                 Click="OnSimulateFailureClick"
-                                Content="Simulate a write failure" />
+                                helpers:Helper_MarqueeTextButton.Text="Simulate a write failure" />
                         </Grid>
                     </StackPanel>
 

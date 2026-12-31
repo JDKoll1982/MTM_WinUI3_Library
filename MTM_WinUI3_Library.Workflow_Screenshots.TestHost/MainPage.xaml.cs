@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using MTM_WinUI3_Library.Workflow_Screenshots.Services;
+using MTM_WinUI3_Library.Workflow_Screenshots.TestHost.Helpers;
 
 namespace MTM_WinUI3_Library.Workflow_Screenshots.TestHost;
 
@@ -132,9 +133,9 @@ public sealed partial class MainPage : Page
         var armed = !_fixture.SimulateWriteFailure;
         _fixture.SetSimulatedWriteFailure(armed);
         _service.ApplySettings();
-        SimulateFailureButton.Content = armed
-            ? "Clear simulated write failure"
-            : "Simulate a write failure";
+        Helper_MarqueeTextButton.SetText(
+            SimulateFailureButton,
+            armed ? "Clear simulated write failure" : "Simulate a write failure");
         StatusInfoBar.Severity = InfoBarSeverity.Informational;
         StatusInfoBar.Title = armed ? "Simulated write failure armed" : "Simulated write failure cleared";
         StatusInfoBar.Message = armed
