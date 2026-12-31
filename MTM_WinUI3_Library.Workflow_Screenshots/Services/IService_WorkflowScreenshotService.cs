@@ -94,6 +94,9 @@ public interface IService_WorkflowScreenshotService
         string workflowName,
         Model_WorkflowScreenshotStepEditRequest request);
 
+    /// <summary>Lists the numbered screenshot steps of a workflow with file name, step name, trigger and timestamp.</summary>
+    Task<Model_WorkflowScreenshotStepListResult> ListWorkflowStepsAsync(string workflowName);
+
     /// <summary>Edits the workflow display name, notes and completion status with timestamps maintained.</summary>
     Task<Model_WorkflowScreenshotManagementResult> EditWorkflowDetailsAsync(
         string workflowName,

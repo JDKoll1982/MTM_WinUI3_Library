@@ -1,0 +1,33 @@
+{
+  "card": "C03",
+  "servers": {
+    "serena": {
+      "status": "unavailable",
+      "reason": "Serena connected with the MTM_WinUI3_Library project active, but no language servers were listed: lsp.find_symbol returned an empty list and lsp.find_referencing_symbols raised ValueError 'No language servers available in the manager'.",
+      "fallback": "Repository search with ripgrep and targeted file reads over the Core services, models and tests, followed by local dotnet build and focused dotnet test runs to confirm callers and behaviour.",
+      "result": "Located Service_WorkflowScreenshotWorkflowCommands, Service_WorkflowScreenshotWorkflowRename, Service_WorkflowScreenshotReview, Service_WorkflowScreenshotManifestStore and the workflow step models by search and views, then verified the new step editor call graph through 17 passing focused tests and the 269-test full Screenshots suite."
+    },
+    "microsoft-learn": {
+      "status": "used",
+      "tool": "microsoft-learn-microsoft_docs_search, microsoft-learn-microsoft_docs_fetch",
+      "target": "System.Text.Json.Nodes JsonNode.DeepClone and JsonArray.Add on .NET 10 (https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode.deepclone?view=net-10.0)",
+      "result": "The official page states DeepClone creates a new JsonNode instance and all child nodes are recursively cloned; the manifest, review sidecar and annotation rewrites therefore deep-clone each step, frame and image object before adding it to the rebuilt ordered array so nodes never keep a second parent."
+    },
+    "context7": {
+      "status": "used",
+      "tool": "context7-resolve-library-id, context7-query-docs",
+      "target": "xUnit (/xunit/xunit) Fact async Task tests and Assert.ThrowsAsync patterns, checked against the pinned xUnit 2.9.3 and FluentAssertions 8.10.0",
+      "result": "Resolved library /xunit/xunit and read the generic async [Fact] Task and exception assertion examples; the added tests stay on [Fact] async Task with the FluentAssertions already used in the file, and no package version was changed to fit a sample."
+    },
+    "winapp": {
+      "status": "out-of-scope",
+      "reason": "Core-only card: the step editor window and delete confirmation dialog do not exist in this repository yet, no WinUI view or binding change is made, and the 05-steps and 14-delete-step guides are recorded as an integration contract for the management UI card."
+    },
+    "sonarqube": {
+      "status": "unavailable",
+      "reason": "The user-level SonarQube server lists only MTM_Waitlist, MTM_WIP_Application and MTM_Receiving_Application; no project exists for MTM_WinUI3_Library so the touched files have no analysed branch or local findings.",
+      "fallback": "Local analyzers and tests: Release x64 build with 0 warnings and 0 errors, the 17 new step edit and recovery tests, the 269-test full Screenshots suite, the independent read-only code review and the local CI Both gate run recorded in mtm-verification.md.",
+      "result": "No SonarQube rule findings could be read for the touched files; no clean scan is claimed and the local build, test and review evidence stands in its place."
+    }
+  }
+}

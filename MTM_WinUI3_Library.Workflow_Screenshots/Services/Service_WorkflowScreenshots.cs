@@ -219,39 +219,31 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
                 completion,
                 () => IsManagementBusy));
 
-    public async Task<Model_WorkflowScreenshotManagementResult> EditWorkflowStepsAsync(
+    public Task<Model_WorkflowScreenshotManagementResult> EditWorkflowStepsAsync(
         string workflowName,
-        Model_WorkflowScreenshotStepEditRequest request)
+        Model_WorkflowScreenshotStepEditRequest request) =>
+        RunWorkflowCommandAsync((repoRoot, output) =>
+            _workflowCommands.EditStepsAsync(repoRoot, output, workflowName, request, () => IsManagementBusy));
+
+    public async Task<Model_WorkflowScreenshotStepListResult> ListWorkflowStepsAsync(string workflowName)
     {
         if (!TryResolveRepoRoot(out var repoRoot, out var failure))
         {
-            return failure;
+            return Model_WorkflowScreenshotStepListResult.Fail(failure.ErrorCode, failure.ErrorMessage);
         }
 
-        var validation = await _workflowCommands.ValidateReadOperationAsync(
-            repoRoot,
-            _settings.OutputFolderRelativePath,
-            workflowName,
-            () => IsManagementBusy).ConfigureAwait(true);
-        if (!validation.Result.Success || validation.Directory is null)
+        try
         {
-            return validation.Result;
+            return await _workflowCommands.ListStepsAsync(
+                repoRoot,
+                _settings.OutputFolderRelativePath,
+                workflowName,
+                () => IsManagementBusy).ConfigureAwait(true);
         }
-
-        var manifestPath = Path.Combine(
-            validation.Directory,
-            Core.Helpers.Helper_WorkflowScreenshotName.GetManifestFileName(validation.Result.WorkflowName!));
-        var manifest = LoadManifestSafe(manifestPath);
-        if (manifest?.CaptureMode == Enum_WorkflowScreenshotCaptureMode.Video)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
         {
-            return Model_WorkflowScreenshotManagementResult.Fail(
-                "VideoStepsUnsupported",
-                "Edit steps is not available for video workflows, which have no steps.");
+            return Model_WorkflowScreenshotStepListResult.Fail("OperationFailed", ex.Message);
         }
-
-        return Model_WorkflowScreenshotManagementResult.Fail(
-            "NotAvailable",
-            $"The step operation \"{request.Operation}\" is not available yet; the step editing implementation delivers it.");
     }
 
     public async Task<Model_WorkflowScreenshotManagementResult> OpenReviewAsync(string workflowName)

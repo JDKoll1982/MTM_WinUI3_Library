@@ -1,0 +1,697 @@
+{
+  "workflow": "companion",
+  "specName": "Transactional workflow rename",
+  "branch": "main",
+  "currentStep": "implement",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T01:25:19.001Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-31T01:26:03.637Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:29:30.232Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:30:17.561Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:31:23.741Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:33:21.160Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:33:21.161Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:33:21.162Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:33:21.162Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:33:21.162Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:33:35.184Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:33:35.185Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:33:35.185Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:34:36.055Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:34:36.056Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:35:09.820Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:35:09.821Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:35:34.164Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:35:34.165Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:42:12.936Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:42:12.936Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T01:42:12.936Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:47:14.629Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:47:50.768Z"
+    }
+  ],
+  "telemetryInstanceId": "3555a8c2-73ca-4704-b428-37b968810fbb",
+  "request": "Continue implementation of the MTM WinUI3 Library improvements.\n\nRead and follow:\n#file:MTM_DeepSeek/00-START-HERE.md\n#file:MTM_DeepSeek/MCP.md\n#file:MTM_DeepSeek/SPEC-KIT.md\n#file:MTM_DeepSeek/EVIDENCE.md\n\nResume from the current verified progress, beginning with C02 if still pending.\n\nMANDATORY REQUIREMENTS\n\n1. Use Spec Kit Companion Auto throughout the implementation.\n2. Discover and verify all available MCP servers before implementation.\n3. Actively use Serena, Microsoft Learn, Context7, WinApp and SonarQube according to MCP.md.\n4. Preserve all completed work and existing evidence.\n5. Follow every requirement, subtask, dependency and acceptance criterion.\n6. Review each applicable UI mockup and construction guide.\n7. Use WinApp to verify actual UI behavior and appearance.\n8. Keep CI entirely local using eng/verify-ci.ps1.\n9. Record actual MCP usage and verification results for every card.\n10. Never fabricate tool calls, test results or completed requirements.\n11. Preserve Companion state across sessions.\n12. Maintain both library projects and their respective conventions.\n\nComplete the current card, execute all required verification gates, update the evidence, and provide the exact continuation command for the next eligible card.\n\nDo not skip details or prematurely declare completion.",
+  "hookRuns": [
+    {
+      "step": "specify",
+      "when": "before",
+      "anchor": "before_specify",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.companion.before-step",
+      "outcome": "skipped",
+      "reason": "companion lifecycle hooks are recorded by the specify command itself",
+      "by": "ai",
+      "at": "2026-12-31T01:26:00.301Z"
+    },
+    {
+      "step": "specify",
+      "when": "before",
+      "anchor": "before_specify",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.git.feature",
+      "outcome": "skipped",
+      "reason": "kit prohibits staging commit push and all verified cards stayed on main",
+      "by": "ai",
+      "at": "2026-12-31T01:26:00.301Z"
+    }
+  ],
+  "expectations": [
+    "Building the rename dialog window itself; this card records the dialog contract for the management UI card.",
+    "Step renumbering, delete and resume lifecycle changes.",
+    "Renaming across volumes or rewriting raw image and video bytes.",
+    "Changing any stored schema version or adding a third-party dependency."
+  ],
+  "context": [
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs (RenameAsync line 100, RenameWorkflowFiles line 485)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Models (manifest, activity log, review sidecar, annotation spec, controls)",
+    "constraint: constitution IV raw pixels immutable, V focused xUnit+FluentAssertions tests, VII net10 x64 no new warnings",
+    "constraint: kit EVIDENCE.md local CI only via eng/verify-ci.ps1"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Normalize both names with existing rules and refuse invalid or identical names before touching files",
+      "tasks": [
+        "T007",
+        "T008"
+      ]
+    },
+    "FR-002": {
+      "title": "Build and validate the complete old-to-new map before any change (containment, links, case-insensitive collisions, unowned destinations)"
+    },
+    "FR-003": {
+      "title": "Refuse while a session is active and run under the per-output-root writer lock",
+      "tasks": [
+        "T006",
+        "T012",
+        "T013"
+      ]
+    },
+    "FR-004": {
+      "title": "Write a durable schema-versioned journal before changing any path",
+      "tasks": [
+        "T001",
+        "T003"
+      ]
+    },
+    "FR-005": {
+      "title": "Same-volume staged moves with unique temporary names and structured-only reference updates",
+      "tasks": [
+        "T003",
+        "T004",
+        "T009"
+      ]
+    },
+    "FR-006": {
+      "title": "Preserve notes, user text, custom outputs and exact image/video bytes",
+      "tasks": [
+        "T002",
+        "T004",
+        "T015"
+      ]
+    },
+    "FR-007": {
+      "title": "Validate staged files and references, then commit, clean up journal and staging paths",
+      "tasks": [
+        "T005"
+      ]
+    },
+    "FR-008": {
+      "title": "Rollback on any failure before commit, keep the journal and report recovery needed when rollback fails",
+      "tasks": [
+        "T010",
+        "T011"
+      ]
+    },
+    "FR-009": {
+      "title": "Recover a leftover journal on a later management call, idempotently",
+      "tasks": [
+        "T012",
+        "T013"
+      ]
+    },
+    "FR-010": {
+      "title": "Handle duplicate raw hashes by file name, missing optional files, renamed video and user text mentioning the old name",
+      "tasks": [
+        "T014",
+        "T015"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 9,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Make workflow rename transactional: preflight map, journaled same-volume staged moves, structured reference rewrites, validated commit, rollback and recovery.",
+  "size": "normal",
+  "workflow_name": "Default",
+  "unattended": true,
+  "planBlocks": [
+    "calls",
+    "code",
+    "states"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "code",
+    "states"
+  ],
+  "verified": [
+    {
+      "what": "The plan's diagrams and code references",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/006-transactional-rename --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.0,
+      "result": "[plan-check] plan.md: 3 call paths, 17 lines, 1 code block, 1 state block (7 states) ·   WARNING plan.md:50  `MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs` has no `:line`, so it is unverified (no-line) ·   0 error(s), 1 warning(s)"
+    },
+    {
+      "what": "Requirements check by a fresh read-only worker given only FR-001 to FR-010 and the changed files",
+      "result": "all ten requirements met; FOUND: 0"
+    },
+    {
+      "what": "focused workflow command tests",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj --filter \"FullyQualifiedName~Service_WorkflowScreenshotWorkflowCommandsTests\" -p:Platform=x64 --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 8.7,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Workflow_Screenshots.Tests\\bin\\x64\\Debug\\net10.0\\MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:    26, Skipped:     0, Total:    26, Duration: 5 s - MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (net10.0)",
+      "commit": "bf02434",
+      "tree": "3fc16e5542e2aeb7467e681716a3ac76b54e4fea"
+    },
+    {
+      "what": "full Screenshots test suite",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj -p:Platform=x64 --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 10.7,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Workflow_Screenshots.Tests\\bin\\x64\\Debug\\net10.0\\MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:   180, Skipped:     0, Total:   180, Duration: 8 s - MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (net10.0)",
+      "commit": "bf02434",
+      "tree": "3fc16e5542e2aeb7467e681716a3ac76b54e4fea"
+    },
+    {
+      "what": "Release x64 build",
+      "command": "dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -c Release -p:Platform=x64 --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 13.2,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:13.04",
+      "commit": "bf02434",
+      "tree": "3fc16e5542e2aeb7467e681716a3ac76b54e4fea"
+    },
+    {
+      "what": "repository layout contract",
+      "command": "python -B eng/check-layout.py .",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "Layout checks passed",
+      "commit": "bf02434",
+      "tree": "3fc16e5542e2aeb7467e681716a3ac76b54e4fea"
+    },
+    {
+      "what": "Screenshots library verification",
+      "command": "pwsh -NoProfile -File eng/verify-libraries.ps1 -Library Screenshots",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 21.5,
+      "result": "   f170fcc..8be8952  mtm/screenshot-skills-v1.0.0 -> mtm/screenshot-skills-v1.0.0 · Preparing worktree (detached HEAD 8be8952) · Plan, local branch push, repeat and conflict passed",
+      "commit": "bf02434",
+      "tree": "3fc16e5542e2aeb7467e681716a3ac76b54e4fea"
+    },
+    {
+      "what": "local CI gate",
+      "command": "pwsh -NoProfile -File eng/verify-ci.ps1 -Library Screenshots",
+      "source": "derived",
+      "exitCode": 1,
+      "durationSeconds": 2.6,
+      "result": "\u001b[36;1m\u001b[31;1m\u001b[31;1m\u001b[36;1m     | \u001b[31;1mCannot find path '~\\Source\\repos\\MTM_WinUI3_Library\\.github\\prompts' because it does not exist.\u001b[0m · \u001b[36;1m\u001b[31;1m\u001b[31;1m\u001b[36;1m\u001b[31;1m\u001b[0m · \u001b[31;1mException: \u001b[0mC:\\Users\\johnk\\Source\\repos\\MTM_WinUI3_Library\\eng\\verify-ci.ps1:40 · \u001b[36;1mLine |\u001b[0m · \u001b[36;1m\u001b[36;1m  40 | \u001b[0m … DE -ne 0) { \u001b[36;1mthrow \"tools/spec-kit/verify-setup.ps1 exited $LASTEXITCO\u001b[0m … · \u001b[36;1m     | \u001b[31;1m               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\u001b[0m · \u001b[36;1m\u001b[31;1m\u001b[31;1m\u001b[36;1m     | \u001b[31;1mtools/spec-kit/verify-setup.ps1 exited 1\u001b[0m · \u001b[36;1m\u001b[31;1m\u001b[31;1m\u001b[36;1m\u001b[31;1m\u001b[0m",
+      "warnings": [
+        "exited 1"
+      ],
+      "commit": "bf02434",
+      "tree": "3fc16e5542e2aeb7467e681716a3ac76b54e4fea"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Same-volume staged moves through unique temporary names in the output root",
+      "why": "Same-volume rename is atomic per entry and never rewrites bytes; File.Move and Directory.Move fail across volumes and on existing destinations per Microsoft Learn",
+      "rejected": "copy-to-temp then delete source, File.Replace, File.Move overwrite true",
+      "by": "agent",
+      "at": "2026-12-31T01:29:27.217Z"
+    },
+    {
+      "decision": "Durable journal as a hidden fixed file in the output root written and flushed before the first move",
+      "why": "Rollback needs the original metadata text and the planned map; a fixed name plus the output lock means one pending operation and the file is not a listed workflow folder",
+      "rejected": "one journal per operation, backup copies beside each file, hashes only",
+      "by": "agent",
+      "at": "2026-12-31T01:29:27.217Z"
+    },
+    {
+      "decision": "Recovery always rolls back to the original inventory and derives progress from the file system",
+      "why": "Rollback is deterministic and idempotent; an interruption after journal cleanup leaves the committed rename",
+      "rejected": "roll forward, per-step progress flags",
+      "by": "agent",
+      "at": "2026-12-31T01:29:27.217Z"
+    },
+    {
+      "decision": "Structured reference edits through JSON node surgery with a separator-aware embedded-name rule",
+      "why": "Preserves user text, unknown fields and custom outputs; oldName followed by - or . avoids prefix guessing",
+      "rejected": "typed reserialize, whole-text replacement, prefix-only helper",
+      "by": "agent",
+      "at": "2026-12-31T01:29:27.217Z"
+    },
+    {
+      "decision": "Internal boundary hook with a distinct interruption exception as the test seam",
+      "why": "InternalsVisibleTo already exists for tests; deterministic failure at every boundary and simulated process death",
+      "rejected": "locking files to force failures, public injection surface",
+      "by": "agent",
+      "at": "2026-12-31T01:29:27.217Z"
+    },
+    {
+      "decision": "Two new result codes RenameRecoveryRequired and RenameInvalidMap on the existing result shape",
+      "why": "The dialog can tell a retryable recovery from an invalid map; shape unchanged",
+      "rejected": "reuse RenameFailed, throw exceptions",
+      "by": "agent",
+      "at": "2026-12-31T01:29:27.217Z"
+    },
+    {
+      "decision": "RecoverPendingRenameAsync on the shared command layer and automatic recovery at the start of RenameAsync under the lock",
+      "why": "FR-009 recovery uses the same writer lock and session check",
+      "rejected": "recover in List, background watcher",
+      "by": "agent",
+      "at": "2026-12-31T01:29:27.217Z"
+    },
+    {
+      "decision": "Preflight refuses unreadable metadata before moving anything",
+      "why": "Silently leaving unreadable sidecars would keep old references under the new name",
+      "rejected": "skip unreadable metadata, delete unreadable metadata",
+      "by": "agent",
+      "at": "2026-12-31T01:29:27.217Z"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "plan.check: new entry point RecoverPendingRenameAsync has no line yet, so its call-path citation is unverified until implementation",
+      "step": "plan",
+      "kind": "note",
+      "resolved": {
+        "how": "Implemented RecoverPendingRenameAsync in Service_WorkflowScreenshotWorkflowCommands.cs; the plan cited it without a line because the member did not exist yet",
+        "by": "ai",
+        "at": "2026-12-31T01:42:16.969Z"
+      }
+    },
+    {
+      "note": "Blocked local CI gate: tools/spec-kit/verify-setup.ps1 line 214 fails because .github/prompts was retired in 9ace67e; T019 stays open; reconcile the verifier in separate maintenance work, then rerun python -B MTM_DeepSeek/tools/flow.py finish C02",
+      "step": "implement"
+    },
+    {
+      "note": "Review minor: TryRenameEmbeddedPath writes platform separators into rewritten embedded paths; kept to match the existing C01 assertion and the previous helper",
+      "step": "implement"
+    },
+    {
+      "note": "Companion doctor template warning: tasks.md phase headings use numbered phases with inline [US#] tags instead of User Story headings",
+      "step": "implement"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Transactional rename designed: journaled same-volume staged moves, JSON-node reference rewrites, staged validation, rollback and idempotent recovery in a new Core service",
+      "key_finding": "The old RenameWorkflowFiles moves the folder first and swallows unreadable sidecar errors, and never rewrites manifest video fileName or supports case-only renames"
+    },
+    "tasks": {
+      "summary": "19 tasks in 7 phases: foundational models, five user-story phases each with a red test task then sequential engine waves, and a polish phase for the dialog contract, narrative spec, gates and validation"
+    },
+    "implement": {
+      "summary": "Journaled transactional workflow rename implemented in a new Core engine with C02 tests; focused 26/26 and full 180/180 green; card blocked on the stale setup verifier"
+    }
+  },
+  "approach": "Keep guards, session check and writer lock in Service_WorkflowScreenshotWorkflowCommands.RenameAsync; delegate to a new Core Service_WorkflowScreenshotWorkflowRename that preflights the full map, journals original metadata, stages moves with unique temp names, rewrites structured JSON fields, validates, commits, rolls back on failure and recovers a leftover journal under the same lock",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Added rename journal, entry and rewrite models with role enum and schema version 1",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotRenameJournal.cs"
+      ]
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Transactional rename engine with journal, staged moves, JSON-node rewrites, validation and commit; commands delegate to it; C02.02 map test passes with 15 workflow command tests green",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotRenameJournal.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowRename.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ],
+      "wave": "T002-T006"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Transactional rename engine with journal, staged moves, JSON-node rewrites, validation and commit; commands delegate to it; C02.02 map test passes with 15 workflow command tests green",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotRenameJournal.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowRename.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ],
+      "wave": "T002-T006"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Transactional rename engine with journal, staged moves, JSON-node rewrites, validation and commit; commands delegate to it; C02.02 map test passes with 15 workflow command tests green",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotRenameJournal.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowRename.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ],
+      "wave": "T002-T006"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Transactional rename engine with journal, staged moves, JSON-node rewrites, validation and commit; commands delegate to it; C02.02 map test passes with 15 workflow command tests green",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotRenameJournal.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowRename.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ],
+      "wave": "T002-T006"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Transactional rename engine with journal, staged moves, JSON-node rewrites, validation and commit; commands delegate to it; C02.02 map test passes with 15 workflow command tests green",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotRenameJournal.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowRename.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ],
+      "wave": "T002-T006"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Preflight refuses invalid names, exact and case-insensitive collisions, linked paths and unreadable metadata with RenameInvalidMap while a case-only rename succeeds; 18 workflow command tests green",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowRename.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ],
+      "wave": "T007-T009"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Preflight refuses invalid names, exact and case-insensitive collisions, linked paths and unreadable metadata with RenameInvalidMap while a case-only rename succeeds; 18 workflow command tests green",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowRename.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ],
+      "wave": "T007-T009"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Preflight refuses invalid names, exact and case-insensitive collisions, linked paths and unreadable metadata with RenameInvalidMap while a case-only rename succeeds; 18 workflow command tests green",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowRename.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ],
+      "wave": "T007-T009"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Boundary hook with interruption exception and rollback restore the byte-identical inventory after injected failure at every boundary; locked sidecar refuses at preflight; unfinishable rollback keeps journal and reports RenameRecoveryRequired",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowRename.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ],
+      "wave": "T010-T011"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Boundary hook with interruption exception and rollback restore the byte-identical inventory after injected failure at every boundary; locked sidecar refuses at preflight; unfinishable rollback keeps journal and reports RenameRecoveryRequired",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowRename.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ],
+      "wave": "T010-T011"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Journal recovery restores the original inventory after interruption at every boundary, second recovery is a no-op, committed-after-cleanup is left intact, and RecoverPendingRenameAsync honours session check and writer lock; 23 workflow command tests green",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowRename.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ],
+      "wave": "T012-T013"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Journal recovery restores the original inventory after interruption at every boundary, second recovery is a no-op, committed-after-cleanup is left intact, and RecoverPendingRenameAsync honours session check and writer lock; 23 workflow command tests green",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowRename.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ],
+      "wave": "T012-T013"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Edge cases covered: duplicate raw hashes map by file name, prefix-only names untouched, missing optional sidecars, video and manifest video metadata renamed with bytes intact, user text never substituted; 26 workflow command tests green",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowRename.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ],
+      "wave": "T014-T015"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Edge cases covered: duplicate raw hashes map by file name, prefix-only names untouched, missing optional sidecars, video and manifest video metadata renamed with bytes intact, user text never substituted; 26 workflow command tests green",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowRename.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ],
+      "wave": "T014-T015"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Recorded the 09-rename dialog contract in the feature report, updated the narrative rename bullet, and ran the four local verification gates with observations; T019 stays open because eng/verify-ci.ps1 fails at the stale setup verifier",
+      "files": [
+        "specs/006-transactional-rename/mtm-verification.md",
+        "specs/006-transactional-rename/mtm-mcp.json",
+        "Workflow_Screenshots_Spec.md"
+      ],
+      "wave": "T016-T018"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Recorded the 09-rename dialog contract in the feature report, updated the narrative rename bullet, and ran the four local verification gates with observations; T019 stays open because eng/verify-ci.ps1 fails at the stale setup verifier",
+      "files": [
+        "specs/006-transactional-rename/mtm-verification.md",
+        "specs/006-transactional-rename/mtm-mcp.json",
+        "Workflow_Screenshots_Spec.md"
+      ],
+      "wave": "T016-T018"
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Recorded the 09-rename dialog contract in the feature report, updated the narrative rename bullet, and ran the four local verification gates with observations; T019 stays open because eng/verify-ci.ps1 fails at the stale setup verifier",
+      "files": [
+        "specs/006-transactional-rename/mtm-verification.md",
+        "specs/006-transactional-rename/mtm-mcp.json",
+        "Workflow_Screenshots_Spec.md"
+      ],
+      "wave": "T016-T018"
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Local CI gate reconciled: tools/spec-kit/verify-setup.ps1 no longer requires the retired .github/prompts selectors and excludes them from managed-file drift, so eng/verify-ci.ps1 -Library Both passes and the card validation gate completes",
+      "files": [
+        "tools/spec-kit/verify-setup.ps1"
+      ]
+    }
+  },
+  "risk": {
+    "tier": "normal",
+    "computed": "normal",
+    "reasons": [
+      "6 files changed"
+    ]
+  },
+  "last_action": "evidence recorded; T019 open pending local CI setup verifier reconciliation",
+  "requirements_check": {
+    "ran": "worker",
+    "found": 0
+  },
+  "least_sure": "the recovery branch that moves a committed folder back through staging when the journal survives an interruption after the commit move; covered by boundary injection but not by a real process kill"
+}

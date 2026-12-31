@@ -76,10 +76,25 @@ public sealed class Model_WorkflowScreenshotManagementResult
         new() { Success = false, ErrorCode = errorCode, ErrorMessage = errorMessage };
 }
 
+/// <summary>
+/// One step edit request: the 0-based manifest index, the operation name (<see cref="RenameOperation"/>,
+/// <see cref="MoveUpOperation"/>, <see cref="MoveDownOperation"/> or <see cref="DeleteOperation"/>),
+/// the new step name for a rename, and the confirmation flag required for deletion.
+/// </summary>
 public sealed record Model_WorkflowScreenshotStepEditRequest(
     int StepIndex,
     string Operation,
-    string? NewStepName = null);
+    string? NewStepName = null,
+    bool Confirmed = false)
+{
+    public const string RenameOperation = "Rename";
+
+    public const string MoveUpOperation = "MoveUp";
+
+    public const string MoveDownOperation = "MoveDown";
+
+    public const string DeleteOperation = "Delete";
+}
 
 public sealed class WorkflowScreenshotManagementException : IOException
 {

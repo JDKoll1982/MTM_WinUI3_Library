@@ -1,0 +1,493 @@
+{
+  "workflow": "companion",
+  "specName": "Edit and renumber screenshot steps",
+  "branch": "main",
+  "request": "C03 only — Edit and renumber screenshot steps. Follow #file:MTM_DeepSeek/00-START-HERE.md and #file:MTM_DeepSeek/tasks/C03.md . Follow #file:MTM_DeepSeek/MCP.md and use applicable MCP tools. Keep CI local. Stop if this card already has a feature.",
+  "currentStep": "implement",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "ai",
+      "at": "2026-12-31T04:12:12.751Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-31T04:12:38.190Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:14:51.451Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:15:09.790Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:15:52.800Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:18:06.051Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:18:06.052Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:18:06.053Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:18:06.262Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:18:06.461Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:19:07.128Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:19:07.129Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:21:34.215Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:21:34.216Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:35:06.121Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:42:07.963Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:42:07.964Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:42:07.964Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:42:08.481Z"
+    }
+  ],
+  "telemetryInstanceId": "a0c6db62-d380-4eeb-a4e6-f44380da56ca",
+  "expectations": [
+    "Building the step editor window or the delete confirmation dialog; this card records their contract for the management UI card.",
+    "Editing or rewriting image pixels, video files or video workflows.",
+    "Rewriting activity-log history or ordinary user text.",
+    "Changing any stored schema version or adding a third-party dependency."
+  ],
+  "context": [
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs management command layer with writer lock and session guard",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowRename.cs journaled rename pattern with boundary hook, staged moves and recovery",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotManifest.cs and Model_WorkflowScreenshotWorkflowManagement.cs step and request shapes",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotReview.cs and Model_WorkflowScreenshotAnnotations.cs review frame and annotation reference shapes",
+    "constraint: Core stays platform-neutral; raw image bytes are never rewritten; existing management result shape and error codes are kept"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "List every screenshot step in manifest order with number, file name, step name, trigger and timestamp and refuse video or unreadable workflows"
+    },
+    "FR-002": {
+      "title": "Edit a step name alone without moving files or changing numbers, order or references; blank clears the name"
+    },
+    "FR-003": {
+      "title": "Move a step up or down and refuse boundary moves with nothing changed"
+    },
+    "FR-004": {
+      "title": "Require explicit confirmation for deletion and support screenshot workflows only"
+    },
+    "FR-005": {
+      "title": "Build a stable old-index to new-index map, renumber contiguously from 001 and keep the existing padding width"
+    },
+    "FR-006": {
+      "title": "Stage all moves through unique temporary names, rename raw and annotated files, remove deleted files and keep custom outputs"
+    },
+    "FR-007": {
+      "title": "Repoint manifest order, numbers, names, review source and output and annotation source and output; preserve custom outputs"
+    },
+    "FR-008": {
+      "title": "Preserve hash identity for repeated identical images and every untouched input byte"
+    },
+    "FR-009": {
+      "title": "Run under the writer lock and session guard and refuse linked paths, missing originals, unreadable metadata and bad requests before changes"
+    },
+    "FR-010": {
+      "title": "Roll back any failure including a locked annotated file and recover an interrupted operation from a durable journal idempotently"
+    }
+  },
+  "classification": {
+    "projectedFiles": 7,
+    "projectedTasks": 12,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Let operators list, rename, move and delete screenshot steps with collision-safe staged renumbering, repointed references and rollback",
+  "size": "normal",
+  "workflow_name": "Default",
+  "hookRuns": [
+    {
+      "step": "specify",
+      "when": "before",
+      "anchor": "before_specify",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.companion.before-step",
+      "outcome": "skipped",
+      "reason": "companion lifecycle hooks are recorded by the specify command itself",
+      "by": "ai",
+      "at": "2026-12-31T04:12:43.115Z"
+    },
+    {
+      "step": "specify",
+      "when": "before",
+      "anchor": "before_specify",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.git.feature",
+      "outcome": "skipped",
+      "reason": "kit prohibits staging commit push and all verified cards stayed on main",
+      "by": "ai",
+      "at": "2026-12-31T04:12:43.115Z"
+    }
+  ],
+  "unattended": true,
+  "decisions": [
+    {
+      "decision": "Extend the existing step edit request with a Confirmed flag defaulting to false; Delete without it is refused with ConfirmationRequired and changes nothing",
+      "why": "The card and the 14-delete-step guide require confirmed deletion only for screenshots, and enforcing it in Core keeps the dialog from being the only guard",
+      "by": "agent",
+      "at": "2026-12-31T04:12:43.230Z"
+    },
+    {
+      "decision": "Derive zero-padding width from the numeric suffix of existing numbered step file names, defaulting to three digits and clamping to one through six",
+      "why": "The manifest does not store a padding setting and the existing files are the authoritative record of the capture padding policy",
+      "by": "agent",
+      "at": "2026-12-31T04:12:43.230Z"
+    },
+    {
+      "decision": "Treat a review frame output or annotation output as custom when its leaf file name does not equal the old step file name; keep custom paths and their files untouched, and remove review frames and annotation entries whose step is deleted",
+      "why": "Custom outputs never embed the step number so renumbering must not guess, while deleted sources leave dangling entries that would block review and annotation preflight",
+      "by": "agent",
+      "at": "2026-12-31T04:12:43.230Z"
+    },
+    {
+      "decision": "Write the durable step edit journal to the output root as .mtm-step-edit.journal.json and make journal removal the commit point; the next step edit, rename or explicit recovery call recovers it",
+      "why": "Mirrors the proven C02 rename journal pattern, keeps the journal outside workflow folders that rename moves, and makes the only irreversible file deletion happen after commit",
+      "by": "agent",
+      "at": "2026-12-31T04:12:43.230Z"
+    },
+    {
+      "decision": "Map steps by original manifest index and old file name, never by image hash or content, and leave the activity log untouched as historical record",
+      "why": "Repeated identical images share a hash so hash mapping misassigns frames, and the activity log records what happened at capture time rather than active file references",
+      "by": "agent",
+      "at": "2026-12-31T04:12:43.230Z"
+    }
+  ],
+  "step_summaries": {
+    "specify": {
+      "summary": "Specified step editing for screenshot workflows: list number/file/name/trigger/timestamp, edit step name alone, move up/down with boundary refusals, confirmed deletion, stable renumbering map with existing padding, staged raw and annotated renames, repointed manifest/review/annotation references, preserved custom outputs and hashes, rollback and journal recovery",
+      "key_finding": "The Core command layer has a stub EditWorkflowStepsAsync returning NotAvailable after only a video-mode check; the existing journaled rename engine provides the staged-move, rewrite and rollback pattern but never handles index swaps or deletion, so a dedicated step editor transaction is required"
+    },
+    "plan": {
+      "summary": "Planned a platform-neutral Core Service_WorkflowScreenshotWorkflowStepEditor with list, rename-only manifest rewrite, move and confirmed delete plans, stable old-index to new-index renumber map derived padding, durable output-root journal, per-folder temporary staging, structured manifest/review/annotation rewrites, staged validation, commit by journal removal and two-pass rollback or recovery. Command layer gains ListStepsAsync and EditStepsAsync and recovers a pending step journal; WinUI service delegates and exposes the step list",
+      "key_finding": "The rename engine undo walks entries one by one and assumes no name cycles, so a swap or delete renumber needs a two-pass rollback (final to temporary, then temporary to original); preflight hashes must skip files in the move set so a locked annotated file fails during staged move and exercises rollback"
+    },
+    "tasks": {
+      "summary": "Thirteen tasks in seven phases: models, then per-story test-first pairs for listing and step-name rename, renumber map and staging, reference repointing and validation, and rollback and recovery, followed by the UI contract report, narrative spec update and local verification",
+      "key_finding": "Each check ID C03.01 to C03.04 sits on exactly one test task line; the first test task for each story is written before its implementation wave so the red failure is captured"
+    },
+    "implement": {
+      "summary": "Implemented journaled step editing for screenshot workflows: step listing and rename-only edit; move up/down and confirmed delete with stable old-index to new-index renumbering and derived padding; temporary staging before final raw and annotated names; manifest, review and annotation reference repointing with custom-output preservation; duplicate-hash mapping by old file name; staged validation; commit by journal removal; phase-aware two-pass rollback and idempotent recovery; command and WinUI service wiring. 17 new tests and 269 full Screenshots tests pass, Release x64 build 0 warnings, verify-ci Both exit 0",
+      "key_finding": "Swaps and longer reorder cycles need a journal phase and a two-pass rollback that returns final names to temporary names before restoring originals, and preflight hashing must skip files in the move set so a locked annotated file fails during staged move and exercises rollback."
+    }
+  },
+  "planBlocks": [
+    "calls",
+    "code"
+  ],
+  "planBlocksPicked": "[\"calls\",\"code\"]",
+  "verified": [
+    {
+      "what": "The plan's diagrams and code references",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/012-edit-screenshot-steps --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "  WARNING plan.md:50  `MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs` has no `:line`, so it is unverified (no-line) ·   WARNING plan.md:57  `MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs` has no `:line`, so it is unverified (no-line) ·   0 error(s), 3 warning(s)"
+    },
+    {
+      "what": "Focused step edit tests",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj -p:Platform=x64 --nologo -v q --filter FullyQualifiedName~EditSteps_",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.8,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Workflow_Screenshots.Tests\\bin\\x64\\Debug\\net10.0\\MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:    15, Skipped:     0, Total:    15, Duration: 1 s - MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (net10.0)",
+      "commit": "bf02434",
+      "tree": "c33b7931c4fd406fdef93b5d9901cdfbe5664286"
+    },
+    {
+      "what": "Full Screenshots test project",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj -p:Platform=x64 --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 10.7,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Workflow_Screenshots.Tests\\bin\\x64\\Debug\\net10.0\\MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:   269, Skipped:     0, Total:   269, Duration: 8 s - MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (net10.0)",
+      "commit": "bf02434",
+      "tree": "c33b7931c4fd406fdef93b5d9901cdfbe5664286"
+    },
+    {
+      "what": "Repository layout contract",
+      "command": "python -B eng/check-layout.py .",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "Layout checks passed",
+      "commit": "bf02434",
+      "tree": "c33b7931c4fd406fdef93b5d9901cdfbe5664286"
+    },
+    {
+      "what": "Local CI gate both libraries",
+      "command": "pwsh -NoProfile -File eng/verify-ci.ps1 -Library Both",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 47.6,
+      "result": "Preparing worktree (detached HEAD 9353b5a) · Plan, local branch push, repeat and conflict passed · Local CI passed.",
+      "commit": "bf02434",
+      "tree": "c33b7931c4fd406fdef93b5d9901cdfbe5664286"
+    },
+    {
+      "what": "All new step edit and recovery tests",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj -p:Platform=x64 --nologo -v q --filter \"FullyQualifiedName~EditSteps_|FullyQualifiedName~Recovery_StepEdit|FullyQualifiedName~StepEditRecovery_\"",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 4.3,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Workflow_Screenshots.Tests\\bin\\x64\\Debug\\net10.0\\MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:    17, Skipped:     0, Total:    17, Duration: 2 s - MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (net10.0)",
+      "commit": "bf02434",
+      "tree": "cc14f48aa7c3c1fe53253e81a8d57688b0b6215b"
+    }
+  ],
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Added step list row/result, step edit journal/entry/rewrite models and extended the step edit request with Confirmed flag and operation constants",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotStepEditJournal.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotWorkflowManagement.cs"
+      ]
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Added listing and step-name rename tests for C03.01 (red run failed to build without the new command methods), implemented step listing and rename-only manifest rewrite in the step editor engine, added ListStepsAsync and EditStepsAsync on the command layer and delegated the WinUI service with ListWorkflowStepsAsync. 3 focused tests pass",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowStepEditor.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotService.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs"
+      ],
+      "wave": "T002-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Added listing and step-name rename tests for C03.01 (red run failed to build without the new command methods), implemented step listing and rename-only manifest rewrite in the step editor engine, added ListStepsAsync and EditStepsAsync on the command layer and delegated the WinUI service with ListWorkflowStepsAsync. 3 focused tests pass",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowStepEditor.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotService.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs"
+      ],
+      "wave": "T002-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Added listing and step-name rename tests for C03.01 (red run failed to build without the new command methods), implemented step listing and rename-only manifest rewrite in the step editor engine, added ListStepsAsync and EditStepsAsync on the command layer and delegated the WinUI service with ListWorkflowStepsAsync. 3 focused tests pass",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowStepEditor.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotService.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs"
+      ],
+      "wave": "T002-T004"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Added C03.02 renumber tests for move up, move down, delete first/last/middle/only step, four-digit padding preservation and non-contiguous stored numbers; red run failed 3 tests against the rename-only engine",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ]
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Implemented the stable old-index to new-index map, padding derivation, boundary/confirmation validation, temporary staging of raw and annotated moves, deleted-step temporary staging, final renames and cleanup. 6 focused EditSteps tests pass",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowStepEditor.cs"
+      ]
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Added C03.03 reference tests (red run failed 3 tests on un-repointed review and annotation metadata), implemented structured manifest step order/number/name rewrites, review frame source/output repoint with deleted-frame removal, annotation source/output repoint with deleted-image removal, custom output preservation and staged changed-reference resolution; all 10 EditSteps tests pass",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowStepEditor.cs"
+      ],
+      "wave": "T007-T008"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Added C03.03 reference tests (red run failed 3 tests on un-repointed review and annotation metadata), implemented structured manifest step order/number/name rewrites, review frame source/output repoint with deleted-frame removal, annotation source/output repoint with deleted-image removal, custom output preservation and staged changed-reference resolution; all 10 EditSteps tests pass",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowStepEditor.cs"
+      ],
+      "wave": "T007-T008"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Added C03.04 safety tests (red run failed 3 tests on missing linked-path and collision refusals and on swap-cycle rollback), implemented linked-path and destination collision preflight, journal phase recording, phase-aware two-pass rollback and idempotent recovery with orphan temporary sweep, RecoverPendingStepEditAsync and recovery calls from EditStepsAsync and RenameAsync; all 16 EditSteps and step recovery tests pass",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowStepEditor.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotStepEditJournal.cs"
+      ],
+      "wave": "T009-T010"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Added C03.04 safety tests (red run failed 3 tests on missing linked-path and collision refusals and on swap-cycle rollback), implemented linked-path and destination collision preflight, journal phase recording, phase-aware two-pass rollback and idempotent recovery with orphan temporary sweep, RecoverPendingStepEditAsync and recovery calls from EditStepsAsync and RenameAsync; all 16 EditSteps and step recovery tests pass",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowStepEditor.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotStepEditJournal.cs"
+      ],
+      "wave": "T009-T010"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Addressed independent review findings: engine refuses a pre-existing pending journal without deleting it, recovery removes an orphan journal whose workflow folder is gone, a manifest with a null steps array is refused as ManifestUnreadable, malformed journal arrays or unknown phase return StepEditRecoveryRequired, and added regression tests for orphan, malformed, session-guarded and null-steps recovery; 17 focused tests pass",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowStepEditor.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ]
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Documented the 05-steps and 14-delete-step contracts, check-to-test map, TDD record, review findings and fixes, MCP dispositions and real verification receipts; updated the narrative Edit steps bullet; recorded verify-run receipts for 17 new tests, 15 focused tests, 269 full suite tests, layout and verify-ci Both",
+      "files": [
+        "specs/012-edit-screenshot-steps/mtm-verification.md",
+        "specs/012-edit-screenshot-steps/mtm-mcp.json",
+        "Workflow_Screenshots_Spec.md"
+      ],
+      "wave": "T011-T013"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Documented the 05-steps and 14-delete-step contracts, check-to-test map, TDD record, review findings and fixes, MCP dispositions and real verification receipts; updated the narrative Edit steps bullet; recorded verify-run receipts for 17 new tests, 15 focused tests, 269 full suite tests, layout and verify-ci Both",
+      "files": [
+        "specs/012-edit-screenshot-steps/mtm-verification.md",
+        "specs/012-edit-screenshot-steps/mtm-mcp.json",
+        "Workflow_Screenshots_Spec.md"
+      ],
+      "wave": "T011-T013"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Documented the 05-steps and 14-delete-step contracts, check-to-test map, TDD record, review findings and fixes, MCP dispositions and real verification receipts; updated the narrative Edit steps bullet; recorded verify-run receipts for 17 new tests, 15 focused tests, 269 full suite tests, layout and verify-ci Both",
+      "files": [
+        "specs/012-edit-screenshot-steps/mtm-verification.md",
+        "specs/012-edit-screenshot-steps/mtm-mcp.json",
+        "Workflow_Screenshots_Spec.md"
+      ],
+      "wave": "T011-T013"
+    }
+  }
+}

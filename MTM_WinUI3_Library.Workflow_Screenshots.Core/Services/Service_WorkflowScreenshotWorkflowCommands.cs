@@ -16,6 +16,8 @@ public sealed class Service_WorkflowScreenshotWorkflowCommands
     private readonly Service_WorkflowScreenshotWorkspace _workspace;
     private readonly Service_WorkflowScreenshotManifestStore _manifestStore;
     private readonly Service_WorkflowScreenshotWorkflowCatalog _catalog;
+    private readonly Service_WorkflowScreenshotWorkflowRename _rename;
+    private readonly Service_WorkflowScreenshotWorkflowStepEditor _stepEditor;
     private readonly TimeProvider _timeProvider;
 
     public Service_WorkflowScreenshotWorkflowCommands(
@@ -28,6 +30,20 @@ public sealed class Service_WorkflowScreenshotWorkflowCommands
         _manifestStore = manifestStore ?? new Service_WorkflowScreenshotManifestStore();
         _catalog = catalog ?? new Service_WorkflowScreenshotWorkflowCatalog();
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _rename = new Service_WorkflowScreenshotWorkflowRename(_timeProvider);
+        _stepEditor = new Service_WorkflowScreenshotWorkflowStepEditor(_timeProvider);
+    }
+
+    internal Action<string>? RenameBoundaryHook
+    {
+        get => _rename.BoundaryHook;
+        set => _rename.BoundaryHook = value;
+    }
+
+    internal Action<string>? StepEditBoundaryHook
+    {
+        get => _stepEditor.BoundaryHook;
+        set => _stepEditor.BoundaryHook = value;
     }
 
     public Model_WorkflowScreenshotWorkflowListResult List(string repoRoot, string? outputFolderRelativePath = null) =>
@@ -154,28 +170,220 @@ public sealed class Service_WorkflowScreenshotWorkflowCommands
                     "A capture or recording session is active. Stop it before managing workflows.");
             }
 
+            var recovery = _rename.Recover(outputRoot);
+            if (!recovery.Success)
+            {
+                return recovery;
+            }
+
+            var stepRecovery = _stepEditor.Recover(outputRoot);
+            if (!stepRecovery.Success)
+            {
+                return stepRecovery;
+            }
+
             if (!TryResolveOwnedTarget(outputRoot, normalized, forDestructiveWrite: true, out var sourceDirectory, out var targetError))
             {
                 return Model_WorkflowScreenshotManagementResult.Fail("UnownedTarget", targetError);
             }
 
-            var destination = Path.Combine(outputRoot, normalizedNew);
-            if (Directory.Exists(destination) || File.Exists(destination))
+            return _rename.Rename(outputRoot, sourceDirectory, normalized, normalizedNew);
+        }
+    }
+
+    /// <summary>
+    /// Rolls back a rename journal left behind by an interrupted operation on this output folder,
+    /// under the same writer lock and session check as every other management command.
+    /// </summary>
+    public async Task<Model_WorkflowScreenshotManagementResult> RecoverPendingRenameAsync(
+        string repoRoot,
+        string? outputFolderRelativePath,
+        Func<bool>? isSessionActive,
+        CancellationToken cancellationToken = default)
+    {
+        if (!TryGetOutputRoot(repoRoot, outputFolderRelativePath, out var outputRoot, out var error))
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail("InvalidOutputRoot", error);
+        }
+
+        if (isSessionActive?.Invoke() == true)
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail(
+                "SessionActive",
+                "A capture or recording session is active. Stop it before managing workflows.");
+        }
+
+        IDisposable gate;
+        try
+        {
+            gate = await Service_WorkflowScreenshotOutputLock.AcquireAsync(
+                repoRoot,
+                outputFolderRelativePath,
+                cancellationToken: cancellationToken);
+        }
+        catch (WorkflowScreenshotOutputLockedException ex)
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail("Busy", ex.Message);
+        }
+
+        using (gate)
+        {
+            if (isSessionActive?.Invoke() == true)
             {
                 return Model_WorkflowScreenshotManagementResult.Fail(
-                    "TargetExists",
-                    $"A workflow named \"{normalizedNew}\" already exists.");
+                    "SessionActive",
+                    "A capture or recording session is active. Stop it before managing workflows.");
             }
 
-            try
+            return _rename.Recover(outputRoot);
+        }
+    }
+
+    /// <summary>Lists the screenshot steps of an owned workflow in manifest order.</summary>
+    public async Task<Model_WorkflowScreenshotStepListResult> ListStepsAsync(
+        string repoRoot,
+        string? outputFolderRelativePath,
+        string workflowName,
+        Func<bool>? isSessionActive,
+        CancellationToken cancellationToken = default)
+    {
+        var validation = await ValidateReadOperationAsync(
+            repoRoot,
+            outputFolderRelativePath,
+            workflowName,
+            isSessionActive,
+            cancellationToken).ConfigureAwait(false);
+        if (!validation.Result.Success || validation.Directory is null)
+        {
+            return Model_WorkflowScreenshotStepListResult.Fail(
+                validation.Result.ErrorCode,
+                validation.Result.ErrorMessage);
+        }
+
+        return _stepEditor.List(validation.Directory, validation.Result.WorkflowName!);
+    }
+
+    /// <summary>Applies one step edit request to an owned screenshot workflow under the writer lock.</summary>
+    /// <summary>
+    /// Rolls back a pending step edit journal left behind by an interrupted operation on this
+    /// output folder, under the same writer lock and session check as every other command.
+    /// </summary>
+    public async Task<Model_WorkflowScreenshotManagementResult> RecoverPendingStepEditAsync(
+        string repoRoot,
+        string? outputFolderRelativePath,
+        Func<bool>? isSessionActive,
+        CancellationToken cancellationToken = default)
+    {
+        if (!TryGetOutputRoot(repoRoot, outputFolderRelativePath, out var outputRoot, out var error))
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail("InvalidOutputRoot", error);
+        }
+
+        if (isSessionActive?.Invoke() == true)
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail(
+                "SessionActive",
+                "A capture or recording session is active. Stop it before managing workflows.");
+        }
+
+        IDisposable gate;
+        try
+        {
+            gate = await Service_WorkflowScreenshotOutputLock.AcquireAsync(
+                repoRoot,
+                outputFolderRelativePath,
+                cancellationToken: cancellationToken);
+        }
+        catch (WorkflowScreenshotOutputLockedException ex)
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail("Busy", ex.Message);
+        }
+
+        using (gate)
+        {
+            if (isSessionActive?.Invoke() == true)
             {
-                RenameWorkflowFiles(sourceDirectory, destination, normalized, normalizedNew);
-                return Model_WorkflowScreenshotManagementResult.Ok(normalizedNew);
+                return Model_WorkflowScreenshotManagementResult.Fail(
+                    "SessionActive",
+                    "A capture or recording session is active. Stop it before managing workflows.");
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+
+            return _stepEditor.Recover(outputRoot);
+        }
+    }
+
+    public async Task<Model_WorkflowScreenshotManagementResult> EditStepsAsync(
+        string repoRoot,
+        string? outputFolderRelativePath,
+        string workflowName,
+        Model_WorkflowScreenshotStepEditRequest request,
+        Func<bool>? isSessionActive,
+        CancellationToken cancellationToken = default)
+    {
+        if (request is null)
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail(
+                "StepEditInvalidMap",
+                "A step edit request is required.");
+        }
+
+        if (!TryGetOutputRoot(repoRoot, outputFolderRelativePath, out var outputRoot, out var error))
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail("InvalidOutputRoot", error);
+        }
+
+        if (!Helper_WorkflowScreenshotName.TryNormalize(workflowName, out var normalized, out var nameError))
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail("InvalidName", nameError);
+        }
+
+        if (isSessionActive?.Invoke() == true)
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail(
+                "SessionActive",
+                "A capture or recording session is active. Stop it before managing workflows.");
+        }
+
+        IDisposable gate;
+        try
+        {
+            gate = await Service_WorkflowScreenshotOutputLock.AcquireAsync(
+                repoRoot,
+                outputFolderRelativePath,
+                cancellationToken: cancellationToken);
+        }
+        catch (WorkflowScreenshotOutputLockedException ex)
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail("Busy", ex.Message);
+        }
+
+        using (gate)
+        {
+            if (isSessionActive?.Invoke() == true)
             {
-                return Model_WorkflowScreenshotManagementResult.Fail("RenameFailed", ex.Message);
+                return Model_WorkflowScreenshotManagementResult.Fail(
+                    "SessionActive",
+                    "A capture or recording session is active. Stop it before managing workflows.");
             }
+
+            var renameRecovery = _rename.Recover(outputRoot);
+            if (!renameRecovery.Success)
+            {
+                return renameRecovery;
+            }
+
+            var stepRecovery = _stepEditor.Recover(outputRoot);
+            if (!stepRecovery.Success)
+            {
+                return stepRecovery;
+            }
+
+            if (!TryResolveOwnedTarget(outputRoot, normalized, forDestructiveWrite: true, out var directory, out var targetError))
+            {
+                return Model_WorkflowScreenshotManagementResult.Fail("UnownedTarget", targetError);
+            }
+
+            return _stepEditor.Edit(outputRoot, directory, normalized, request);
         }
     }
 
@@ -480,185 +688,5 @@ public sealed class Service_WorkflowScreenshotWorkflowCommands
 
         directory = candidate;
         return true;
-    }
-
-    private void RenameWorkflowFiles(string sourceDirectory, string destinationDirectory, string oldName, string newName)
-    {
-        Directory.Move(sourceDirectory, destinationDirectory);
-
-        var renames = new (string OldFile, string NewFile)[]
-        {
-            (Helper_WorkflowScreenshotName.GetManifestFileName(oldName), Helper_WorkflowScreenshotName.GetManifestFileName(newName)),
-            (Helper_WorkflowScreenshotName.GetActivityLogFileName(oldName), Helper_WorkflowScreenshotName.GetActivityLogFileName(newName)),
-            (Helper_WorkflowScreenshotName.GetControlsFileName(oldName), Helper_WorkflowScreenshotName.GetControlsFileName(newName)),
-            (Helper_WorkflowScreenshotName.GetReviewSidecarFileName(oldName), Helper_WorkflowScreenshotName.GetReviewSidecarFileName(newName)),
-            (Helper_WorkflowScreenshotName.GetAnnotationSpecFileName(oldName), Helper_WorkflowScreenshotName.GetAnnotationSpecFileName(newName)),
-            (Helper_WorkflowScreenshotName.GetVideoFileName(oldName), Helper_WorkflowScreenshotName.GetVideoFileName(newName)),
-        };
-        foreach (var (oldFile, newFile) in renames)
-        {
-            var source = Path.Combine(destinationDirectory, oldFile);
-            if (File.Exists(source))
-            {
-                File.Move(source, Path.Combine(destinationDirectory, newFile), overwrite: false);
-            }
-        }
-
-        foreach (var folder in new[] { "raw", "annotated" })
-        {
-            var path = Path.Combine(destinationDirectory, folder);
-            if (!Directory.Exists(path))
-            {
-                continue;
-            }
-
-            var prefix = oldName + "-";
-            foreach (var file in Directory.EnumerateFiles(path, oldName + "-*", SearchOption.TopDirectoryOnly))
-            {
-                var fileName = Path.GetFileName(file);
-                if (!fileName.StartsWith(prefix, StringComparison.Ordinal))
-                {
-                    continue;
-                }
-
-                var renamed = newName + fileName[oldName.Length..];
-                File.Move(file, Path.Combine(path, renamed), overwrite: false);
-            }
-        }
-
-        var manifestPath = Path.Combine(destinationDirectory, Helper_WorkflowScreenshotName.GetManifestFileName(newName));
-        if (File.Exists(manifestPath))
-        {
-            var manifest = _manifestStore.Load(manifestPath);
-            if (manifest is not null)
-            {
-                manifest.WorkflowName = newName;
-                manifest.ActivityFileName = Helper_WorkflowScreenshotName.GetActivityLogFileName(newName);
-                foreach (var step in manifest.Steps)
-                {
-                    step.FileName = RenameEmbeddedName(step.FileName, oldName, newName);
-                }
-
-                _manifestStore.Save(manifestPath, manifest);
-            }
-        }
-
-        var activityPath = Path.Combine(destinationDirectory, Helper_WorkflowScreenshotName.GetActivityLogFileName(newName));
-        if (File.Exists(activityPath))
-        {
-            try
-            {
-                var activity = JsonSerializer.Deserialize<Model_WorkflowScreenshotActivityLog>(
-                    File.ReadAllText(activityPath),
-                    WorkflowScreenshotJson.Options);
-                if (activity is not null)
-                {
-                    activity.WorkflowName = newName;
-                    WriteAtomic(activityPath, JsonSerializer.Serialize(activity, WorkflowScreenshotJson.Options));
-                }
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
-            {
-                // Leave an unreadable activity log untouched; later cards harden rename recovery.
-            }
-        }
-
-        var reviewPath = Path.Combine(destinationDirectory, Helper_WorkflowScreenshotName.GetReviewSidecarFileName(newName));
-        if (File.Exists(reviewPath))
-        {
-            try
-            {
-                var sidecar = JsonSerializer.Deserialize<Model_WorkflowScreenshotReviewSidecar>(
-                    File.ReadAllText(reviewPath),
-                    WorkflowScreenshotJson.Options);
-                if (sidecar is not null)
-                {
-                    sidecar.WorkflowName = newName;
-                    foreach (var frame in sidecar.Frames)
-                    {
-                        frame.Source = RenameEmbeddedName(frame.Source, oldName, newName);
-                        frame.Output = string.IsNullOrEmpty(frame.Output) ? frame.Output : RenameEmbeddedName(frame.Output, oldName, newName);
-                    }
-
-                    WriteAtomic(reviewPath, JsonSerializer.Serialize(sidecar, WorkflowScreenshotJson.Options));
-                }
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
-            {
-                // Leave an unreadable review sidecar untouched.
-            }
-        }
-
-        var annotationPath = Path.Combine(destinationDirectory, Helper_WorkflowScreenshotName.GetAnnotationSpecFileName(newName));
-        if (File.Exists(annotationPath))
-        {
-            try
-            {
-                var spec = JsonSerializer.Deserialize<Model_WorkflowScreenshotAnnotationSpec>(
-                    File.ReadAllText(annotationPath),
-                    WorkflowScreenshotJson.Options);
-                if (spec is not null)
-                {
-                    if (string.Equals(spec.Workflow, oldName, StringComparison.Ordinal))
-                    {
-                        spec.Workflow = newName;
-                    }
-
-                    foreach (var image in spec.Images)
-                    {
-                        image.Source = RenameEmbeddedName(image.Source, oldName, newName);
-                        image.Output = string.IsNullOrEmpty(image.Output) ? image.Output : RenameEmbeddedName(image.Output, oldName, newName);
-                    }
-
-                    WriteAtomic(annotationPath, JsonSerializer.Serialize(spec, WorkflowScreenshotJson.Options));
-                }
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
-            {
-                // Leave an unreadable annotation spec untouched.
-            }
-        }
-    }
-
-    private static string RenameEmbeddedName(string value, string oldName, string newName)
-    {
-        if (string.IsNullOrEmpty(value))
-        {
-            return value;
-        }
-
-        var fileName = Path.GetFileName(value);
-        if (!fileName.StartsWith(oldName, StringComparison.Ordinal))
-        {
-            return value;
-        }
-
-        var directory = Path.GetDirectoryName(value);
-        var renamed = newName + fileName[oldName.Length..];
-        return string.IsNullOrEmpty(directory) ? renamed : Path.Combine(directory, renamed);
-    }
-
-    private static void WriteAtomic(string filePath, string content)
-    {
-        var tempPath = filePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        try
-        {
-            File.WriteAllText(tempPath, content);
-            File.Move(tempPath, filePath, overwrite: true);
-        }
-        finally
-        {
-            try
-            {
-                if (File.Exists(tempPath))
-                {
-                    File.Delete(tempPath);
-                }
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                // Best-effort cleanup.
-            }
-        }
     }
 }

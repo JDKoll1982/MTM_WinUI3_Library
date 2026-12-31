@@ -80,24 +80,46 @@ except where a change below says otherwise.
 
 #### Workflow operations
 
-- **Rename:** validates the new name with `Helper_WorkflowScreenshotName.TryNormalize`, then renames
-  the workflow folder, the manifest and sidecar file names, and the step files in `raw/` and
-  `annotated/` (which embed the workflow name). The manifest's `workflowName`, the review sidecar,
-  and the annotation spec file names are updated to match. Rename is refused when the target folder
-  already exists, when the name is invalid, or when a session is active.
+- **Rename:** validates both names with `Helper_WorkflowScreenshotName.TryNormalize` and runs as one
+  journaled transaction. Before any path changes it builds and validates the complete old-to-new
+  map of the workflow folder, manifest, activity log, controls file, review sidecar, annotation
+  spec, `raw/` and `annotated/` step files and video. It refuses the rename when the name is
+  invalid, the name is unchanged, a destination collides case-insensitively with another folder or
+  file (a change of letter case alone is allowed), the workflow contains a linked path, the
+  metadata cannot be read, or a session is active. Under the output-root writer lock it writes a
+  durable journal (`.mtm-rename.journal.json`) with the original metadata text, stages the folder
+  and files through unique temporary names on the same volume, updates only structured name and
+  path fields (`workflowName`, `activityFileName`, step and video file names, review and annotation
+  source and output references that embed the workflow name), validates the staged inventory and
+  bytes, then moves the staged folder to the new name and removes the journal. Notes, user text,
+  custom output paths and image or video bytes are never rewritten. Any failure before the commit
+  rolls the workflow back to its original folder and names; a rollback that cannot finish keeps the
+  journal and reports `RenameRecoveryRequired`. A later rename or `RecoverPendingRenameAsync`
+  recovers an interrupted journal idempotently.
 - **Delete:** asks for confirmation naming the workflow and its folder, then deletes the workflow
   folder recursively (the same operation as **Start Over**). Delete is refused while a session is
   active.
 - **Edit steps:** for screenshot workflows, lists the steps with number, file name, step name,
-  trigger, and timestamp. The operator can:
-    - Rename a step (`stepName` in the manifest).
-    - Delete a step.
-    - Reorder steps (move up / move down).
-    - When a step is deleted or reordered, the remaining steps are renumbered contiguously
-      `-001 … -00N` in `raw/` and `annotated/`, and the manifest's `steps` order, step numbers,
-      and file names are updated. The review sidecar frame source names are updated to the new
-      file names; source hashes are unchanged because pixel content is unchanged. Annotation
-      specs are re-pointed to the new file names. File contents are never edited.
+  trigger, and timestamp in manifest order. The operator can:
+    - Rename a step (`stepName` in the manifest) alone; no file, number, order or reference changes.
+    - Delete a step after an explicit confirmation naming the step.
+    - Reorder steps (move up / move down); a move that would leave the list is refused.
+    - When a step is deleted or reordered, the remaining steps stay mapped by their original
+      manifest index and are renumbered contiguously from `-001` in `raw/` and `annotated/`,
+      keeping the zero-padding width of the existing step file names. Every affected file moves
+      to a unique temporary name in its own folder first, so swaps and longer reorder cycles
+      never collide. The manifest's `steps` order, step numbers and file names follow; the review
+      sidecar's frame `source` and `output` names and the annotation spec's `source` and `output`
+      paths are repointed when they embed the old step file name, and frames or annotation
+      entries for a deleted step are removed. Custom output paths that do not embed the old step
+      file name, ordinary user text, step names, triggers, timestamps and image pixel bytes are
+      preserved; source hashes are unchanged because pixel content is unchanged. Repeated identical
+      images are mapped by old file name, never by hash.
+    - The edit runs as one journaled transaction under the output-root writer lock: a durable
+      journal (`.mtm-step-edit.journal.json`) records the moves and original metadata text before
+      any change, any failure before commit (including a locked annotated file) rolls every move
+      and metadata rewrite back and reports `StepEditFailed`, and an interrupted journal is
+      recovered idempotently by the next step edit, rename or `RecoverPendingStepEditAsync`.
     - Edit steps is not available for video workflows, which have no steps.
 - **Resume capture:** reopens an existing screenshot workflow in its folder instead of starting a
   new folder. New captures append at the next step number; existing steps and files are untouched;

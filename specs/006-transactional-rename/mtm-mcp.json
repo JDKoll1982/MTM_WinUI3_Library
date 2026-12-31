@@ -1,0 +1,33 @@
+{
+  "card": "C02",
+  "servers": {
+    "serena": {
+      "status": "unavailable",
+      "reason": "Serena connected with the MTM_WinUI3_Library project active, but C# symbol lookup was unavailable: lsp.find_symbol returned an empty list and find_referencing_symbols raised 'No language servers available in the manager'; only fs.search_for_pattern worked.",
+      "fallback": "Repository search with ripgrep and glob over the Core services, models and tests, then local dotnet build and focused dotnet test runs to confirm callers and behaviour.",
+      "result": "Located Service_WorkflowScreenshotWorkflowCommands.RenameAsync at line 100 and the old RenameWorkflowFiles at line 485 with fs.search_for_pattern, confirmed all RenameWorkflowAsync callers in the WinUI service, and verified the rewritten call graph with the 26 focused tests."
+    },
+    "microsoft-learn": {
+      "status": "used",
+      "tool": "microsoft-learn-microsoft_docs_search",
+      "target": "File.Move(String, String, Boolean) and Directory.Move documented exceptions on .NET",
+      "result": "The docs state File.Move with overwrite false throws IOException when destFileName already exists or when copying across disk volumes, and Directory.Move fails when the destination exists; the rename therefore stages within the same volume under unique temporary names and commits with a single folder move."
+    },
+    "context7": {
+      "status": "used",
+      "tool": "context7-resolve-library-id, context7-query-docs",
+      "target": "xUnit (/xunit/xunit) Fact tests and async assertion patterns, checked against the pinned xUnit 2.9.3 and FluentAssertions 8.10.0",
+      "result": "Resolved /xunit/xunit and read the generic Fact and Assert.ThrowsAsync patterns; the added tests stick to [Fact] async Task methods and FluentAssertions already used in the file, with no package upgrade needed to fit the sample."
+    },
+    "winapp": {
+      "status": "out-of-scope",
+      "reason": "Core-only card: no WinUI window, control or binding changes; the 09-rename dialog is recorded as a contract for the management UI card and no live window is started."
+    },
+    "sonarqube": {
+      "status": "unavailable",
+      "reason": "The user-level SonarQube server lists only MTM_Waitlist, MTM_WIP_Application and MTM_Receiving_Application; no project exists for MTM_WinUI3_Library so the touched files have no analysed branch or local findings.",
+      "fallback": "Local analyzers and tests: Release x64 build with 0 warnings and 0 errors, the 180 passing Screenshots tests, and the independent read-only code review recorded in mtm-verification.md.",
+      "result": "No SonarQube rule findings could be read for the touched files; no clean scan is claimed and the local build, test and review evidence stands in its place."
+    }
+  }
+}
