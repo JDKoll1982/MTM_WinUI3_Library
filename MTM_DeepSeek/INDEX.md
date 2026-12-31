@@ -1,6 +1,6 @@
 # Work index
 
-Use [00-START-HERE.md](00-START-HERE.md) for startup and recovery. The order below is preferred when dependencies permit.
+Use [00-START-HERE.md](00-START-HERE.md) for startup and recovery. Each group is an index only. Run one card per Companion Auto invocation. Local CI only. See [progress](PROGRESS.md).
 
 |Feature input|Work cards|
 |---|---|

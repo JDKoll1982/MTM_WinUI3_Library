@@ -23,6 +23,8 @@ class Checks(unittest.TestCase):
         if i!='A01':
             r['feature_dir']='specs/001-fixture'
             folder=self.root/r['feature_dir'];folder.mkdir(parents=True,exist_ok=True)
+            f.write(folder/'.spec-context.json',dict(unattended=True,status='completed',
+                history=[dict(step=s,kind='complete') for s in ('specify','implement')]))
             (folder/'spec.md').write_text('example '*20)
             (folder/'plan.md').write_text('Constitution Check\nMTM-CONSTITUTION: PASS\n'+'example '*20)
             (folder/'tasks.md').write_text('\n'.join(f'- [X] T{n:03d} {key} Test' for n,key in enumerate(c['keys'],1)))

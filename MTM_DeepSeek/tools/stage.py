@@ -9,6 +9,9 @@ def stage(root,write=False):
     base=kit/'payload'
     pending=[]
     for src in sorted(base.rglob('*')):
+        relative=src.relative_to(base)
+        if tuple(x.casefold() for x in relative.parts[:2])==('.github','workflows'):
+            continue  # Hosted CI is retired, even in historical payloads.
         if src.is_symlink():raise ValueError(str(src))
         if not src.is_file() or '__pycache__' in src.parts:continue
         dst=root/src.relative_to(base)

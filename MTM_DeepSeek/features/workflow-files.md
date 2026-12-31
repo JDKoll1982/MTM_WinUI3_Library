@@ -1,8 +1,8 @@
 # workflow-files
 
-## Spec Kit feature input
+## Historical grouping only
 
-Scope only the following cards. Use a single feature under specs/ with the next repository-assigned number. Respect existing approved work. External card prerequisites are B01. Keep branches based on the integrated dependencies. Read the relevant root spec sections from each card. If oversized, split into smaller numbered features along card boundaries and bind each subset separately. Keep the normal constitution, plan and tasks gates.
+Use one open card per Companion Auto run. Never replay completed cards or restore hosted CI. Follow [startup](../00-START-HERE.md).
 
 ### [C01 · Define safe workflow discovery and locks](../tasks/C01.md)
 

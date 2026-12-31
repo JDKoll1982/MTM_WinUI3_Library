@@ -40,6 +40,56 @@ def local(name):
     p=(ROOT/name).resolve()
     need(p.is_relative_to(ROOT) and not p.is_relative_to(KIT) and p.is_file(),f'Missing repository evidence {name}')
     return p
+# Only receipts verified before the Auto migration retain their original evidence rules.
+LEGACY={
+    "A01": "2026-12-30T23:51:28.152230+00:00",
+    "A02": "2026-12-30T23:52:42.703030+00:00",
+    "A03": "2026-12-30T23:59:05.294001+00:00",
+    "B01": "2026-12-31T00:01:16.777095+00:00",
+    "B02": "2026-12-31T00:04:09.691731+00:00",
+    "B03": "2026-12-31T00:05:48.983871+00:00",
+    "C01": "2026-12-31T00:39:29.570246+00:00",
+    "D01": "2026-12-31T00:28:18.853658+00:00",
+    "D02": "2026-12-31T00:31:55.779536+00:00",
+    "D03": "2026-12-31T00:34:33.411033+00:00",
+    "R02": "2026-12-30T23:54:31.340644+00:00",
+    "R04": "2026-12-30T23:56:10.639989+00:00"
+}
+RETIRED={'.github/workflows/'+name+'.yml' for name in ('factory-wayfinding','workflow-screenshots')}
+def historical(r):
+    return r['id'] in LEGACY and r.get('status')=='verified' and r.get('passed_at')==LEGACY[r['id']]
+def local_ci():
+    directory=ROOT/'.github/workflows'
+    need(not directory.exists() or not any(p.suffix.lower() in {'.yml','.yaml'} for p in directory.iterdir()),
+         'Hosted workflow detected. Preserve user files and report the conflict.')
+    local('eng/verify-ci.ps1')
+def auto_context(folder,done):
+    ctx=get(local(folder+'/.spec-context.json'))
+    need(ctx.get('unattended') is True,'Missing Companion unattended run. Inspect the actual Auto dispatch.')
+    closed=[e.get('step') for e in ctx.get('history',[]) if isinstance(e,dict)
+            and e.get('kind')=='complete' and not e.get('task') and not e.get('substep')]
+    need('specify' in closed,'Missing Companion specify completion')
+    if done:
+        need(ctx.get('status')=='completed' and 'implement' in closed[closed.index('specify')+1:],
+             'Companion has not completed implementation. Inspect status and manual checks.')
+def route(i,r):
+    found=set()
+    if r['feature_dir']:found.add(r['feature_dir'])
+    for name in ['tasks.md','spec.md','.spec-context.json']:
+        for p in (ROOT/'specs').glob('*/'+name):
+            if re.search(r'(?<![A-Za-z0-9])'+re.escape(i)+r'\.\d{2}\b',read(p)):
+                found.add(p.parent.relative_to(ROOT).as_posix())
+    need(len(found)<=1,'Multiple candidate folders. Inspect before continuing: '+str(sorted(found)))
+    if found:
+        folder=next(iter(found))
+        path=local(folder+'/.spec-context.json')
+        ctx=get(path)
+        if ctx.get('status')=='completed':
+            return 'VERIFY existing '+folder+' using EVIDENCE.md. Do not run Auto again.'
+        return 'RESUME existing '+folder+' via Companion status and /speckit.companion.resume. Check manual gates first.'
+    return (f"/speckit.companion.auto {i} only — {cards[i]['title']}. "
+            f"Follow #file:MTM_DeepSeek/00-START-HERE.md and #file:MTM_DeepSeek/tasks/{i}.md . "
+            "Keep CI local. Stop if this card already has a feature.")
 def feature(c,rec,done=False):
     if c['id']=='A01':return
     folder=rec['feature_dir'].replace(chr(92),'/').rstrip('/')
@@ -47,6 +97,13 @@ def feature(c,rec,done=False):
     spec,plan,tasks=(read(local(folder+'/'+name+'.md')) for name in ['spec','plan','tasks'])
     need(len(spec.strip())>80 and len(plan.strip())>80,'Incomplete Spec Kit artifacts')
     need(re.search('Constitution Check',plan,re.I) and re.search(r'(?im)^\s*(?:[-*] )?MTM-CONSTITUTION:\s*PASS\s*$',plan),'Complete the actual Constitution Check and add MTM-CONSTITUTION: PASS')
+    if not historical(rec):
+        auto_context(folder,done)
+        for other in cards:
+            if other!=c['id']:
+                need(load(other)['feature_dir']!=folder,'Feature already bound to '+other)
+                need(not re.search(r'(?m)^\s*- \[[ xX]\]\s+T\d+\b.*\b'+other+r'\.\d{2}\b',tasks),'Mixed card scope '+other)
+        if done:need(not re.search(r'(?m)^\s*- \[ \]',tasks),'Extra tasks remain open')
     found=set()
     for key in c['keys']:
         lines=[l for l in tasks.splitlines() if re.match(r'^\s*- \[[ xX]\]\s+T\d{3,}\b',l) and re.search(r'(?<![\w.])'+re.escape(key)+r'(?!\d)',l)]
@@ -64,7 +121,13 @@ def validate(c,r):
     need(all(real(x) for x in answers) and len(answers)==len(set(answers)),'Each check requires a distinct observed result of at least 18 characters')
     need(real(r['verification']),'Provide actual command, outcome, test counts or measurement')
     need(isinstance(r['evidence_files'],list) and r['evidence_files'],'List repository-relative evidence paths')
-    for p in r['evidence_files']:local(p)
+    for p in r['evidence_files']:
+        if historical(r) and r['id'] in ('A01','A02','R02') and p in RETIRED:
+            local_ci()
+            local('eng/check-layout.py')
+            local('eng/verify-libraries.ps1')
+            print('Historical hosted evidence superseded by local CI:',p)
+        else:local(p)
     if c['gate'] in ['windows','hardware']:
         need(real(r.get('device_result','')),'Provide actual Windows/device evidence and environment')
     if c['id']=='H03':need('AC11' in r['verification'] and 'partial' in r['verification'].lower(),'Document AC11 partial coverage')
@@ -72,13 +135,9 @@ def shell(cmd):
     print('Running',*cmd,flush=True)
     subprocess.run(cmd,cwd=ROOT,check=True)
 def gate(g):
-    if g in ['layout','both']:
-        shell([sys.executable,'-B','eng/check-layout.py','.'])
-    if g in ['layout','both','review']:
-        shell(['pwsh','-NoProfile','-File','tools/spec-kit/verify-setup.ps1'])
-    if g in ['shots','way','both','windows','hardware']:
-        family={'shots':'Screenshots','way':'Wayfinding'}.get(g,'Both')
-        shell(['pwsh','-NoProfile','-File','eng/verify-libraries.ps1','-Library',family])
+    local_ci()
+    family={'shots':'Screenshots','way':'Wayfinding'}.get(g,'Both')
+    shell(['pwsh','-NoProfile','-File','eng/verify-ci.ps1','-Library',family])
 def complete(i):
     r=load(i)
     return r['status']=='verified' and bool(r.get('passed_at'))
@@ -106,6 +165,7 @@ def audit():
         report=read(local(folder+'/mtm-verification.md'))
         for label in ['verify-tasks','verify.run','review.run','tdd.verify']:
             need(re.search(r'(?im)^'+re.escape(label)+r': PASS .{12,}$',report),'Gate report missing '+label+' in '+folder)
+    gate('both')
     print('Evidence records consistent. AC11 remains PARTIAL. Manual review is still required.')
 def main(args):
     cmd=args[0] if args else 'next'
@@ -120,6 +180,7 @@ def main(args):
             r=load(i)
             if cards[i]['gate'] in ['windows','hardware']:r['device_result']=''
             write(form(i),r)
+        if i!='A01':print(route(i,load(i)))
         print('OPEN',i,'feature',cards[i]['feature'],'evidence',form(i).relative_to(ROOT))
         return print(read(KIT/'tasks'/f'{i}.md'))
     need(len(args)>=2 and args[1] in cards,'Supply a known card ID')
@@ -139,6 +200,7 @@ def main(args):
     need(r['status']=='open','Use reopen first')
     if cmd=='bind':
         need(len(args)==3 and i!='A01','Expected bind ID specs/NNN-slug')
+        need(not r['feature_dir'] or r['feature_dir']==args[2],'Already bound to a different folder')
         r['feature_dir']=args[2];feature(c,r);write(form(i),r);return print('Mapped',i)
     if cmd=='finish':
         validate(c,r)

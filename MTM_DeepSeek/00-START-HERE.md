@@ -1,28 +1,25 @@
-# DeepSeek · Start or resume the entire MTM library workflow
+# Continue MTM with Companion Auto
 
-You are the implementation agent in MTM_WinUI3_Library. Run this workflow from the solution root. This file is the only entry point. Keep the folder named MTM_DeepSeek directly under the root. Never execute the older improvements kit. Read only this page, the active card and its required sources. Do not ingest the entire ZIP into the context window.
+This is the entry point for both libraries. The current checkpoint is [C02](tasks/C02.md) at the reviewed revision. Live state wins. Each new Auto run owns **one card**. Do not load the whole kit, reinstall it or issue a nested Auto command.
 
-## 1. Start now
+## Before specify
+
+1. Confirm the user selected `/speckit.companion.auto` or its registered Auto equivalent in the IDE. If the host treated it as plain chat, stop and return the exact selector from [SPEC-KIT.md](SPEC-KIT.md). Never simulate the pipeline.
+2. At the solution root read SpecKit_Setup.md, .specify/memory/constitution.md, [the routing rules](SPEC-KIT.md), [evidence rules](EVIDENCE.md) and [privacy decisions](reference/DECISIONS.md). Check git status, worktrees, active Companion status and SPECIFY_FEATURE_DIRECTORY for a stale target. Preserve all user changes and receipts.
+3. Run these commands. They inspect the queue and create a missing open form only.
 
 ```powershell
 python -B MTM_DeepSeek/tools/flow.py lint
+python -B MTM_DeepSeek/tools/flow.py status
 python -B MTM_DeepSeek/tools/flow.py next
 ```
 
-Follow the printed card. The initial A01 is read-only discovery plus local evidence. Read root SpecKit_Setup.md and .specify/memory/constitution.md before implementation. The installed Spec Kit Companion controls feature artifacts. This kit coordinates coverage across features. Keep .run local. Never reset it on resume.
+4. Match the requested ID to the OPEN card. If different, return the printed instruction without starting the wrong feature. For RESUME or VERIFY use the existing directory. Inspect other worktrees and any partially created feature even if its card IDs are absent. Never run specify again on an existing feature. For a fresh card already dispatched to Auto, proceed directly inside this invocation.
+5. Read only the active card, relevant live product spec sections, matching source and tests, linked UI guides and PNGs. Feature group files are historical indexes. Their multi-card scope is retired. No staging, old patches, hosted workflows, publish, issue creation, commit or push.
 
-## 2. Before changing code
+## Inside Auto
 
-Read [the Spec Kit procedure](SPEC-KIT.md) and [evidence rules](EVIDENCE.md). Use only the active feature input in features/ and one active card in tasks/. The root Workflow_Screenshots_Spec.md and Factory_Wayfinding_Spec.md are the product sources. Compare the attached snapshot when the checkout differs. The updated screenshot spec supersedes the older reduced-activity patch. Preserve sanitized RecordAppLogEvent and automatic UI capture. Remove repo-based workflow naming only. Use the [privacy and compatibility boundary](reference/DECISIONS.md) for all changes. Never implement unrestricted key or text logging.
-
-For each new feature run specify, plan, tasks and the constitution checks through the installed workflow. Keep every card check ID in the real tasks.md. Before editing, bind the current card as described in EVIDENCE.md. Preserve genuine review and approval gates. Do not fabricate unavailable commands or user responses.
-
-## 3. Implement one card
-
-Read the linked UI build sheet and its image before any UI task. Use ui/BUILD.md. Write the failing test, implement narrowly, run checks and update docs. Work one check at a time. Write observed results into the current .run form immediately. Verify each task against the implementation. Never treat an unchecked, blocked, skipped or simulated hardware case as passed.
-
-## 4. Continue without waiting for routine confirmation
-
-Run finish for the card, then next. Continue across cards and features until the audit passes or no ready work remains. At a real blocker record its reason and continue independent cards. On context loss reopen this file and run next. Keep user edits, installed wrappers, private data and existing workflow folders intact. Do not push, publish, distribute, auto-commit or remove this kit. Do not create issues.
-
-Before concluding run status and audit. Report completed IDs, blockers, expected vs actual results, changed paths, outstanding native checks and the AC11 privacy exception. This runner validates structure and invokes checks. It cannot certify visual quality or prove a written observation true.
+- Preserve the card ID and every check ID. Describe expected behavior and failure paths in the spec. Require a genuine Constitution Check in the plan. Map each check to a separate T-number. Add focused test and documentation tasks. Bind once the artifacts exist in the active worktree.
+- Follow Companion's actual route. Record a failing reproduction, smallest fix, regression result and review for each behavior. Use the real task writer for each verified wave. Keep CI local with eng/verify-ci.ps1. Do not collect arbitrary keystrokes or private text. Keep AC11 partial.
+- Complete the evidence procedure after Companion closes. If a decision, tool failure, native test or review blocks completion, report the exact recovery step. Never promote a failed check. Preserve .run and Companion state across sessions.
+- End with ID, actual directory, changed paths, test counts, blockers and the next printed command. Stop at this card boundary. A new feature requires explicit Auto selection. If Auto requires a final skipped-route line, preserve it verbatim at the end.
