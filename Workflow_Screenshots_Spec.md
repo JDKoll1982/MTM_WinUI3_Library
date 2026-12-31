@@ -160,8 +160,12 @@ except where a change below says otherwise.
 - **Resume capture:** reopens an existing screenshot workflow in its folder instead of starting a
   new folder. New captures append at the next step number; existing steps and files are untouched;
   the manifest `completion` returns to `inProgress` with `endedAtUtc` and `workflowCompletedAtUtc`
-  cleared. New interaction-log entries append under a new session marker. Resume into a video
-  workflow is disabled in this version (see **Assumptions**).
+  cleared. New interaction-log entries append under a new session marker, and a legacy
+  `schemaVersion` 1 activity log keeps its earlier entries and is rewritten at the current version.
+  Resume refuses an active session, a busy output folder, a damaged run (a gap in the saved step
+  numbers, a missing raw image, or a raw image the manifest does not list), a file already at the
+  next step's name, and a video workflow, changing nothing. Edit steps is the repair for a damaged
+  run.
 - **Edit details:** edits the workflow display name (same rules as **Rename**), an optional
   free-text `notes` field on the manifest, and the completion status
   (`inProgress` / `completed` / `incomplete`). Capture mode is shown read-only. Completion status

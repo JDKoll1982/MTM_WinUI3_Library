@@ -1,0 +1,907 @@
+{
+  "workflow": "companion",
+  "specName": "Resume a screenshot run",
+  "branch": "main",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T19:12:47.874Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-31T19:14:35.963Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T19:14:47.906Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T19:16:59.487Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T19:18:34.228Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T19:18:43.949Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T19:18:53.984Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T19:19:36.060Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T19:19:36.061Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T19:20:33.960Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T19:20:33.961Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T19:21:09.220Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T19:21:09.220Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T19:22:08.032Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T19:22:08.033Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T19:22:37.910Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T19:22:37.911Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T19:40:50.224Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T19:40:50.225Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T19:40:50.225Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T19:40:50.226Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T19:44:37.272Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T19:44:41.622Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-31T19:44:58.346Z"
+    }
+  ],
+  "telemetryInstanceId": "684ebf09-7b46-4c1c-a6c8-e85126ead72a",
+  "request": "C06 — Resume a screenshot run\n\n## Task\nComplete MTM_DeepSeek card C06 — Resume a screenshot run — through the Companion Auto pipeline, evidence-gated, one card only.\n\n## Context\n- Card: MTM_DeepSeek/tasks/C06.md; UI guide MTM_DeepSeek/ui/04-manager.md and its PNG.\n- Read MTM_DeepSeek/00-START-HERE.md and MTM_DeepSeek/MCP.md before starting; run `python -B MTM_DeepSeek/tools/flow.py mcp C06` and confirm `/speckit.companion.auto` is the selected flow. Never simulate the pipeline.\n- Pattern to follow: the most recent completed cards' spec/evidence structure in specs/ and MTM_DeepSeek/.run/ (e.g. specs/014-edit-details-timestamps and .run/C05.json).\n- Existing feature directories are 001–014; C06 must create the next feature directory per Companion specify, do not reuse specs/014.\n\n## Scope\n- You may edit: only files the C06 card and its spec require.\n- Do not edit: copilot-muse-bridge/, unrelated libraries, generated files.\n- Non-goals: no other cards, no unrelated refactoring, no new dependencies without asking John.\n\n## Constraints\n- Genuine Constitution Check against .specify/memory/constitution.md — no rubber-stamping.\n- Failing reproduction first, then smallest fix, then regression test, then review.\n- Inspect before editing: search for callers, read the files you will touch. Do not guess file paths, function names, flags, or APIs; verify APIs against installed versions (.NET 10, Windows App SDK 2.7.0, x64 only).\n- English only for all output, comments, and commit-ready text.\n- If a needed tool/file does not exist, say so and stop. Never invent tools, commands, or MCP servers.\n\n## Acceptance criteria (all must pass)\n1. C06 checks C06.01–C06.04 each have their own T-numbered task line and genuine evidence in MTM_DeepSeek/.run/C06.json.\n2. Run: `pwsh -NoProfile -File eng/verify-ci.ps1` — expect local CI passed, 0 warnings, 0 errors, both test suites green.\n3. flow.py finish/status/next report C06 correctly with no blocked state.\n4. Update the MTM_DeepSeek/tasks/C06.md checkboxes only after each check's test or inspection passes.",
+  "hookRuns": [
+    {
+      "step": "specify",
+      "when": "before",
+      "anchor": "before_specify",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.companion.before-step",
+      "outcome": "skipped",
+      "reason": "companion lifecycle hooks are recorded by the specify command itself",
+      "by": "ai",
+      "at": "2026-12-31T19:14:29.897Z"
+    },
+    {
+      "step": "specify",
+      "when": "before",
+      "anchor": "before_specify",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.git.feature",
+      "outcome": "skipped",
+      "reason": "the project kit prohibits staging, commit and push and every verified card stayed on main",
+      "by": "ai",
+      "at": "2026-12-31T19:14:29.897Z"
+    },
+    {
+      "step": "plan",
+      "when": "before",
+      "anchor": "before_plan",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.companion.before-step",
+      "outcome": "skipped",
+      "reason": "companion lifecycle is recorded by the plan command writer",
+      "by": "ai",
+      "at": "2026-12-31T19:16:56.128Z"
+    },
+    {
+      "step": "plan",
+      "when": "before",
+      "anchor": "before_plan",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.git.commit",
+      "outcome": "skipped",
+      "reason": "the kit prohibits staging, commit and push",
+      "by": "ai",
+      "at": "2026-12-31T19:16:56.128Z"
+    },
+    {
+      "step": "plan",
+      "when": "after",
+      "anchor": "after_plan",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.agent-context.update",
+      "outcome": "skipped",
+      "reason": "optional hook not dispatched in this unattended plan step",
+      "by": "ai",
+      "at": "2026-12-31T19:16:56.128Z"
+    },
+    {
+      "step": "plan",
+      "when": "after",
+      "anchor": "after_plan",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.security-review.plan",
+      "outcome": "skipped",
+      "reason": "optional hook not dispatched in this unattended plan step",
+      "by": "ai",
+      "at": "2026-12-31T19:16:56.128Z"
+    },
+    {
+      "step": "plan",
+      "when": "after",
+      "anchor": "after_plan",
+      "index": 2,
+      "type": "command",
+      "ref": "speckit.companion.after-plan",
+      "outcome": "skipped",
+      "reason": "companion lifecycle is recorded by the plan command writer",
+      "by": "ai",
+      "at": "2026-12-31T19:16:56.128Z"
+    },
+    {
+      "step": "plan",
+      "when": "after",
+      "anchor": "after_plan",
+      "index": 3,
+      "type": "command",
+      "ref": "speckit.git.commit",
+      "outcome": "skipped",
+      "reason": "the kit prohibits staging, commit and push",
+      "by": "ai",
+      "at": "2026-12-31T19:16:56.128Z"
+    },
+    {
+      "step": "tasks",
+      "when": "before",
+      "anchor": "before_tasks",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.companion.before-step",
+      "outcome": "skipped",
+      "reason": "companion lifecycle is recorded by the tasks command writer",
+      "by": "ai",
+      "at": "2026-12-31T19:18:39.219Z"
+    },
+    {
+      "step": "tasks",
+      "when": "before",
+      "anchor": "before_tasks",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.git.commit",
+      "outcome": "skipped",
+      "reason": "the kit and card prohibit staging, commit and push",
+      "by": "ai",
+      "at": "2026-12-31T19:18:39.219Z"
+    },
+    {
+      "step": "tasks",
+      "when": "after",
+      "anchor": "after_tasks",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.security-review.tasks",
+      "outcome": "skipped",
+      "reason": "optional hook not dispatched in this unattended tasks step",
+      "by": "ai",
+      "at": "2026-12-31T19:18:39.219Z"
+    },
+    {
+      "step": "tasks",
+      "when": "after",
+      "anchor": "after_tasks",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.companion.after-tasks",
+      "outcome": "skipped",
+      "reason": "companion lifecycle is recorded by the tasks command writer",
+      "by": "ai",
+      "at": "2026-12-31T19:18:39.219Z"
+    },
+    {
+      "step": "tasks",
+      "when": "after",
+      "anchor": "after_tasks",
+      "index": 2,
+      "type": "command",
+      "ref": "speckit.tdd.plan",
+      "outcome": "skipped",
+      "reason": "optional hook not dispatched in this unattended tasks step",
+      "by": "ai",
+      "at": "2026-12-31T19:18:39.219Z"
+    },
+    {
+      "step": "tasks",
+      "when": "after",
+      "anchor": "after_tasks",
+      "index": 3,
+      "type": "command",
+      "ref": "speckit.git.commit",
+      "outcome": "skipped",
+      "reason": "the kit and card prohibit staging, commit and push",
+      "by": "ai",
+      "at": "2026-12-31T19:18:39.219Z"
+    }
+  ],
+  "expectations": [
+    "No management window, toolbar flyout or XAML change; the management UI cards wire Resume capture and this card records the Core integration contract only.",
+    "No resume for video workflows and no change to how a video session pauses and resumes recording.",
+    "No automatic repair of a damaged run; Edit steps stays the explicit repair.",
+    "No schema version change and no keeping a version 1 artifact at version 1 after a resume.",
+    "No change to Start, Start Over, Delete, Rename, Edit steps, Edit details, review or annotation behaviour.",
+    "No new dependency, hosted CI, commit or push."
+  ],
+  "context": [
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs (session state, SaveCapture step numbering, activity log and control registry)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotManifestStore.cs (manifest load/save, schemaVersion 1 and 2)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotActivityLog.cs and Services/Service_WorkflowScreenshotControlsStore.cs (v2 activity log, controls descriptors)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs (ValidateResumeAsync pre-check and error codes)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs (ResumeWorkflowAsync currently returns NotAvailable)",
+    "area: Workflow_Screenshots_Spec.md Resume capture 160-163, Acceptance Criteria 434-436, Assumptions 466-467",
+    "constraint: Core stays platform-neutral, no new package, manifest and activity schema versions stay 1 legacy / 2 current, every stored-file rewrite uses the atomic temp-file write, tests write only under an owned temporary root"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Resume reopens an existing screenshot workflow from its manifest and makes it the active session without creating a folder or take",
+      "tasks": [
+        "T004"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotSessionTests::Resume_ShouldReopenTheSavedScreenshotWorkflow_AndKeepEverySavedStepAndFileByteIdentical"
+      ]
+    },
+    "FR-002": {
+      "title": "Resume validates contiguous steps 1 to N, existing raw files and no unknown raw images, refusing a damaged run pending explicit repair",
+      "tasks": [
+        "T004"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotSessionTests::Resume_ShouldRefuseADamagedRun_AsResumeDamaged_AndLeaveTheFolderByteIdentical"
+      ]
+    },
+    "FR-003": {
+      "title": "Resume takes the output-folder writer lock, refuses busy and session-active, and releases the lock when it ends",
+      "tasks": [
+        "T002",
+        "T004"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotSessionTests::Resume_ShouldRefuseMissingUnreadableUnownedBusyActiveAndVideoRuns_WithNothingWritten"
+      ]
+    },
+    "FR-004": {
+      "title": "A resume never changes pre-existing steps, images, annotation, review or earlier activity entries",
+      "tasks": [
+        "T004",
+        "T006",
+        "T010"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotSessionTests::Resume_ShouldReopenTheSavedScreenshotWorkflow_AndKeepEverySavedStepAndFileByteIdentical",
+        "Resume_ShouldAppendOneSessionMarker_AndKeepEveryEarlierActivityEntry"
+      ]
+    },
+    "FR-005": {
+      "title": "Resume sets completion In progress and clears endedAtUtc and workflowCompletedAtUtc for completed and incomplete runs, in step with the activity log",
+      "tasks": [
+        "T006",
+        "T008"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotSessionTests::Resume_ShouldReturnACompletedRunToInProgress_WithClearedDates_AndKeepItsSteps",
+        "Resume_ShouldReturnAnIncompleteRunToInProgress_WithClearedEndDate"
+      ]
+    },
+    "FR-006": {
+      "title": "The next capture takes step N+1 with an unused file name and a conflicting next file name refuses without overwriting",
+      "tasks": [
+        "T006"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotSessionTests::Resume_ShouldAppendTheNextCaptureAtTheNextStepNumber_WithoutOverwritingAnyPriorFile",
+        "Resume_ShouldRefuseATakenNextFileName_AsResumeConflict_WithoutChangingAnything",
+        "Resume_ShouldRefuseARawFileAtTheNextStepName_AsResumeConflict_WithoutChangingAnything"
+      ]
+    },
+    "FR-007": {
+      "title": "Resume appends one sessionStarted marker after prior entries and continues global sequence numbers",
+      "tasks": [
+        "T008"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotSessionTests::Resume_ShouldAppendOneSessionMarker_AndKeepEveryEarlierActivityEntry",
+        "Resume_ShouldAppendTwoSessionMarkersInOrder_AcrossTwoResumes"
+      ]
+    },
+    "FR-008": {
+      "title": "Published control identifiers stay stable and new descriptors continue after them",
+      "tasks": [
+        "T008"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotSessionTests::Resume_ShouldKeepPublishedControlIds_AndAppendNewDescriptorsAfterThem"
+      ]
+    },
+    "FR-009": {
+      "title": "Legacy schemaVersion 1 manifest and activity log resume through a version-aware read path and are rewritten at the current version",
+      "tasks": [
+        "T008"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotSessionTests::Resume_ShouldPreserveALegacyVersionOneActivityLog_AndRewriteItAtTheCurrentVersion",
+        "Resume_ShouldPreserveALegacyVersionOneManifest_AndRewriteItAtTheCurrentVersion"
+      ]
+    },
+    "FR-010": {
+      "title": "A video workflow is refused as VideoResumeUnsupported and nothing is written",
+      "tasks": [
+        "T002",
+        "T004"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotSessionTests::Resume_ShouldRefuseMissingUnreadableUnownedBusyActiveAndVideoRuns_WithNothingWritten"
+      ]
+    },
+    "FR-011": {
+      "title": "A failed write mid-resume leaves prior manifest and activity content with no temp file and a retry succeeds",
+      "tasks": [
+        "T010"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotSessionTests::Resume_ShouldKeepTheRunIntact_WhenAWriteIsInterrupted_AndSucceedOnRetry"
+      ]
+    },
+    "FR-012": {
+      "title": "Tests cover completed and incomplete runs, multiple resumes, version 1 artifacts, an interrupted resume and a conflicting next file name, comparing hashes and metadata",
+      "tasks": [
+        "T003",
+        "T005",
+        "T007",
+        "T009"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotSessionTests::Resume_ShouldKeepHashesAndMetadata_ForCompletedAndIncompleteRuns_AcrossMultipleResumes",
+        "Resume_ShouldPreserveALegacyVersionOneActivityLog_AndRewriteItAtTheCurrentVersion",
+        "Resume_ShouldPreserveALegacyVersionOneManifest_AndRewriteItAtTheCurrentVersion",
+        "Resume_ShouldKeepTheRunIntact_WhenAWriteIsInterrupted_AndSucceedOnRetry",
+        "Resume_ShouldRefuseATakenNextFileName_AsResumeConflict_WithoutChangingAnything"
+      ]
+    },
+    "FR-013": {
+      "title": "The shared service Resume capture operation performs the resume, keeping existing validation codes and adding ResumeDamaged, ResumeConflict and ResumeFailed",
+      "tasks": [
+        "T002",
+        "T004",
+        "T011"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowCommandsTests::ValidateResume_ShouldRefuseAManifestlessOwnedFolderAsManifestMissing_AndKeepExistingRefusals; Service_WorkflowScreenshotSessionTests::Resume_ShouldRefuseMissingUnreadableUnownedBusyActiveAndVideoRuns_WithNothingWritten; shared WinUI facade verified by Release x64 build and inspection"
+      ]
+    },
+    "FR-014": {
+      "title": "Existing capture, stop, start over, management, review, annotation and video behaviour and tests keep passing with no schema change and no new package",
+      "tasks": [
+        "T013"
+      ],
+      "tests": [
+        "full MTM_WinUI3_Library.Workflow_Screenshots.Tests suite 335 passed and MTM_WinUI3_Library.Factory_Wayfinding.Tests 89 passed in eng/verify-ci.ps1"
+      ]
+    },
+    "FR-015": {
+      "title": "Exactly one task line per check C06.01 to C06.04 plus the 04-manager integration contract and all five MCP dispositions",
+      "tasks": [
+        "T014"
+      ],
+      "tests": [
+        "specs/015-resume-screenshot-run/tasks.md T003 C06.01",
+        "T005 C06.02",
+        "T007 C06.03",
+        "T009 C06.04; mtm-verification.md 04-manager contract; mtm-mcp.json five dispositions"
+      ]
+    }
+  },
+  "step_summaries": {
+    "specify": {
+      "summary": "Specified C06 resume of a screenshot run: resume validation, In progress reset, next-step append, session marker and version-aware activity read, video refusal and the test matrix.",
+      "key_finding": "ValidateResumeAsync already refuses video, locked and unowned targets, while the shared service ResumeWorkflowAsync still returns NotAvailable and the Core session has no resume path.",
+      "risks": "Resume rewrites the manifest and activity log under the output lock and must keep every prior byte, sequence number and control identifier intact."
+    },
+    "plan": {
+      "summary": "Plan for C06 resume: read-only contiguity validation under the output lock, In progress reset, manifest store save then version-aware activity append, controls registry continuation, video refusal.",
+      "key_finding": "SaveCapture already numbers from the saved step count and the manifest store already upgrades v1 to v2 on save, so resume only owns validation, the reset, the activity read and the failure restore.",
+      "risks": "A failed activity write must restore the manifest bytes, and the activity marker's sequence must come from the last existing entry rather than the entry count."
+    },
+    "tasks": {
+      "summary": "14 tasks in 7 phases: resume pre-check (T001-T002), reopen validation (T003-T004), completion reset and next step name (T005-T006), activity log and controls with legacy read (T007-T008), interrupted resume and cross-case tests (T009-T010), shared service wiring, narrative spec, validation and evidence (T011-T014).",
+      "key_finding": "Every C06 check has one test task line, and the capture session file carries four sequential single-task waves so the test tasks run first."
+    },
+    "implement": {
+      "summary": "Resume of a saved screenshot workflow: pre-check ManifestMissing, Core session ResumeAsync (lock, validation, In progress reset, version-aware activity marker, controls, failure restore), WinUI facade wiring, 18 new tests and the evidence files; local CI passed."
+    }
+  },
+  "classification": {
+    "projectedFiles": 8,
+    "projectedTasks": 10,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Resume a saved screenshot workflow into the same folder with completion back to In progress, new steps after the last, and activity history and control IDs preserved",
+  "size": "normal",
+  "unattended": true,
+  "workflow_name": "Default",
+  "planBlocks": [
+    "calls",
+    "code",
+    "states"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "code",
+    "states"
+  ],
+  "verified": [
+    {
+      "what": "The plan's diagrams and code references",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/015-resume-screenshot-run --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "[plan-check] plan.md: 2 call paths, 16 lines, 3 code blocks, 1 state block (4 states). Every cited file and line checks out."
+    },
+    {
+      "what": "Shared WinUI ResumeWorkflowAsync wiring (no test project references the WinUI library)",
+      "result": "Inspected: after ValidateResumeAsync it calls _session.ResumeAsync, maps a failure to Fail(code, message), and on success resets the tracker, starts semantic capture and input hooks, clears pending state without an initial capture, raises StateChanged and starts RunUiPollLoopAsync for the new generation; Release x64 build succeeded with 0 warnings and 0 errors."
+    },
+    {
+      "what": "04-manager integration contract",
+      "result": "Recorded in mtm-verification.md: Resume capture calls the unchanged IService_WorkflowScreenshotService.ResumeWorkflowAsync(workflowName) and shows the refusal codes; Resume stays disabled for video workflows; no management window exists in this repository so no live Windows observation is claimed."
+    },
+    {
+      "what": "focused resume tests",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj -p:Platform=x64 --filter \"FullyQualifiedName~Resume_Should|FullyQualifiedName~ValidateResume_Should\" --nologo -v:minimal",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 6.7,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Workflow_Screenshots.Tests\\bin\\x64\\Debug\\net10.0\\MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:    20, Skipped:     0, Total:    20, Duration: 1 s - MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (net10.0)",
+      "commit": "de05265",
+      "tree": "94e4b83fd0e6cfc6b297894e40c4840e168d6548"
+    },
+    {
+      "what": "release x64 solution build",
+      "command": "dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -c Release -p:Platform=x64 --nologo -v:minimal",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 18.2,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:17.87",
+      "commit": "de05265",
+      "tree": "94e4b83fd0e6cfc6b297894e40c4840e168d6548"
+    },
+    {
+      "what": "local ci gate",
+      "command": "pwsh -NoProfile -File eng/verify-ci.ps1",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 125.7,
+      "result": "All 33 checks passed. · PASS  Spec Kit setup verification (6.1s) · Local CI passed in 125.3s.",
+      "commit": "de05265",
+      "tree": "94e4b83fd0e6cfc6b297894e40c4840e168d6548"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Resume is a new Resume operation on the Core capture session that the shared WinUI service calls after its existing validation",
+      "why": "the session owns the manifest, paths, activity log, control registry and step numbering, and the existing start result record already fits",
+      "rejected": "a new command service method owning session state, or a new resume result model",
+      "by": "agent",
+      "at": "2026-12-31T19:16:56.245Z"
+    },
+    {
+      "decision": "The output-root writer lock is held for the resume validate-and-write span and released on return",
+      "why": "matches how every management operation serialises and how Start behaves",
+      "rejected": "holding the lock for the whole session, or relying on the IsActive flag alone",
+      "by": "agent",
+      "at": "2026-12-31T19:16:56.245Z"
+    },
+    {
+      "decision": "The damage check is read-only and also checks the next step file name in raw and annotated",
+      "why": "ReconcileRawFiles mutates, and Edit steps stays the explicit repair",
+      "rejected": "calling ReconcileRawFiles during resume, or checking manifest steps only",
+      "by": "agent",
+      "at": "2026-12-31T19:16:56.245Z"
+    },
+    {
+      "decision": "Refusal codes ResumeDamaged, ResumeConflict and ResumeFailed are added, existing pre-check codes kept and ManifestMissing returned for a folder with no manifest",
+      "why": "the management UI has to tell repair from retry",
+      "rejected": "one generic failure code or throwing exceptions",
+      "by": "agent",
+      "at": "2026-12-31T19:16:56.245Z"
+    },
+    {
+      "decision": "Manifest is saved through the manifest store first, then the activity log; a failed activity write restores the manifest's original bytes",
+      "why": "atomic store write with v1 upgrade, no journal needed for a two-file swap",
+      "rejected": "a rename-style journal, or writing the activity log first",
+      "by": "agent",
+      "at": "2026-12-31T19:16:56.245Z"
+    },
+    {
+      "decision": "The activity log is read through a version-aware path accepting schemaVersion 1 and 2 and rewritten at 2, with one sessionStarted marker at the next global sequence",
+      "why": "matches the manifest store pattern and keeps the session the log's only reader and writer",
+      "rejected": "a new activity log store class, or keeping a legacy file at version 1",
+      "by": "agent",
+      "at": "2026-12-31T19:16:56.245Z"
+    },
+    {
+      "decision": "The controls file is loaded into the existing registry and not rewritten by a resume",
+      "why": "the registry already keeps published identifiers stable and resume changes no descriptor",
+      "rejected": "writing the controls file during resume",
+      "by": "agent",
+      "at": "2026-12-31T19:16:56.245Z"
+    },
+    {
+      "decision": "Step numbering continues through SaveCapture and the resumed session keeps the saved file-name digit width",
+      "why": "keeps folder naming consistent when the padding setting changed",
+      "rejected": "always using the current padding setting or renumbering saved steps",
+      "by": "agent",
+      "at": "2026-12-31T19:16:56.245Z"
+    },
+    {
+      "decision": "The activity log keeps the workflow's first start date and the activity writer starts fresh",
+      "why": "the log is one chronological record with one start",
+      "rejected": "resetting startedAtUtc or adding a per-session start field",
+      "by": "agent",
+      "at": "2026-12-31T19:16:56.245Z"
+    },
+    {
+      "decision": "04-manager is recorded as a Core integration contract in mtm-verification.md, no contracts document",
+      "why": "the public operation and result record already carry the contract",
+      "rejected": "a contracts file repeating the same identifiers",
+      "by": "agent",
+      "at": "2026-12-31T19:16:56.245Z"
+    },
+    {
+      "decision": "The narrative Workflow_Screenshots_Spec.md Resume capture bullet records the tightened guarantees",
+      "why": "the constitution asks the narrative spec to stay in sync with code",
+      "rejected": "leaving the baseline untouched",
+      "by": "agent",
+      "at": "2026-12-31T19:16:56.245Z"
+    },
+    {
+      "decision": "A resumed session keeps the padding width of the saved step file names",
+      "why": "keeps folder naming consistent when the step padding setting changed after the saved steps were captured",
+      "rejected": "always using the current padding setting or renumbering the saved steps",
+      "by": "agent",
+      "at": "2026-12-31T19:41:58.492Z"
+    },
+    {
+      "decision": "The next-step file-name conflict is checked before the unlisted-raw-image scan",
+      "why": "a raw file sitting at the next step name reports ResumeConflict as FR-006 asks, while any other unlisted raw image reports ResumeDamaged",
+      "rejected": "checking unknown raw images first, which made the raw half of the conflict check unreachable",
+      "by": "agent",
+      "at": "2026-12-31T19:41:58.492Z"
+    },
+    {
+      "decision": "Session resume recovers a pending deletion journal and enforces the direct-child-without-links check before opening a run",
+      "why": "keeps the session entry point at parity with ValidateReadOperationAsync and Start",
+      "rejected": "relying on the shared service pre-check only",
+      "by": "agent",
+      "at": "2026-12-31T19:41:58.492Z"
+    }
+  ],
+  "approach": "Add Service_WorkflowScreenshotSession.Resume: take the output-root writer lock, validate the saved screenshot run read-only, reset completion to InProgress with both dates cleared, save the manifest through the manifest store, append a sessionStarted marker through a version-aware activity read, continue the control registry, then release the lock. The shared service calls it instead of the not-available refusal, and a failed write restores the manifest bytes and returns ResumeFailed.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Resume pre-check refuses a manifest-less owned folder as ManifestMissing, keeping the existing refusals; reproduction failed before the fix and passes after",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ],
+      "wave": "T001-T002"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Resume pre-check refuses a manifest-less owned folder as ManifestMissing, keeping the existing refusals; reproduction failed before the fix and passes after",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ],
+      "wave": "T001-T002"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "ResumeAsync validates and reopens a saved screenshot workflow under the output lock, keeping steps and files byte-identical and refusing damaged, missing, unreadable, unowned, busy, active and video runs",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSessionTests.cs"
+      ],
+      "wave": "T003-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "ResumeAsync validates and reopens a saved screenshot workflow under the output lock, keeping steps and files byte-identical and refusing damaged, missing, unreadable, unowned, busy, active and video runs",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSessionTests.cs"
+      ],
+      "wave": "T003-T004"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Resume returns a completed or incomplete run to InProgress with both dates cleared, keeps steps, continues numbering at N+1 with the saved name width and refuses a taken next file name",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSessionTests.cs"
+      ],
+      "wave": "T005-T006"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Resume returns a completed or incomplete run to InProgress with both dates cleared, keeps steps, continues numbering at N+1 with the saved name width and refuses a taken next file name",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSessionTests.cs"
+      ],
+      "wave": "T005-T006"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Resume reads the activity log through a version-aware path, appends one sessionStarted marker at the next global sequence, keeps the start date and continues published control identifiers",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSessionTests.cs"
+      ],
+      "wave": "T007-T008"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Resume reads the activity log through a version-aware path, appends one sessionStarted marker at the next global sequence, keeps the start date and continues published control identifiers",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSessionTests.cs"
+      ],
+      "wave": "T007-T008"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Cross-case resume tests compare hashes and metadata across completed and incomplete runs and multiple resumes; an interrupted manifest or activity write returns ResumeFailed with the run restored and a retry succeeds",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSessionTests.cs"
+      ],
+      "wave": "T009-T010"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Cross-case resume tests compare hashes and metadata across completed and incomplete runs and multiple resumes; an interrupted manifest or activity write returns ResumeFailed with the run restored and a retry succeeds",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSessionTests.cs"
+      ],
+      "wave": "T009-T010"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Shared service resumes via the session, narrative spec records resume guarantees, local CI run, and the verification report with the 04-manager contract and five MCP dispositions written",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs",
+        "Workflow_Screenshots_Spec.md",
+        "specs/015-resume-screenshot-run/mtm-verification.md",
+        "specs/015-resume-screenshot-run/mtm-mcp.json"
+      ],
+      "wave": "T011-T014"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Shared service resumes via the session, narrative spec records resume guarantees, local CI run, and the verification report with the 04-manager contract and five MCP dispositions written",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs",
+        "Workflow_Screenshots_Spec.md",
+        "specs/015-resume-screenshot-run/mtm-verification.md",
+        "specs/015-resume-screenshot-run/mtm-mcp.json"
+      ],
+      "wave": "T011-T014"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Shared service resumes via the session, narrative spec records resume guarantees, local CI run, and the verification report with the 04-manager contract and five MCP dispositions written",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs",
+        "Workflow_Screenshots_Spec.md",
+        "specs/015-resume-screenshot-run/mtm-verification.md",
+        "specs/015-resume-screenshot-run/mtm-mcp.json"
+      ],
+      "wave": "T011-T014"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Shared service resumes via the session, narrative spec records resume guarantees, local CI run, and the verification report with the 04-manager contract and five MCP dispositions written",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs",
+        "Workflow_Screenshots_Spec.md",
+        "specs/015-resume-screenshot-run/mtm-verification.md",
+        "specs/015-resume-screenshot-run/mtm-mcp.json"
+      ],
+      "wave": "T011-T014"
+    }
+  },
+  "risk": {
+    "tier": "normal",
+    "computed": "normal",
+    "reasons": [
+      "6 files changed"
+    ]
+  },
+  "concerns": [
+    {
+      "note": "Shared WinUI ResumeWorkflowAsync forwarding is covered by the Release x64 build and code inspection only; the test project targets net10.0 with Core and CLI references and cannot reference the Windows App SDK library.",
+      "step": "implement"
+    },
+    {
+      "note": "ResumeWorkflowAsync validates twice: the existing ValidateResumeAsync pre-check and then _session.ResumeAsync under the lock; accepted so the session entry point stays safe for callers that skip the pre-check.",
+      "step": "implement"
+    },
+    {
+      "note": "The tdd extension has no tdd-profile.md, tdd/test-list.md or tdd/cycle-log.md in this repository; TDD red and green evidence is recorded in mtm-verification.md.",
+      "step": "implement"
+    },
+    {
+      "note": "The 04-manager management window and Resume capture action belong to the management UI cards C07 and C08; this card records the Core integration contract and claims no live Windows observation.",
+      "step": "implement"
+    }
+  ],
+  "last_action": "All 14 tasks closed; evidence written; ready for the implement close.",
+  "requirements_check": {
+    "ran": "worker",
+    "found": 3,
+    "worker_left": "nothing"
+  },
+  "least_sure": "The WinUI facade forwarding in ResumeWorkflowAsync, which relies on a build and a code read rather than a test because the test project cannot reference the Windows App SDK library.",
+  "convergeStartedAt": "2026-12-31T19:44:41.789Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-31T19:44:42.013Z",
+      "by": "extension",
+      "finishedAt": "2026-12-31T19:44:58.724Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

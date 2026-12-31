@@ -191,9 +191,33 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             return validation;
         }
 
-        return Model_WorkflowScreenshotManagementResult.Fail(
-            "NotAvailable",
-            "Resume capture is not available yet; the workflow lifecycle implementation delivers it.");
+        var resumed = await _session.ResumeAsync(
+            repoRoot,
+            workflowName,
+            _settings.OutputFolderRelativePath,
+            _settings.StepNumberPadding,
+            () => IsManagementBusy).ConfigureAwait(true);
+        if (!resumed.Success)
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail(
+                string.IsNullOrWhiteSpace(resumed.ErrorCode) ? "ResumeFailed" : resumed.ErrorCode,
+                resumed.Error);
+        }
+
+        var generation = ++_sessionGeneration;
+        _windowTracker.Reset(_hwnd);
+        _semanticCapture = new Service_WorkflowScreenshotSemanticCapture(_session);
+        _inputHooks.Start();
+        LastError = null;
+        _lastStepOutcome = null;
+        _lastSavedCapture = null;
+        _hasPendingWorkflowCompletion = false;
+        _pendingWorkflowCompletionStepName = null;
+        _initialCapturePending = false;
+        _suppressObserver = _initializeWindow is not null;
+        RaiseStateChanged();
+        _ = RunUiPollLoopAsync(generation);
+        return Model_WorkflowScreenshotManagementResult.Ok(resumed.WorkflowName ?? workflowName);
     }
 
     public Task<Model_WorkflowScreenshotManagementResult> RenameWorkflowAsync(string workflowName, string newName) =>

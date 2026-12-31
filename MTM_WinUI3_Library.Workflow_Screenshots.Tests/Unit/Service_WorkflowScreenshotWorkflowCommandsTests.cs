@@ -2890,4 +2890,52 @@ public sealed class Service_WorkflowScreenshotWorkflowCommandsTests
             .Should().BeEquivalentTo("Duplicate Source", "Duplicate Target");
         Directory.EnumerateFiles(outputRoot).Should().BeEmpty();
     }
+
+    [Fact]
+    public async Task ValidateResume_ShouldRefuseAManifestlessOwnedFolderAsManifestMissing_AndKeepExistingRefusals()
+    {
+        using var temp = new TempDirectory();
+        var commands = CreateCommands();
+        var folder = Path.Combine(temp.Path, "docs", "Tutorial Screenshots", "No Manifest Flow");
+        Directory.CreateDirectory(Path.Combine(folder, "raw"));
+        File.WriteAllText(Path.Combine(folder, "raw", "keep.txt"), "keep");
+        var before = HashInventory(folder);
+
+        var missing = await commands.ValidateResumeAsync(temp.Path, null, "No Manifest Flow", () => false);
+
+        missing.Success.Should().BeFalse("an owned folder with no manifest cannot be resumed");
+        missing.ErrorCode.Should().Be("ManifestMissing");
+        HashInventory(folder).Should().Equal(before);
+
+        var invalidName = await commands.ValidateResumeAsync(temp.Path, null, "bad/name", () => false);
+        invalidName.ErrorCode.Should().Be("InvalidName");
+
+        var activeSession = await commands.ValidateResumeAsync(temp.Path, null, "No Manifest Flow", () => true);
+        activeSession.ErrorCode.Should().Be("SessionActive");
+
+        var unowned = await commands.ValidateResumeAsync(temp.Path, null, "Not There", () => false);
+        unowned.ErrorCode.Should().Be("UnownedTarget");
+
+        var video = new Service_WorkflowScreenshotWorkspace().GetPaths(temp.Path, "Video Resume");
+        Directory.CreateDirectory(video.WorkflowDirectory);
+        new Service_WorkflowScreenshotManifestStore().Save(video.ManifestFilePath, new Model_WorkflowScreenshotManifest
+        {
+            WorkflowName = "Video Resume",
+            AppName = "TestApp",
+            StartedAtUtc = Started,
+            CaptureMode = Enum_WorkflowScreenshotCaptureMode.Video,
+        });
+        var videoResult = await commands.ValidateResumeAsync(temp.Path, null, "Video Resume", () => false);
+        videoResult.Success.Should().BeFalse();
+        videoResult.ErrorCode.Should().Be("VideoResumeUnsupported");
+
+        var lockFilePath = Service_WorkflowScreenshotOutputLock.GetLockFilePath(temp.Path, null);
+        Directory.CreateDirectory(Path.GetDirectoryName(lockFilePath)!);
+        using (new FileStream(lockFilePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+        {
+            var busy = await commands.ValidateResumeAsync(temp.Path, null, "Video Resume", () => false);
+            busy.Success.Should().BeFalse();
+            busy.ErrorCode.Should().Be("Busy");
+        }
+    }
 }

@@ -661,7 +661,14 @@ public sealed class Service_WorkflowScreenshotWorkflowCommands
             return Model_WorkflowScreenshotManagementResult.Fail("ManifestUnreadable", ex.Message);
         }
 
-        if (manifest?.CaptureMode == Enum_WorkflowScreenshotCaptureMode.Video)
+        if (manifest is null)
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail(
+                "ManifestMissing",
+                $"The workflow \"{result.WorkflowName}\" has no manifest.");
+        }
+
+        if (manifest.CaptureMode == Enum_WorkflowScreenshotCaptureMode.Video)
         {
             return Model_WorkflowScreenshotManagementResult.Fail(
                 "VideoResumeUnsupported",

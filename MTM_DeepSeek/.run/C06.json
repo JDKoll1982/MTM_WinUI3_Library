@@ -1,17 +1,27 @@
 {
   "id": "C06",
-  "status": "open",
-  "feature_dir": "",
+  "status": "verified",
+  "feature_dir": "specs/015-resume-screenshot-run",
   "results": {
-    "C06.01": "",
-    "C06.02": "",
-    "C06.03": "",
-    "C06.04": ""
+    "C06.01": "Service_WorkflowScreenshotSession.ResumeAsync reopens the saved screenshot workflow from its manifest inside its own folder under the output-root writer lock, validates steps numbered 1..N with each raw file present and no unlisted raw PNG, keeps every saved step name, capture time, trigger and file hash, and refuses a damaged, missing, unreadable, unowned, busy, active or video run with nothing written. Tests Resume_ShouldReopenTheSavedScreenshotWorkflow_AndKeepEverySavedStepAndFileByteIdentical, Resume_ShouldRefuseADamagedRun_AsResumeDamaged_AndLeaveTheFolderByteIdentical and Resume_ShouldRefuseMissingUnreadableUnownedBusyActiveAndVideoRuns_WithNothingWritten passed; ValidateResume_ShouldRefuseAManifestlessOwnedFolderAsManifestMissing_AndKeepExistingRefusals passed.",
+    "C06.02": "Resume returns a completed and an incomplete run to InProgress with endedAtUtc and workflowCompletedAtUtc cleared, keeps startedAtUtc and the step list, writes the next capture at step N+1 using the saved file-name width, and refuses a taken next name in raw/ or annotated/ as ResumeConflict without changing anything. Tests Resume_ShouldReturnACompletedRunToInProgress_WithClearedDates_AndKeepItsSteps, Resume_ShouldReturnAnIncompleteRunToInProgress_WithClearedEndDate, Resume_ShouldAppendTheNextCaptureAtTheNextStepNumber_WithoutOverwritingAnyPriorFile, Resume_ShouldRefuseATakenNextFileName_AsResumeConflict_WithoutChangingAnything, Resume_ShouldRefuseARawFileAtTheNextStepName_AsResumeConflict_WithoutChangingAnything, Resume_ShouldStartAtStepOne_WhenTheSavedWorkflowHasNoSteps and Resume_ShouldContinueNumberingAcrossMultipleResumes_WithoutReusingANumber passed.",
+    "C06.03": "Resume appends one app-category sessionStarted marker after all earlier activity entries with sequence last plus one, keeps the log's start date, sets its completion InProgress with endedAtUtc cleared, keeps published control identifiers and appends new descriptors after them, preserves a legacy schemaVersion 1 activity log and manifest through the version-aware read and rewrites them at schemaVersion 2, and refuses a video workflow as VideoResumeUnsupported. Tests Resume_ShouldAppendOneSessionMarker_AndKeepEveryEarlierActivityEntry, Resume_ShouldKeepPublishedControlIds_AndAppendNewDescriptorsAfterThem, Resume_ShouldPreserveALegacyVersionOneActivityLog_AndRewriteItAtTheCurrentVersion, Resume_ShouldPreserveALegacyVersionOneManifest_AndRewriteItAtTheCurrentVersion and Resume_ShouldAppendTwoSessionMarkersInOrder_AcrossTwoResumes passed.",
+    "C06.04": "Tests cover a completed and an incomplete run resumed twice each, multiple resumes in a row, version 1 manifest and activity artifacts, an interrupted resume through the session write fault hook and the failing manifest store (ResumeFailed, whole-folder SHA-256 inventory unchanged, no .tmp left, retry succeeds) and a conflicting next file name, comparing SHA-256 hashes and manifest metadata before and after. Tests Resume_ShouldKeepHashesAndMetadata_ForCompletedAndIncompleteRuns_AcrossMultipleResumes and Resume_ShouldKeepTheRunIntact_WhenAWriteIsInterrupted_AndSucceedOnRetry passed; full Workflow Screenshots suite 335 passed."
   },
   "views": {
-    "04-manager": ""
+    "04-manager": "Core integration contract recorded in specs/015-resume-screenshot-run/mtm-verification.md for the management window owned by cards C07 and C08: the Resume capture command calls the unchanged IService_WorkflowScreenshotService.ResumeWorkflowAsync(string workflowName), reads Model_WorkflowScreenshotManagementResult Success, ErrorCode, ErrorMessage and WorkflowName, shows InvalidOutputRoot, InvalidName, SessionActive, Busy, UnownedTarget, ManifestMissing, ManifestUnreadable, VideoResumeUnsupported, ResumeDamaged, ResumeConflict and ResumeFailed in its InfoBar, keeps Resume disabled for video workflows and stays keyboard reachable; no management window exists in this repository yet, so no live Windows observation is claimed."
   },
-  "evidence_files": [],
-  "verification": "",
-  "reason": ""
+  "evidence_files": [
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSessionTests.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs",
+    "Workflow_Screenshots_Spec.md",
+    "specs/015-resume-screenshot-run/mtm-verification.md",
+    "specs/015-resume-screenshot-run/mtm-mcp.json"
+  ],
+  "verification": "Windows 11, .NET 10, Windows App SDK 2.7.0, x64. dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests -p:Platform=x64 --filter Resume_Should|ValidateResume_Should: 21 passed, 0 failed, exit 0; full Workflow_Screenshots.Tests Release x64: 335 passed, 0 failed, exit 0; Factory_Wayfinding.Tests: 89 passed, 0 failed, exit 0; dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -c Release -p:Platform=x64: 0 warnings, 0 errors, exit 0; pwsh -NoProfile -File eng/verify-ci.ps1: exit 0, Local CI passed in 61.5s (layout pass, Release x64 build 0 warnings 0 errors, format verify pass, Spec Kit setup 33/33).",
+  "reason": "",
+  "passed_at": "2026-12-31T19:46:34.709649+00:00"
 }

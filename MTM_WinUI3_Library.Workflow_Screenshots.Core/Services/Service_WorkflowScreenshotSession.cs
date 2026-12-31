@@ -341,6 +341,343 @@ public sealed class Service_WorkflowScreenshotSession
     /// </summary>
     internal Action<string>? FolderFaultInjector { get; set; }
 
+    /// <summary>
+    /// Reopens a saved screenshot workflow in its own folder so a new session can append to it.
+    /// The saved run is validated read-only under the output-root writer lock, and the session
+    /// stays inactive when the workflow is missing, unreadable, unowned, busy, active, damaged or a
+    /// video workflow.
+    /// </summary>
+    public async Task<Model_WorkflowScreenshotSessionStartResult> ResumeAsync(
+        string repoRoot,
+        string? requestedWorkflowName,
+        string? outputFolderRelativePath = null,
+        int stepNumberPadding = Model_WorkflowScreenshotSettings.DefaultStepNumberPadding,
+        Func<bool>? isSessionActive = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (IsActive)
+        {
+            return Model_WorkflowScreenshotSessionStartResult.Failed(
+                "SessionActive",
+                "A workflow screenshot session is already running. Stop it before resuming another.");
+        }
+
+        if (string.IsNullOrWhiteSpace(repoRoot) || !Directory.Exists(repoRoot))
+        {
+            return Model_WorkflowScreenshotSessionStartResult.Failed(
+                "InvalidOutputRoot",
+                "The repository root could not be found. Set it in Workflow Screenshots settings.");
+        }
+
+        if (!Helper_WorkflowScreenshotName.TryNormalize(requestedWorkflowName, out var workflowName, out var nameError))
+        {
+            return Model_WorkflowScreenshotSessionStartResult.Failed("InvalidName", nameError);
+        }
+
+        if (isSessionActive?.Invoke() == true)
+        {
+            return Model_WorkflowScreenshotSessionStartResult.Failed(
+                "SessionActive",
+                "A capture or recording session is active. Stop it before resuming a workflow.");
+        }
+
+        IDisposable gate;
+        try
+        {
+            gate = await Service_WorkflowScreenshotOutputLock.AcquireAsync(
+                repoRoot,
+                outputFolderRelativePath,
+                cancellationToken: cancellationToken).ConfigureAwait(false);
+        }
+        catch (WorkflowScreenshotOutputLockedException ex)
+        {
+            return Model_WorkflowScreenshotSessionStartResult.Failed("Busy", ex.Message);
+        }
+
+        using (gate)
+        {
+            var paths = _workspace.GetPaths(repoRoot, workflowName, outputFolderRelativePath);
+            var outputRoot = Path.GetDirectoryName(paths.WorkflowDirectory)!;
+            var recovery = _deletion.Recover(outputRoot);
+            if (!recovery.Success)
+            {
+                return Model_WorkflowScreenshotSessionStartResult.Failed(recovery.ErrorCode, recovery.ErrorMessage);
+            }
+
+            if (!Directory.Exists(paths.WorkflowDirectory) || !File.Exists(paths.ManifestFilePath))
+            {
+                return Model_WorkflowScreenshotSessionStartResult.Failed(
+                    "ManifestMissing",
+                    $"The workflow \"{workflowName}\" has no workflow manifest.");
+            }
+
+            if (!Service_WorkflowScreenshotWorkflowCatalog.IsDirectChildWithoutLinks(
+                outputRoot,
+                paths.WorkflowDirectory,
+                out var safetyError))
+            {
+                return Model_WorkflowScreenshotSessionStartResult.Failed(
+                    "UnownedTarget",
+                    $"Refused \"{workflowName}\": {safetyError}");
+            }
+
+            Model_WorkflowScreenshotManifest? manifest;
+            try
+            {
+                manifest = new Service_WorkflowScreenshotManifestStore().Load(paths.ManifestFilePath);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+            {
+                return Model_WorkflowScreenshotSessionStartResult.Failed("ManifestUnreadable", ex.Message);
+            }
+
+            if (manifest is null)
+            {
+                return Model_WorkflowScreenshotSessionStartResult.Failed(
+                    "ManifestMissing",
+                    $"The workflow \"{workflowName}\" has no workflow manifest.");
+            }
+
+            if (!string.Equals(manifest.WorkflowName, workflowName, StringComparison.Ordinal))
+            {
+                return Model_WorkflowScreenshotSessionStartResult.Failed(
+                    "UnownedTarget",
+                    $"Refused \"{workflowName}\": the manifest belongs to workflow \"{manifest.WorkflowName}\".");
+            }
+
+            if (manifest.CaptureMode == Enum_WorkflowScreenshotCaptureMode.Video)
+            {
+                return Model_WorkflowScreenshotSessionStartResult.Failed(
+                    "VideoResumeUnsupported",
+                    "Resume capture is available for screenshot workflows only.");
+            }
+
+            if (FindResumeDamage(paths, manifest) is { } damage)
+            {
+                return Model_WorkflowScreenshotSessionStartResult.Failed("ResumeDamaged", damage);
+            }
+
+            var padding = ResolveStepPadding(manifest.Steps, stepNumberPadding);
+            var nextFileName = Helper_WorkflowScreenshotName.GetStepFileName(
+                workflowName,
+                manifest.Steps.Count + 1,
+                padding);
+            if (File.Exists(Path.Combine(paths.RawDirectory, nextFileName))
+                || File.Exists(Path.Combine(paths.AnnotatedDirectory, nextFileName)))
+            {
+                return Model_WorkflowScreenshotSessionStartResult.Failed(
+                    "ResumeConflict",
+                    $"The next step file name \"{nextFileName}\" already exists. Repair the workflow before resuming.");
+            }
+
+            if (FindUnlistedRawImage(paths, manifest) is { } unlisted)
+            {
+                return Model_WorkflowScreenshotSessionStartResult.Failed("ResumeDamaged", unlisted);
+            }
+
+            Model_WorkflowScreenshotActivityLog activityLog;
+            Service_WorkflowScreenshotControlRegistry registry;
+            try
+            {
+                activityLog = LoadResumedActivityLog(paths.ActivityLogFilePath, manifest);
+                registry = new Service_WorkflowScreenshotControlRegistry(
+                    new Service_WorkflowScreenshotControlsStore().Load(paths.ControlsFilePath));
+            }
+            catch (Exception ex) when (ex is IOException
+                or UnauthorizedAccessException
+                or JsonException
+                or WorkflowScreenshotControlsException)
+            {
+                return Model_WorkflowScreenshotSessionStartResult.Failed("ResumeFailed", ex.Message);
+            }
+
+            byte[] originalManifestBytes;
+            try
+            {
+                originalManifestBytes = File.ReadAllBytes(paths.ManifestFilePath);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return Model_WorkflowScreenshotSessionStartResult.Failed("ResumeFailed", ex.Message);
+            }
+
+            manifest.Completion = Enum_WorkflowScreenshotWorkflowCompletion.InProgress;
+            manifest.EndedAtUtc = null;
+            manifest.WorkflowCompletedAtUtc = null;
+            try
+            {
+                _manifestStore.Save(paths.ManifestFilePath, manifest);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+            {
+                return Model_WorkflowScreenshotSessionStartResult.Failed("ResumeFailed", ex.Message);
+            }
+
+            var resumedAtUtc = _timeProvider.GetUtcNow();
+            AppendResumeSessionMarker(activityLog, resumedAtUtc);
+            try
+            {
+                WriteFileAtomically(paths.ActivityLogFilePath, SerializeActivityLog(activityLog));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                var restored = TryRestoreFile(paths.ManifestFilePath, originalManifestBytes);
+                return Model_WorkflowScreenshotSessionStartResult.Failed(
+                    "ResumeFailed",
+                    restored
+                        ? $"The activity log could not be written ({ex.Message}). The workflow manifest was restored."
+                        : $"The activity log could not be written ({ex.Message}) and the workflow manifest could not be restored.");
+            }
+
+            _stepPadding = padding;
+            Paths = paths;
+            Manifest = manifest;
+            lock (_activitySync)
+            {
+                _activityLog = activityLog;
+                _controlRegistry = registry;
+                _activityGeneration = 1;
+            }
+
+            _activityWriter = new Service_WorkflowScreenshotActivityWriter(
+                (path, bytes) => WriteFaultInjector?.Invoke(path, bytes));
+            LastActivityError = null;
+            LastControlsError = null;
+            return Model_WorkflowScreenshotSessionStartResult.Succeeded(paths, workflowName);
+        }
+    }
+
+    /// <summary>
+    /// Reads the workflow's activity log through a version-aware path: schema versions 1 and 2 are
+    /// accepted with every legacy entry kept, and a workflow without a log starts a fresh one.
+    /// </summary>
+    private static Model_WorkflowScreenshotActivityLog LoadResumedActivityLog(
+        string activityLogPath,
+        Model_WorkflowScreenshotManifest manifest)
+    {
+        if (!File.Exists(activityLogPath))
+        {
+            return new Model_WorkflowScreenshotActivityLog
+            {
+                SchemaVersion = Model_WorkflowScreenshotActivityLog.CurrentSchemaVersion,
+                WorkflowName = manifest.WorkflowName,
+                AppName = manifest.AppName,
+                StartedAtUtc = manifest.StartedAtUtc,
+            };
+        }
+
+        var json = File.ReadAllText(activityLogPath);
+        var log = JsonSerializer.Deserialize<Model_WorkflowScreenshotActivityLog>(
+            json,
+            WorkflowScreenshotJson.Options);
+        if (log is null)
+        {
+            return new Model_WorkflowScreenshotActivityLog
+            {
+                SchemaVersion = Model_WorkflowScreenshotActivityLog.CurrentSchemaVersion,
+                WorkflowName = manifest.WorkflowName,
+                AppName = manifest.AppName,
+                StartedAtUtc = manifest.StartedAtUtc,
+            };
+        }
+
+        if (log.SchemaVersion < Model_WorkflowScreenshotActivityLog.LegacySchemaVersion
+            || log.SchemaVersion > Model_WorkflowScreenshotActivityLog.CurrentSchemaVersion)
+        {
+            throw new JsonException(
+                $"Unsupported activity log schemaVersion {log.SchemaVersion}. Supported versions are "
+                + $"{Model_WorkflowScreenshotActivityLog.LegacySchemaVersion} and "
+                + $"{Model_WorkflowScreenshotActivityLog.CurrentSchemaVersion}.");
+        }
+
+        return log;
+    }
+
+    private static void AppendResumeSessionMarker(
+        Model_WorkflowScreenshotActivityLog log,
+        DateTimeOffset resumedAtUtc)
+    {
+        log.SchemaVersion = Model_WorkflowScreenshotActivityLog.CurrentSchemaVersion;
+        log.Completion = Enum_WorkflowScreenshotWorkflowCompletion.InProgress;
+        log.EndedAtUtc = null;
+        var lastSequence = log.Events.Count == 0 ? 0 : log.Events[^1].Sequence;
+        log.Events.Add(new Model_WorkflowScreenshotActivityEvent
+        {
+            Sequence = lastSequence + 1,
+            TimestampUtc = resumedAtUtc,
+            ElapsedMs = Math.Max(0, (resumedAtUtc - log.StartedAtUtc).TotalMilliseconds),
+            Category = Enum_WorkflowScreenshotActivityCategory.App,
+            Action = "sessionStarted",
+        });
+    }
+
+    private static int ResolveStepPadding(IReadOnlyList<Model_WorkflowScreenshotStep> steps, int fallbackPadding)
+    {
+        foreach (var step in steps)
+        {
+            var stem = Path.GetFileNameWithoutExtension(step.FileName);
+            var digits = 0;
+            for (var index = stem.Length - 1; index >= 0 && char.IsDigit(stem[index]); index--)
+            {
+                digits++;
+            }
+
+            if (digits is >= 1 and <= 6)
+            {
+                return digits;
+            }
+        }
+
+        return Math.Clamp(fallbackPadding, 1, 6);
+    }
+
+    private static string? FindResumeDamage(
+        Model_WorkflowScreenshotWorkflowPaths paths,
+        Model_WorkflowScreenshotManifest manifest)
+    {
+        for (var index = 0; index < manifest.Steps.Count; index++)
+        {
+            var step = manifest.Steps[index];
+            if (step.StepNumber != index + 1)
+            {
+                return $"The saved steps are not numbered 1 to {manifest.Steps.Count} without a gap: "
+                    + $"step {step.StepNumber} sits at position {index + 1}.";
+            }
+
+            if (string.IsNullOrWhiteSpace(step.FileName)
+                || !File.Exists(Path.Combine(paths.RawDirectory, step.FileName)))
+            {
+                return $"The raw image \"raw/{step.FileName}\" for step {step.StepNumber} is missing.";
+            }
+        }
+
+        return null;
+    }
+
+    private static string? FindUnlistedRawImage(
+        Model_WorkflowScreenshotWorkflowPaths paths,
+        Model_WorkflowScreenshotManifest manifest)
+    {
+        if (!Directory.Exists(paths.RawDirectory))
+        {
+            return null;
+        }
+
+        var listed = new HashSet<string>(
+            manifest.Steps.Select(step => step.FileName),
+            StringComparer.OrdinalIgnoreCase);
+        foreach (var rawFile in Directory.GetFiles(paths.RawDirectory, "*.png", SearchOption.TopDirectoryOnly))
+        {
+            var fileName = Path.GetFileName(rawFile);
+            if (!listed.Contains(fileName))
+            {
+                return $"The raw image \"raw/{fileName}\" is not listed in the manifest.";
+            }
+        }
+
+        return null;
+    }
+
     private static bool ValidateReplacement(Model_WorkflowScreenshotWorkflowPaths paths, string workflowName)
     {
         if (!Directory.Exists(paths.WorkflowDirectory) || !File.Exists(paths.ManifestFilePath))
@@ -751,6 +1088,19 @@ public sealed class Service_WorkflowScreenshotSession
             {
                 // Best-effort cleanup of a partially written temporary file.
             }
+        }
+    }
+
+    private bool TryRestoreFile(string filePath, byte[] originalBytes)
+    {
+        try
+        {
+            WriteFileAtomically(filePath, originalBytes);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
         }
     }
 

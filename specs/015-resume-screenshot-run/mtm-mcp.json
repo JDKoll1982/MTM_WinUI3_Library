@@ -1,0 +1,31 @@
+{
+  "card": "C06",
+  "servers": {
+    "serena": {
+      "status": "unavailable",
+      "reason": "Serena connected with project MTM_WinUI3_Library active, but the manager reports no active language servers, and s.lsp.find_symbol for Service_WorkflowScreenshotSession/ResumeAsync returned an empty LspSymbolCollection of 0 symbols.",
+      "fallback": "Repository search with ripgrep and targeted reads of the Core session, manifest store, workflow commands, controls store and the test classes, then local Release x64 builds and focused dotnet test runs to confirm the call paths and behaviour.",
+      "result": "Located Service_WorkflowScreenshotSession.Start and SaveCapture, Service_WorkflowScreenshotManifestStore.Load and Save, Service_WorkflowScreenshotControlsStore.Load, Service_WorkflowScreenshotWorkflowCommands.ValidateResumeAsync and Service_WorkflowScreenshots.ResumeWorkflowAsync by search and views, then verified the change with 20 new resume tests, 335 Workflow Screenshots tests and the Release x64 build."
+    },
+    "microsoft-learn": {
+      "status": "used",
+      "tool": "microsoft-learn-microsoft_docs_search",
+      "target": "FileStream constructors and FileShare sharing modes (https://learn.microsoft.com/en-us/dotnet/api/system.io.filestream.-ctor?view=net-10.0) for the output-root lock file",
+      "result": "The .NET 10 FileStream constructor page documents the (path, mode, access, share) overloads used by Service_WorkflowScreenshotOutputLock, and FileShare.None declines any other open, which matches the observed Busy refusal when a test holds the lock file exclusively and AcquireAsync raises WorkflowScreenshotOutputLockedException."
+    },
+    "context7": {
+      "status": "out-of-scope",
+      "reason": "No third-party library API is added or changed; the resume path uses only existing .NET BCL types (File, FileStream, JsonSerializer) and the already pinned xUnit 2.9.3 and FluentAssertions 8.10.0 test packages."
+    },
+    "winapp": {
+      "status": "out-of-scope",
+      "reason": "This is a Core-only card: no management window or toolbar flyout exists in this repository, the change touches no XAML, view model or code-behind, and the 04-manager view is recorded in mtm-verification.md as the Core integration contract for the management UI cards C07 and C08."
+    },
+    "sonarqube": {
+      "status": "unavailable",
+      "reason": "The SonarQube MCP client failed to initialize: Docker is installed but not reachable on npipe dockerDesktopLinuxEngine, the local container health check on localhost:9000 failed, and no project key is configured for this repository.",
+      "fallback": "Local verification: Release x64 solution build with 0 warnings and 0 errors, 20 new resume tests, 335 Workflow Screenshots tests, 89 Factory Wayfinding tests, one independent read-only review of the diff and the local CI gate eng/verify-ci.ps1.",
+      "result": "No SonarQube rule findings could be read for the touched files; no clean scan is claimed and the local build, tests, review and gate stand in its place."
+    }
+  }
+}
