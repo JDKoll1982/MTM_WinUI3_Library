@@ -38,8 +38,25 @@ public sealed class Service_WorkflowScreenshotManifestStore : IService_WorkflowS
 
         var json = JsonSerializer.Serialize(manifest, WorkflowScreenshotJson.Options);
         var tempPath = filePath + ".tmp";
-        File.WriteAllText(tempPath, json);
-        File.Move(tempPath, filePath, overwrite: true);
+        try
+        {
+            File.WriteAllText(tempPath, json);
+            File.Move(tempPath, filePath, overwrite: true);
+        }
+        catch
+        {
+            try
+            {
+                // File.Delete ignores a missing temp file, so a failed write leaves nothing beside the manifest.
+                File.Delete(tempPath);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // The original failure matters more than a temp file that cannot be removed.
+            }
+
+            throw;
+        }
     }
 
     public Model_WorkflowScreenshotManifest? Load(string filePath)

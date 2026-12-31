@@ -1,0 +1,801 @@
+{
+  "workflow": "companion",
+  "specName": "Edit details and completion timestamps",
+  "branch": "main",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T18:22:05.610Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-31T18:25:36.028Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T18:25:50.867Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T18:29:56.137Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T18:31:37.779Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T18:32:39.160Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T18:33:13.415Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T18:35:05.119Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T18:35:16.714Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T18:36:00.640Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T18:36:46.535Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T18:36:56.508Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T18:37:06.578Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T18:38:24.623Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T18:38:29.283Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T18:38:39.813Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T18:55:49.210Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T18:55:49.211Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T18:55:52.514Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T18:56:10.113Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T18:56:29.863Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-31T19:00:37.436Z"
+    }
+  ],
+  "telemetryInstanceId": "c2c19446-5a52-4b2c-8d1a-727fecd3c0f5",
+  "request": "C05\n\n## Task\nComplete MTM_DeepSeek card C05 — Edit details and completion timestamps — through the Companion Auto pipeline, evidence-gated, one card only.\n\n## Context\n- Card: MTM_DeepSeek/tasks/C05.md; UI guide MTM_DeepSeek/ui/10-details.md (and its PNG).\n- Read MTM_DeepSeek/00-START-HERE.md and MTM_DeepSeek/MCP.md before starting; run `python -B MTM_DeepSeek/tools/flow.py mcp C05` and confirm `/speckit.companion.auto` is the selected flow. Never simulate the pipeline.\n- Pattern to follow: the most recent completed card's spec/evidence structure in specs/ and MTM_DeepSeek/.run/ (e.g. specs/013-protect-delete-start-over and .run/C04.json).\n- Existing feature directories are 001–013; C05 must create the next feature directory per Companion specify, do not reuse specs/013.\n\n## Scope\n- You may edit: only files the C05 card and its spec require.\n- Do not edit: copilot-muse-bridge/ (separate, already committed), unrelated libraries, generated files.\n- Non-goals: no other cards, no unrelated refactoring, no new dependencies without asking John.\n\n## Constraints\n- Genuine Constitution Check against .specify/memory/constitution.md — no rubber-stamping.\n- Failing reproduction first, then smallest fix, then regression test, then review.\n- Inspect before editing: search for callers, read the files you will touch. Do not guess file paths, function names, flags, or APIs; verify APIs against installed versions (.NET 10, Windows App SDK 2.7.0, x64 only).\n- English only for all output, comments, and commit-ready text.\n- If a needed tool/file does not exist, say so and stop. Never invent tools, commands, or MCP servers.\n\n## Acceptance criteria (all must pass)\n1. C05 checks C05.01–C05.04 each have their own T-numbered task line and genuine evidence in MTM_DeepSeek/.run/C05.json.\n2. Run: `pwsh -NoProfile -File eng/verify-ci.ps1` — expect local CI passed, 0 warnings, 0 errors, both test suites green.\n3. flow.py finish/status/next report C05 correctly with no blocked state.\n\n## Process\n- Brief plan first (files to change, order), then implement without waiting unless the plan exceeds Scope — then stop and ask.\n- Batch independent reads/searches in parallel; minimal targeted edits.\n- Bounded persistence: keep going until acceptance criteria pass or a stopping condition hits; same fix fails 3 times → stop and report exact errors; never retry an identical tool call more than twice.\n- Use the copilot-muse-bridge file bridge (outbox/inbox) to ask Muse questions if you need a second opinion; do not type into Muse without John's explicit approval.\n\n## Final report (exactly this structure, max ~40 lines)\n- Changed: file — what and why, one line each\n- Verified: command → exit status → key output lines, as evidence\n- Not verified: anything untested and why\n- Risks/assumptions: ...\n\nNon-negotiables: C05 only; local CI only via eng/verify-ci.ps1 — never trigger GitHub Actions, never create .github/workflows/ci.yml; acceptance commands actually run and evidenced; ask John before deleting anything; do not commit or push C05 work without John saying so; stop-and-ask on ambiguity that changes behavior, destructive actions, or tool/schema errors.",
+  "hookRuns": [
+    {
+      "step": "specify",
+      "when": "before",
+      "anchor": "before_specify",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.companion.before-step",
+      "outcome": "skipped",
+      "reason": "companion lifecycle hooks are recorded by the specify command itself",
+      "by": "ai",
+      "at": "2026-12-31T18:25:34.874Z"
+    },
+    {
+      "step": "specify",
+      "when": "before",
+      "anchor": "before_specify",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.git.feature",
+      "outcome": "skipped",
+      "reason": "kit prohibits staging commit push and all verified cards stayed on main",
+      "by": "ai",
+      "at": "2026-12-31T18:25:34.874Z"
+    },
+    {
+      "step": "plan",
+      "when": "before",
+      "anchor": "before_plan",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.companion.before-step",
+      "outcome": "skipped",
+      "reason": "companion lifecycle is recorded by the plan command writer",
+      "by": "ai",
+      "at": "2026-12-31T18:29:56.017Z"
+    },
+    {
+      "step": "plan",
+      "when": "before",
+      "anchor": "before_plan",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.git.commit",
+      "outcome": "skipped",
+      "reason": "the kit prohibits staging commit and push",
+      "by": "ai",
+      "at": "2026-12-31T18:29:56.017Z"
+    },
+    {
+      "step": "plan",
+      "when": "after",
+      "anchor": "after_plan",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.agent-context.update",
+      "outcome": "skipped",
+      "reason": "optional hook not dispatched in this unattended plan step",
+      "by": "ai",
+      "at": "2026-12-31T18:29:56.017Z"
+    },
+    {
+      "step": "plan",
+      "when": "after",
+      "anchor": "after_plan",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.security-review.plan",
+      "outcome": "skipped",
+      "reason": "optional hook not dispatched in this unattended plan step",
+      "by": "ai",
+      "at": "2026-12-31T18:29:56.017Z"
+    },
+    {
+      "step": "plan",
+      "when": "after",
+      "anchor": "after_plan",
+      "index": 2,
+      "type": "command",
+      "ref": "speckit.companion.after-plan",
+      "outcome": "skipped",
+      "reason": "companion lifecycle is recorded by the plan command writer",
+      "by": "ai",
+      "at": "2026-12-31T18:29:56.017Z"
+    },
+    {
+      "step": "plan",
+      "when": "after",
+      "anchor": "after_plan",
+      "index": 3,
+      "type": "command",
+      "ref": "speckit.git.commit",
+      "outcome": "skipped",
+      "reason": "the kit prohibits staging commit and push",
+      "by": "ai",
+      "at": "2026-12-31T18:29:56.017Z"
+    },
+    {
+      "step": "tasks",
+      "when": "before",
+      "anchor": "before_tasks",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.companion.before-step",
+      "outcome": "skipped",
+      "reason": "companion lifecycle is recorded by the tasks command writer",
+      "by": "ai",
+      "at": "2026-12-31T18:32:27.881Z"
+    },
+    {
+      "step": "tasks",
+      "when": "before",
+      "anchor": "before_tasks",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.git.commit",
+      "outcome": "skipped",
+      "reason": "the kit and card prohibit staging commit and push",
+      "by": "ai",
+      "at": "2026-12-31T18:32:27.881Z"
+    },
+    {
+      "step": "tasks",
+      "when": "after",
+      "anchor": "after_tasks",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.security-review.tasks",
+      "outcome": "skipped",
+      "reason": "optional hook not dispatched in this unattended tasks step",
+      "by": "ai",
+      "at": "2026-12-31T18:32:39.034Z"
+    },
+    {
+      "step": "tasks",
+      "when": "after",
+      "anchor": "after_tasks",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.companion.after-tasks",
+      "outcome": "skipped",
+      "reason": "companion lifecycle is recorded by the tasks command writer",
+      "by": "ai",
+      "at": "2026-12-31T18:32:39.034Z"
+    },
+    {
+      "step": "tasks",
+      "when": "after",
+      "anchor": "after_tasks",
+      "index": 2,
+      "type": "command",
+      "ref": "speckit.tdd.plan",
+      "outcome": "skipped",
+      "reason": "optional hook not dispatched in this unattended tasks step",
+      "by": "ai",
+      "at": "2026-12-31T18:32:39.034Z"
+    },
+    {
+      "step": "tasks",
+      "when": "after",
+      "anchor": "after_tasks",
+      "index": 3,
+      "type": "command",
+      "ref": "speckit.git.commit",
+      "outcome": "skipped",
+      "reason": "the kit and card prohibit staging commit and push",
+      "by": "ai",
+      "at": "2026-12-31T18:32:39.034Z"
+    }
+  ],
+  "expectations": [
+    "Build the workflow management window or the Edit details dialog; the management UI card builds them and this card records their integration contract",
+    "Resume capture, delete, start over or edit steps behaviour",
+    "Change the manifest schema version, the rename engine rules, or how the review view decides a full-workflow claim",
+    "Rewrite, re-encode or annotate screenshots, video bytes or review files",
+    "New dependencies, hosted CI, or any commit or push"
+  ],
+  "context": [
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs (EditDetailsAsync delegates a changed display name to RenameAsync, then edits manifest notes and completion using the injected TimeProvider)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotManifestStore.cs (Save writes a .tmp file then moves it over the manifest; Load validates schema and video metadata)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowRename.cs (journaled rename refuses TargetExists, SameName and RenameInvalidMap on unreadable metadata and rolls back on RenameFailed)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs and Service_WorkflowScreenshotVideoSession.cs (MarkWorkflowCompleted keeps WorkflowCompletedAtUtc separate from EndedAtUtc; video finalize sets both)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs and IService_WorkflowScreenshotService.cs (EditWorkflowDetailsAsync forwards workflowName, newName, notes, completion; no management window or Edit details dialog exists yet)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs (one EditDetails test exists; rename collision, locked-sidecar rollback and case-only rename tests exist; no locked-manifest or video EditDetails tests)",
+    "constraint: constitution Core platform-neutral, xUnit with FluentAssertions, focused tests with an owned temporary root, no new package",
+    "constraint: card C05 requires one distinct Spec Kit task per check C05.01..C05.04, a 10-details view result and local CI only"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Display name edit runs through the transactional rename and a refused rename leaves notes and completion unapplied",
+      "tasks": [
+        "T003",
+        "T004",
+        "T008",
+        "T009"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowCommandsTests.cs::EditDetails_ShouldRenameThroughTheTransactionalRename_AndStoreTrimmedNotes; EditDetails_ShouldReturnRenameFailed_AndApplyNothing_WhenTheRenameIsRefusedByALockedSidecar"
+      ]
+    },
+    "FR-002": {
+      "title": "Notes are optional manifest metadata, trimmed when present and cleared when blank",
+      "tasks": [
+        "T003",
+        "T004"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowCommandsTests.cs::EditDetails_ShouldClearNotes_WhenNotesAreBlankOrWhitespace; EditDetails_ShouldRenameThroughTheTransactionalRename_AndStoreTrimmedNotes"
+      ]
+    },
+    "FR-003": {
+      "title": "Capture mode is read-only through edit details and video workflows keep their metadata",
+      "tasks": [
+        "T003",
+        "T004",
+        "T007"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowCommandsTests.cs::EditDetails_ShouldKeepVideoCaptureModeFileAndMetadata"
+      ]
+    },
+    "FR-004": {
+      "title": "In progress clears both dates, Completed records both, Incomplete records end and clears completion using the injected clock",
+      "tasks": [
+        "T005",
+        "T006"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowCommandsTests.cs::EditDetails_ShouldClearBothDates_WhenCompletionIsInProgress; EditDetails_ShouldRecordBothDatesFromTheClock_WhenCompletionIsCompleted; EditDetails_ShouldKeepEarlierEndDate_AndRecordOnlyTheMissingCompletionDate_WhenCompleted; EditDetails_ShouldRecordTheEndDateAndClearCompletion_WhenIncomplete"
+      ]
+    },
+    "FR-005": {
+      "title": "Notes-only and repeated-status edits leave status and recorded dates unchanged",
+      "tasks": [
+        "T005",
+        "T006"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowCommandsTests.cs::EditDetails_ShouldLeaveStatusAndDatesUntouched_WhenCompletionIsNull; EditDetails_ShouldKeepRecordedDates_WhenCompletedIsSavedAgain"
+      ]
+    },
+    "FR-006": {
+      "title": "Hand-set completion changes only manifest metadata and never captured, video or review evidence",
+      "tasks": [
+        "T004",
+        "T006",
+        "T007"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowCommandsTests.cs::EditDetails_ShouldLeaveCapturedEvidenceByteIdentical_AcrossEveryCompletionTransition_ForScreenshotWorkflow; EditDetails_ShouldLeaveCapturedEvidenceByteIdentical_AcrossEveryCompletionTransition_ForVideoWorkflow"
+      ]
+    },
+    "FR-007": {
+      "title": "Locked manifest fails cleanly with no temporary file, and the same values save after unlock",
+      "tasks": [
+        "T001",
+        "T002",
+        "T008",
+        "T009"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowCommandsTests.cs::EditDetails_ShouldRefuseExclusivelyLockedManifest_AsManifestUnreadable_EvenWithANewName; EditDetails_ShouldRefuseReadableLockedManifest_AsSaveFailed_WithNoTemporaryFile_AndSucceedAfterRelease; Service_WorkflowScreenshotManifestTests.cs::Save_should_leave_no_temporary_file_when_the_manifest_cannot_be_replaced"
+      ]
+    },
+    "FR-008": {
+      "title": "A refused rename leaves the whole edit untouched and the same draft applies after the cause is removed",
+      "tasks": [
+        "T008",
+        "T009"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowCommandsTests.cs::EditDetails_ShouldReturnRenameFailed_AndApplyNothing_WhenTheRenameIsRefusedByALockedSidecar; EditDetails_ShouldRefuseInvalidNewName_WithoutChangingAnything; EditDetails_ShouldRefuseReadableLockedManifestWithANewName_AsRenameFailed_AndSucceedAfterRelease"
+      ]
+    },
+    "FR-009": {
+      "title": "Duplicate display names are refused with TargetExists and both workflows stay byte-identical",
+      "tasks": [
+        "T008"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowCommandsTests.cs::EditDetails_ShouldRefuseDuplicateDisplayNames_ExactlyOrByCase_WithoutChangingEitherWorkflow"
+      ]
+    },
+    "FR-010": {
+      "title": "Tests exercise every transition and empty notes for screenshot and video with an injected clock",
+      "tasks": [
+        "T005",
+        "T007"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowCommandsTests.cs::EditDetails_ShouldLeaveCapturedEvidenceByteIdentical_AcrossEveryCompletionTransition_ForScreenshotWorkflow; EditDetails_ShouldLeaveCapturedEvidenceByteIdentical_AcrossEveryCompletionTransition_ForVideoWorkflow"
+      ]
+    },
+    "FR-011": {
+      "title": "Existing behaviour and tests keep passing with no manifest format or package change",
+      "tasks": [
+        "T011"
+      ],
+      "tests": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests::full Screenshots suite 317 passed and Wayfinding suite 89 passed in eng/verify-ci.ps1"
+      ]
+    },
+    "FR-012": {
+      "title": "One distinct task per check C05.01..C05.04 with a 10-details view result and five MCP dispositions",
+      "tasks": [
+        "T003",
+        "T005",
+        "T007",
+        "T008",
+        "T012"
+      ],
+      "assumes": "Task lines and evidence documents checked by the fresh verify-tasks and verify.run agents rather than by an automated test"
+    }
+  },
+  "step_summaries": {
+    "specify": {
+      "summary": "Edit details now saves notes, completion dates and a transactional rename under one writer lock and leaves no temporary manifest file when a save fails; 21 focused EditDetails tests and 317 Screenshots tests pass with local CI green"
+    },
+    "plan": {
+      "summary": "Plan C05 edit details: load the manifest before a single-lock transactional rename, record both dates for Completed, keep In progress and Incomplete transitions exact, clean up the manifest temp file on failure, keep evidence byte-identical, and cover C05.01-C05.04 with focused screenshot and video tests.",
+      "key_finding": "The current Completed branch sets only workflowCompletedAtUtc and Save leaves its .tmp file when the manifest replace fails, while loading the manifest after the current rename preflight misreports a locked or missing manifest as UnownedTarget."
+    },
+    "tasks": {
+      "summary": "Tasks C05: 12 tasks in 7 phases (foundational manifest save cleanup, four user-story phases with exactly one test task per check C05.01-C05.04, polish); waves order tests before implementation and the shared command service and test class are single-task waves."
+    }
+  },
+  "classification": {
+    "projectedFiles": 4,
+    "projectedTasks": 8,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Edit workflow details: transactional display-name rename, optional notes and read-only mode, injected-clock completion transitions that keep dates accurate, locked-file and duplicate-target refusals with the draft preserved, and tests for screenshot and video",
+  "size": "normal",
+  "workflow_name": "Default",
+  "unattended": true,
+  "planBlocks": [
+    "calls",
+    "code",
+    "states"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "code",
+    "states"
+  ],
+  "verified": [
+    {
+      "what": "The plan's diagrams and code references",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/014-edit-details-timestamps --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "[plan-check] plan.md: 1 call path, 6 lines, 2 code blocks, 1 state block (3 states). Every cited file and line checks out."
+    },
+    {
+      "what": "focused C05 EditDetails tests",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj -p:Platform=x64 --nologo -v q --filter FullyQualifiedName~EditDetails",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.6,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Workflow_Screenshots.Tests\\bin\\x64\\Debug\\net10.0\\MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:    21, Skipped:     0, Total:    21, Duration: 687 ms - MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (net10.0)",
+      "commit": "634b94b",
+      "tree": "ec8dea5b166c70ecf0f658947c6f7bbe9feb3488"
+    },
+    {
+      "what": "full Screenshots test suite",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj -p:Platform=x64 --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 14.3,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Workflow_Screenshots.Tests\\bin\\x64\\Debug\\net10.0\\MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:   317, Skipped:     0, Total:   317, Duration: 12 s - MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (net10.0)",
+      "commit": "634b94b",
+      "tree": "ec8dea5b166c70ecf0f658947c6f7bbe9feb3488"
+    },
+    {
+      "what": "Release x64 build of Screenshots solution",
+      "command": "dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -c Release -p:Platform=x64 --nologo -v minimal",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 10.6,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:10.40",
+      "commit": "634b94b",
+      "tree": "ec8dea5b166c70ecf0f658947c6f7bbe9feb3488"
+    },
+    {
+      "what": "layout contract",
+      "command": "python -B eng/check-layout.py .",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "Layout checks passed",
+      "commit": "634b94b",
+      "tree": "ec8dea5b166c70ecf0f658947c6f7bbe9feb3488"
+    },
+    {
+      "what": "local CI gate",
+      "command": "pwsh -NoProfile -File eng/verify-ci.ps1",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 68.9,
+      "result": "All 33 checks passed. · PASS  Spec Kit setup verification (3.2s) · Local CI passed in 68.6s.",
+      "commit": "634b94b",
+      "tree": "622dde0a0f1dfd3dafd0de56b93af3b1fd4a9245"
+    },
+    {
+      "what": "10-details concept comparison",
+      "result": "Read MTM_DeepSeek/ui/10-details.md and 10-details.png; dialog copy and field order match the Core contract recorded in mtm-verification.md; no live dialog exists because card C08 builds it"
+    },
+    {
+      "what": "Requirements check closure",
+      "result": "First fresh-worker answer found 2 items (FR-007 at risk, FR-012 missing); FR-007 closed with a new passing test, FR-012 closed by mtm-verification.md and mtm-mcp.json"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "EditDetailsAsync holds one output-root writer lock for the whole edit and resolves and loads the manifest before the rename engine runs, calling Service_WorkflowScreenshotWorkflowRename.Rename under that lock instead of RenameAsync.",
+      "why": "The double-lock flow could misreport a locked or missing manifest as UnownedTarget and let a session start between the rename and the metadata save; one lock keeps a refused rename, session, busy folder or unreadable manifest from applying any part of the edit.",
+      "rejected": "Keeping the RenameAsync call with an under-lock recheck, or applying notes and completion before the rename.",
+      "by": "agent",
+      "at": "2026-12-31T18:29:49.786Z"
+    },
+    {
+      "decision": "Completed records both endedAtUtc and workflowCompletedAtUtc with ??= from the injected clock, In progress clears both, Incomplete clears completion and sets endedAtUtc with ??=, and a null completion leaves status and both dates untouched.",
+      "why": "FR-004 and acceptance 2.1 to 2.6 pin these transitions and require keeping an already recorded date; the current Completed branch sets only the completion date.",
+      "rejected": "Copying the screenshot session MarkWorkflowCompleted which sets only the completion time, or overwriting existing dates.",
+      "by": "agent",
+      "at": "2026-12-31T18:29:49.786Z"
+    },
+    {
+      "decision": "Service_WorkflowScreenshotManifestStore.Save deletes its temporary file when the write or replace throws, then rethrows the original exception.",
+      "why": "A readable but locked manifest must fail with SaveFailed, leave the folder byte-identical and leave no .tmp file; today File.Move leaves the temporary file behind.",
+      "rejected": "File.Replace or a uniquely named temporary file, both of which still need the cleanup.",
+      "by": "agent",
+      "at": "2026-12-31T18:29:49.786Z"
+    },
+    {
+      "decision": "For a combined display name edit, resolve the owned folder and load the manifest, mapping read failures to ManifestUnreadable and a missing manifest to ManifestMissing, before the rename engine runs.",
+      "why": "The spec edge cases require unreadable JSON or a locked manifest to fail as ManifestUnreadable and a legacy folder as ManifestMissing even when a rename is requested, while the rename ownership check reports UnownedTarget.",
+      "rejected": "Letting rename fail first with UnownedTarget, or writing the manifest before the rename.",
+      "by": "agent",
+      "at": "2026-12-31T18:29:49.786Z"
+    },
+    {
+      "decision": "No rule in the rename engine changes; TargetExists for exact or case-insensitive collisions and the case-only rename allowance stay as they are.",
+      "why": "FR-009, FR-011 and the non-goals keep the rename rules unchanged and the engine owns journaling, staging and rollback.",
+      "rejected": "Reimplementing name collision checks in the details edit.",
+      "by": "agent",
+      "at": "2026-12-31T18:29:49.786Z"
+    },
+    {
+      "decision": "Notes are trimmed when they have text and cleared to null when missing, empty or whitespace only.",
+      "why": "FR-002 and the edge case treat spaces and line breaks as an empty notes field.",
+      "rejected": "Storing an empty string as a second empty representation.",
+      "by": "agent",
+      "at": "2026-12-31T18:29:49.786Z"
+    },
+    {
+      "decision": "A hand-set status writes only manifest Notes, Completion, WorkflowCompletedAtUtc and EndedAtUtc; capture mode stays read-only, and steps, video metadata and every other file keep their exact bytes.",
+      "why": "FR-003 and FR-006 keep manual completion as metadata and never touch captured or review evidence; tests compare a hash inventory excluding the manifest.",
+      "rejected": "Reusing session completion methods, which would also rewrite activity log timestamps.",
+      "by": "agent",
+      "at": "2026-12-31T18:29:49.786Z"
+    },
+    {
+      "decision": "The 10-details view is recorded as the Core integration contract with the exact dialog copy in data-model.md and verification evidence; no contracts file or dialog code is written and the host service signature stays unchanged.",
+      "why": "FR-012 records 10-details as the integration contract for the Edit details dialog owned by the management UI card, and the design-document dispatch found no new or changed public interface.",
+      "rejected": "Adding a new UI-facing result type or the management dialog in this card.",
+      "by": "agent",
+      "at": "2026-12-31T18:29:49.786Z"
+    },
+    {
+      "decision": "Add the C05 tests to Service_WorkflowScreenshotWorkflowCommandsTests and one save-cleanup test to Service_WorkflowScreenshotManifestTests, reusing TempDirectory, TestTimeProvider, CreateScreenshotWorkflow and HashInventory with FileShare.None and FileShare.Read lock patterns.",
+      "why": "The constitution requires focused xUnit with FluentAssertions tests named after the pinned service, an injected clock and an owned temporary root; the suite already has these helpers and lock patterns.",
+      "rejected": "A new test class duplicating the workflow factories and hash helper.",
+      "by": "agent",
+      "at": "2026-12-31T18:29:49.786Z"
+    },
+    {
+      "decision": "A combined new-display-name draft on a readable-but-locked manifest returns the rename engine RenameFailed, not SaveFailed; SaveFailed covers the metadata save path",
+      "why": "FR-008 and data-model.md return a refused rename own code unchanged and the rename runs before the metadata save; the new test proves the folder stays byte-identical with no temp file and the same draft succeeds after release",
+      "rejected": "Remapping a refused rename to SaveFailed, which would hide the actual cause and contradict T009",
+      "by": "agent",
+      "at": "2026-12-31T18:56:05.639Z"
+    },
+    {
+      "decision": "Kept the temp-file cleanup inline in Service_WorkflowScreenshotManifestStore.Save",
+      "why": "Task T002 pins the cleanup in Save and a shared helper would edit five other services outside this card two-file scope",
+      "rejected": "Extracting one shared atomic temp-write helper for the manifest store and the five other services",
+      "by": "agent",
+      "at": "2026-12-31T18:56:05.639Z"
+    }
+  ],
+  "approach": "EditDetailsAsync validates the new name, takes one output-root writer lock, resolves and loads the manifest (ManifestUnreadable or ManifestMissing before any rename), runs a changed display name through the existing rename engine, reloads the renamed manifest, applies notes and completion transitions with the injected clock, and saves through a manifest store that deletes its temporary file on failure. Tests in the existing service test classes cover every transition, evidence hashes for screenshot and video, locked manifests with retry and duplicate-target refusal, and the 10-details view is recorded as the Core integration contract.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Added the manifest-store save-cleanup reproduction test; observed red with the temporary file left beside the locked manifest",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotManifestTests.cs"
+      ]
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Manifest store Save deletes its temporary file on failure and rethrows the original exception; manifest tests green",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotManifestStore.cs"
+      ]
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Added the C05.01 edit-details tests (rename plus trimmed notes, blank notes, unchanged name, case-only rename, invalid name, video mode); 7 EditDetails tests pass against today's command",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ]
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "EditDetailsAsync now validates the requested name, takes one output-root writer lock, recovers journals, runs the rename engine under that lock and treats an unchanged name as no rename; 56 focused tests pass",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs"
+      ]
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Added the C05.02 completion-transition tests with the fixed clock; observed red: Completed left EndedAtUtc null",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ]
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Completed now records the end date alongside the completion date from the injected clock; 13 EditDetails tests pass",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs"
+      ]
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Added the C05.04 locked-manifest, locked-sidecar, legacy/malformed and duplicate-target tests; observed red on ManifestUnreadable and the pre-rename manifest checks",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ]
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Added the C05.03 evidence-invariant tests for screenshot and video workflows across every completion transition and an empty notes field; 15 EditDetails tests pass",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs"
+      ]
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "EditDetailsAsync now resolves and loads the manifest before the rename engine and maps read failures to ManifestUnreadable and a missing manifest to ManifestMissing; 20 EditDetails tests pass",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs"
+      ]
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Updated the narrative Edit details bullet and validated with focused, full suite, Release x64 build, layout and local CI gate; all green",
+      "files": [
+        "Workflow_Screenshots_Spec.md",
+        "specs/014-edit-details-timestamps/mtm-verification.md"
+      ],
+      "wave": "T010-T011"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Updated the narrative Edit details bullet and validated with focused, full suite, Release x64 build, layout and local CI gate; all green",
+      "files": [
+        "Workflow_Screenshots_Spec.md",
+        "specs/014-edit-details-timestamps/mtm-verification.md"
+      ],
+      "wave": "T010-T011"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Wrote mtm-verification.md with the check-to-test map, the 10-details Core integration contract and the four gate lines, and mtm-mcp.json with all five server dispositions for C05",
+      "files": [
+        "specs/014-edit-details-timestamps/mtm-verification.md",
+        "specs/014-edit-details-timestamps/mtm-mcp.json"
+      ]
+    }
+  },
+  "risk": {
+    "tier": "normal",
+    "computed": "normal",
+    "reasons": [
+      "6 files changed"
+    ]
+  },
+  "concerns": [
+    {
+      "note": "The manifest store temp-write cleanup duplicates the idiom in five other services (reviewer Low); accepted to keep this card two-file scope",
+      "step": "implement"
+    },
+    {
+      "note": "The tdd extension tdd-profile.md and tdd/test-list.md are absent in this repository; TDD evidence is recorded in mtm-verification.md",
+      "step": "implement"
+    },
+    {
+      "note": "To write down: Workflow_Screenshots_Spec.md Edit details bullet says a save of a locked manifest fails with SaveFailed; per FR-007 an exclusively locked manifest is refused as ManifestUnreadable, a readable-but-locked manifest whose draft also renames returns the rename engine RenameFailed, and SaveFailed covers only the metadata save path",
+      "step": "converge",
+      "kind": "note"
+    }
+  ],
+  "last_action": "Closed tasks T001-T012, wrote mtm-verification.md and mtm-mcp.json, and closed the implement step",
+  "requirements_check": {
+    "ran": "worker",
+    "found": 2
+  },
+  "least_sure": "The readable-but-locked manifest with a new display name returns RenameFailed rather than SaveFailed; the boundary between FR-007 and FR-008 is recorded as a decision and a test rather than a code change",
+  "convergeStartedAt": "2026-12-31T18:56:29.975Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-31T18:56:30.116Z",
+      "by": "extension",
+      "finishedAt": "2026-12-31T19:00:37.661Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

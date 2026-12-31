@@ -517,6 +517,24 @@ public sealed class Service_WorkflowScreenshotWorkflowCommandsTests
         return inventory;
     }
 
+    private static Dictionary<string, string> HashInventoryWithoutManifest(string directory, string manifestFileName)
+    {
+        var inventory = HashInventory(directory);
+        inventory.Remove(manifestFileName);
+        return inventory;
+    }
+
+    private static string ManifestFingerprintWithoutEditableFields(string manifestPath)
+    {
+        var node = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(manifestPath))!.AsObject();
+        foreach (var editable in new[] { "notes", "completion", "endedAtUtc", "workflowCompletedAtUtc" })
+        {
+            node.Remove(editable);
+        }
+
+        return node.ToJsonString();
+    }
+
     private static void SeedFullSidecarSet(string repoRoot, string name)
     {
         var directory = Path.Combine(repoRoot, "docs", "Tutorial Screenshots", name);
@@ -2116,5 +2134,760 @@ public sealed class Service_WorkflowScreenshotWorkflowCommandsTests
             edited.Success.Should().BeFalse();
             edited.ErrorCode.Should().Be("ManifestUnreadable");
         }
+    }
+
+    private static string ReadCompletionToken(string manifestPath)
+    {
+        using var document = JsonDocument.Parse(File.ReadAllText(manifestPath));
+        return document.RootElement.GetProperty("completion").GetString()!;
+    }
+
+    [Fact]
+    public async Task EditDetails_ShouldRenameThroughTheTransactionalRename_AndStoreTrimmedNotes()
+    {
+        using var temp = new TempDirectory();
+        var oldDirectory = CreateScreenshotWorkflow(temp.Path, "Details Rename", steps: 2);
+        var outputRoot = Path.Combine(temp.Path, "docs", "Tutorial Screenshots");
+        var before = HashInventory(oldDirectory);
+        var store = new Service_WorkflowScreenshotManifestStore();
+
+        var result = await CreateCommands().EditDetailsAsync(
+            temp.Path,
+            null,
+            "Details Rename",
+            "  Renamed Details  ",
+            "  Two-line\r\nnote  ",
+            null,
+            () => false);
+
+        result.Success.Should().BeTrue();
+        result.WorkflowName.Should().Be("Renamed Details");
+        Directory.Exists(oldDirectory).Should().BeFalse();
+        var newDirectory = Path.Combine(outputRoot, "Renamed Details");
+        Directory.EnumerateDirectories(outputRoot).Select(Path.GetFileName)
+            .Should().ContainSingle().Which.Should().Be("Renamed Details");
+        File.Exists(Path.Combine(outputRoot, ".mtm-rename.journal.json")).Should().BeFalse();
+        var manifest = store.Load(Path.Combine(newDirectory, "Renamed Details.json"))!;
+        manifest.WorkflowName.Should().Be("Renamed Details");
+        manifest.Notes.Should().Be("Two-line\r\nnote");
+        manifest.CaptureMode.Should().Be(Enum_WorkflowScreenshotCaptureMode.Screenshots);
+        manifest.Steps.Select(step => step.FileName).Should().Equal("Renamed Details-001.png", "Renamed Details-002.png");
+        var after = HashInventory(newDirectory);
+        after["raw/Renamed Details-001.png"].Should().Be(before["raw/Details Rename-001.png"]);
+        after["annotated/Renamed Details-002.png"].Should().Be(before["annotated/Details Rename-002.png"]);
+    }
+
+    [Fact]
+    public async Task EditDetails_ShouldClearNotes_WhenNotesAreBlankOrWhitespace()
+    {
+        using var temp = new TempDirectory();
+        var directory = CreateScreenshotWorkflow(temp.Path, "Notes Flow");
+        var manifestPath = Path.Combine(directory, "Notes Flow.json");
+        var store = new Service_WorkflowScreenshotManifestStore();
+        var commands = CreateCommands();
+
+        foreach (var blank in new[] { null, "", "   ", " \r\n\t\n " })
+        {
+            var seeded = store.Load(manifestPath)!;
+            seeded.Notes = "Seeded note";
+            store.Save(manifestPath, seeded);
+
+            var result = await commands.EditDetailsAsync(temp.Path, null, "Notes Flow", null, blank, null, () => false);
+
+            result.Success.Should().BeTrue();
+            store.Load(manifestPath)!.Notes.Should().BeNull($"\"{blank ?? "null"}\" clears the notes");
+        }
+    }
+
+    [Fact]
+    public async Task EditDetails_ShouldSaveOtherFieldsWithoutRenaming_WhenDisplayNameIsEmptyOrUnchanged()
+    {
+        using var temp = new TempDirectory();
+        var directory = CreateScreenshotWorkflow(temp.Path, "Keep Name Flow");
+        var manifestPath = Path.Combine(directory, "Keep Name Flow.json");
+        var outputRoot = Path.Combine(temp.Path, "docs", "Tutorial Screenshots");
+        var store = new Service_WorkflowScreenshotManifestStore();
+        var commands = CreateCommands();
+        var before = HashInventory(directory)["raw/Keep Name Flow-001.png"];
+
+        var unchangedNames = new[] { null, "", "   ", "Keep Name Flow", "  Keep Name Flow  " };
+        for (var index = 0; index < unchangedNames.Length; index++)
+        {
+            var unchanged = unchangedNames[index];
+            var expected = $"Notes {index}";
+
+            var result = await commands.EditDetailsAsync(temp.Path, null, "Keep Name Flow", unchanged, expected, null, () => false);
+
+            result.Success.Should().BeTrue($"\"{unchanged ?? "null"}\" is no rename");
+            result.ErrorCode.Should().BeEmpty();
+            result.WorkflowName.Should().Be("Keep Name Flow");
+            Directory.EnumerateDirectories(outputRoot).Select(Path.GetFileName)
+                .Should().ContainSingle().Which.Should().Be("Keep Name Flow");
+            store.Load(manifestPath)!.Notes.Should().Be(expected);
+            HashInventory(directory)["raw/Keep Name Flow-001.png"].Should().Be(before);
+        }
+    }
+
+    [Fact]
+    public async Task EditDetails_ShouldAllowCaseOnlyDisplayNameChange()
+    {
+        using var temp = new TempDirectory();
+        var outputRoot = Path.Combine(temp.Path, "docs", "Tutorial Screenshots");
+        CreateScreenshotWorkflow(temp.Path, "Case Details");
+
+        var result = await CreateCommands().EditDetailsAsync(
+            temp.Path, null, "Case Details", "CASE DETAILS", "Case note", null, () => false);
+
+        result.Success.Should().BeTrue();
+        result.WorkflowName.Should().Be("CASE DETAILS");
+        Directory.EnumerateDirectories(outputRoot).Select(Path.GetFileName)
+            .Should().ContainSingle().Which.Should().Be("CASE DETAILS");
+        var manifest = new Service_WorkflowScreenshotManifestStore()
+            .Load(Path.Combine(outputRoot, "CASE DETAILS", "CASE DETAILS.json"))!;
+        manifest.WorkflowName.Should().Be("CASE DETAILS");
+        manifest.Notes.Should().Be("Case note");
+    }
+
+    [Fact]
+    public async Task EditDetails_ShouldRefuseInvalidNewName_WithoutChangingAnything()
+    {
+        using var temp = new TempDirectory();
+        var directory = CreateScreenshotWorkflow(temp.Path, "Invalid Target");
+        var manifestPath = Path.Combine(directory, "Invalid Target.json");
+        var store = new Service_WorkflowScreenshotManifestStore();
+        var seeded = store.Load(manifestPath)!;
+        seeded.Notes = "Original note";
+        store.Save(manifestPath, seeded);
+        var before = HashInventory(directory);
+        var commands = CreateCommands();
+
+        foreach (var bad in new[] { "bad/name", "bad\\name", "CON", "Name.", "../outside" })
+        {
+            var result = await commands.EditDetailsAsync(
+                temp.Path,
+                null,
+                "Invalid Target",
+                bad,
+                "Changed note",
+                Enum_WorkflowScreenshotWorkflowCompletion.Completed,
+                () => false);
+
+            result.Success.Should().BeFalse($"\"{bad}\" is not a valid workflow name");
+            result.ErrorCode.Should().Be("InvalidName");
+            HashInventory(directory).Should().Equal(before);
+        }
+
+        Directory.EnumerateDirectories(Path.Combine(temp.Path, "docs", "Tutorial Screenshots")).Select(Path.GetFileName)
+            .Should().ContainSingle().Which.Should().Be("Invalid Target");
+    }
+
+    [Fact]
+    public async Task EditDetails_ShouldKeepVideoCaptureModeFileAndMetadata()
+    {
+        using var temp = new TempDirectory();
+        var paths = new Service_WorkflowScreenshotWorkspace().GetPaths(temp.Path, "Video Details");
+        CreateVideoWorkflow(temp.Path, "Video Details");
+        var videoBytes = new byte[] { 0x10, 0x20, 0x30, 0x40 };
+        File.WriteAllBytes(paths.VideoFilePath, videoBytes);
+        var store = new Service_WorkflowScreenshotManifestStore();
+        var before = store.Load(paths.ManifestFilePath)!.Video!;
+
+        var result = await CreateCommands().EditDetailsAsync(
+            temp.Path,
+            null,
+            "Video Details",
+            "Video Details Renamed",
+            "Video note",
+            Enum_WorkflowScreenshotWorkflowCompletion.Completed,
+            () => false);
+
+        result.Success.Should().BeTrue();
+        var movedDirectory = Path.Combine(temp.Path, "docs", "Tutorial Screenshots", "Video Details Renamed");
+        File.ReadAllBytes(Path.Combine(movedDirectory, "Video Details Renamed.mp4")).Should().Equal(videoBytes);
+        var manifestPath = Path.Combine(movedDirectory, "Video Details Renamed.json");
+        var manifest = store.Load(manifestPath)!;
+        manifest.CaptureMode.Should().Be(Enum_WorkflowScreenshotCaptureMode.Video);
+        manifest.Steps.Should().BeEmpty();
+        manifest.Notes.Should().Be("Video note");
+        manifest.Video!.FileName.Should().Be("Video Details Renamed.mp4");
+        manifest.Video.StartedAtUtc.Should().Be(before.StartedAtUtc);
+        manifest.Video.EndedAtUtc.Should().Be(before.EndedAtUtc);
+        manifest.Video.Width.Should().Be(before.Width);
+        manifest.Video.Height.Should().Be(before.Height);
+        manifest.Video.FrameRate.Should().Be(before.FrameRate);
+        manifest.Video.DurationMs.Should().Be(before.DurationMs);
+        using var document = JsonDocument.Parse(File.ReadAllText(manifestPath));
+        document.RootElement.GetProperty("captureMode").GetString().Should().Be("video");
+    }
+
+    private static string SeedDetailsManifest(
+        string repoRoot,
+        string name,
+        Enum_WorkflowScreenshotWorkflowCompletion completion,
+        DateTimeOffset? endedAtUtc,
+        DateTimeOffset? completedAtUtc,
+        string? notes = null)
+    {
+        var directory = CreateScreenshotWorkflow(repoRoot, name);
+        var manifestPath = Path.Combine(directory, $"{name}.json");
+        var store = new Service_WorkflowScreenshotManifestStore();
+        var manifest = store.Load(manifestPath)!;
+        manifest.Completion = completion;
+        manifest.EndedAtUtc = endedAtUtc;
+        manifest.WorkflowCompletedAtUtc = completedAtUtc;
+        manifest.Notes = notes;
+        store.Save(manifestPath, manifest);
+        return manifestPath;
+    }
+
+    [Fact]
+    public async Task EditDetails_ShouldClearBothDates_WhenCompletionIsInProgress()
+    {
+        using var temp = new TempDirectory();
+        var manifestPath = SeedDetailsManifest(
+            temp.Path,
+            "Progress Flow",
+            Enum_WorkflowScreenshotWorkflowCompletion.Completed,
+            Started.AddMinutes(5),
+            Started.AddMinutes(5));
+        var commands = new Service_WorkflowScreenshotWorkflowCommands(
+            timeProvider: new TestTimeProvider { UtcNow = Started.AddHours(7) });
+
+        var result = await commands.EditDetailsAsync(
+            temp.Path, null, "Progress Flow", null, null, Enum_WorkflowScreenshotWorkflowCompletion.InProgress, () => false);
+
+        result.Success.Should().BeTrue();
+        var manifest = new Service_WorkflowScreenshotManifestStore().Load(manifestPath)!;
+        manifest.Completion.Should().Be(Enum_WorkflowScreenshotWorkflowCompletion.InProgress);
+        manifest.EndedAtUtc.Should().BeNull();
+        manifest.WorkflowCompletedAtUtc.Should().BeNull();
+        ReadCompletionToken(manifestPath).Should().Be("InProgress");
+    }
+
+    [Fact]
+    public async Task EditDetails_ShouldRecordBothDatesFromTheClock_WhenCompletionIsCompleted()
+    {
+        using var temp = new TempDirectory();
+        var manifestPath = SeedDetailsManifest(
+            temp.Path, "Complete Flow", Enum_WorkflowScreenshotWorkflowCompletion.InProgress, null, null);
+        var clock = new TestTimeProvider { UtcNow = Started.AddHours(7) };
+        var commands = new Service_WorkflowScreenshotWorkflowCommands(timeProvider: clock);
+
+        var result = await commands.EditDetailsAsync(
+            temp.Path, null, "Complete Flow", null, null, Enum_WorkflowScreenshotWorkflowCompletion.Completed, () => false);
+
+        result.Success.Should().BeTrue();
+        var manifest = new Service_WorkflowScreenshotManifestStore().Load(manifestPath)!;
+        manifest.Completion.Should().Be(Enum_WorkflowScreenshotWorkflowCompletion.Completed);
+        manifest.EndedAtUtc.Should().Be(clock.UtcNow);
+        manifest.WorkflowCompletedAtUtc.Should().Be(clock.UtcNow);
+        ReadCompletionToken(manifestPath).Should().Be("Completed");
+    }
+
+    [Fact]
+    public async Task EditDetails_ShouldKeepEarlierEndDate_AndRecordOnlyTheMissingCompletionDate_WhenCompleted()
+    {
+        using var temp = new TempDirectory();
+        var earlierEnd = Started.AddMinutes(3);
+        var manifestPath = SeedDetailsManifest(
+            temp.Path, "Earlier End Flow", Enum_WorkflowScreenshotWorkflowCompletion.Incomplete, earlierEnd, null);
+        var clock = new TestTimeProvider { UtcNow = Started.AddHours(7) };
+        var commands = new Service_WorkflowScreenshotWorkflowCommands(timeProvider: clock);
+
+        var result = await commands.EditDetailsAsync(
+            temp.Path, null, "Earlier End Flow", null, null, Enum_WorkflowScreenshotWorkflowCompletion.Completed, () => false);
+
+        result.Success.Should().BeTrue();
+        var manifest = new Service_WorkflowScreenshotManifestStore().Load(manifestPath)!;
+        manifest.Completion.Should().Be(Enum_WorkflowScreenshotWorkflowCompletion.Completed);
+        manifest.EndedAtUtc.Should().Be(earlierEnd);
+        manifest.WorkflowCompletedAtUtc.Should().Be(clock.UtcNow);
+    }
+
+    [Fact]
+    public async Task EditDetails_ShouldRecordTheEndDateAndClearCompletion_WhenIncomplete()
+    {
+        using var temp = new TempDirectory();
+        var manifestPath = SeedDetailsManifest(
+            temp.Path,
+            "Incomplete Flow",
+            Enum_WorkflowScreenshotWorkflowCompletion.Completed,
+            null,
+            Started.AddMinutes(4));
+        var clock = new TestTimeProvider { UtcNow = Started.AddHours(7) };
+        var commands = new Service_WorkflowScreenshotWorkflowCommands(timeProvider: clock);
+        var store = new Service_WorkflowScreenshotManifestStore();
+
+        var first = await commands.EditDetailsAsync(
+            temp.Path, null, "Incomplete Flow", null, null, Enum_WorkflowScreenshotWorkflowCompletion.Incomplete, () => false);
+
+        first.Success.Should().BeTrue();
+        var manifest = store.Load(manifestPath)!;
+        manifest.Completion.Should().Be(Enum_WorkflowScreenshotWorkflowCompletion.Incomplete);
+        manifest.EndedAtUtc.Should().Be(clock.UtcNow);
+        manifest.WorkflowCompletedAtUtc.Should().BeNull();
+        ReadCompletionToken(manifestPath).Should().Be("Incomplete");
+
+        var earlierEnd = Started.AddMinutes(2);
+        manifest.Completion = Enum_WorkflowScreenshotWorkflowCompletion.Completed;
+        manifest.EndedAtUtc = earlierEnd;
+        manifest.WorkflowCompletedAtUtc = Started.AddMinutes(4);
+        store.Save(manifestPath, manifest);
+
+        var second = await commands.EditDetailsAsync(
+            temp.Path, null, "Incomplete Flow", null, null, Enum_WorkflowScreenshotWorkflowCompletion.Incomplete, () => false);
+
+        second.Success.Should().BeTrue();
+        manifest = store.Load(manifestPath)!;
+        manifest.EndedAtUtc.Should().Be(earlierEnd);
+        manifest.WorkflowCompletedAtUtc.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task EditDetails_ShouldKeepRecordedDates_WhenCompletedIsSavedAgain()
+    {
+        using var temp = new TempDirectory();
+        var recordedEnd = Started.AddMinutes(5);
+        var recordedCompletion = Started.AddMinutes(6);
+        var manifestPath = SeedDetailsManifest(
+            temp.Path,
+            "Repeat Flow",
+            Enum_WorkflowScreenshotWorkflowCompletion.Completed,
+            recordedEnd,
+            recordedCompletion);
+        var clock = new TestTimeProvider { UtcNow = Started.AddHours(7) };
+        var commands = new Service_WorkflowScreenshotWorkflowCommands(timeProvider: clock);
+
+        var result = await commands.EditDetailsAsync(
+            temp.Path, null, "Repeat Flow", null, "Saved again", Enum_WorkflowScreenshotWorkflowCompletion.Completed, () => false);
+
+        result.Success.Should().BeTrue();
+        var manifest = new Service_WorkflowScreenshotManifestStore().Load(manifestPath)!;
+        manifest.Notes.Should().Be("Saved again");
+        manifest.EndedAtUtc.Should().Be(recordedEnd);
+        manifest.WorkflowCompletedAtUtc.Should().Be(recordedCompletion);
+    }
+
+    [Fact]
+    public async Task EditDetails_ShouldLeaveStatusAndDatesUntouched_WhenCompletionIsNull()
+    {
+        using var temp = new TempDirectory();
+        var recordedEnd = Started.AddMinutes(5);
+        var recordedCompletion = Started.AddMinutes(6);
+        var manifestPath = SeedDetailsManifest(
+            temp.Path,
+            "Notes Only Flow",
+            Enum_WorkflowScreenshotWorkflowCompletion.Completed,
+            recordedEnd,
+            recordedCompletion,
+            "Old note");
+        var clock = new TestTimeProvider { UtcNow = Started.AddHours(7) };
+        var commands = new Service_WorkflowScreenshotWorkflowCommands(timeProvider: clock);
+
+        var result = await commands.EditDetailsAsync(
+            temp.Path, null, "Notes Only Flow", null, "New note", null, () => false);
+
+        result.Success.Should().BeTrue();
+        var manifest = new Service_WorkflowScreenshotManifestStore().Load(manifestPath)!;
+        manifest.Notes.Should().Be("New note");
+        manifest.Completion.Should().Be(Enum_WorkflowScreenshotWorkflowCompletion.Completed);
+        manifest.EndedAtUtc.Should().Be(recordedEnd);
+        manifest.WorkflowCompletedAtUtc.Should().Be(recordedCompletion);
+        ReadCompletionToken(manifestPath).Should().Be("Completed");
+    }
+
+    private static void CreateVideoDetailsWorkflow(string repoRoot, string name)
+    {
+        CreateVideoWorkflow(repoRoot, name);
+        var paths = new Service_WorkflowScreenshotWorkspace().GetPaths(repoRoot, name);
+        File.WriteAllBytes(paths.VideoFilePath, [0x10, 0x20, 0x30, 0x40]);
+        File.WriteAllText(paths.ControlsFilePath, "{\"schemaVersion\":2,\"controls\":{}}");
+        File.WriteAllText(
+            paths.ActivityLogFilePath,
+            JsonSerializer.Serialize(
+                new Model_WorkflowScreenshotActivityLog
+                {
+                    WorkflowName = name,
+                    AppName = "TestApp",
+                    StartedAtUtc = Started,
+                    Events = [],
+                },
+                WorkflowScreenshotJson.Options));
+    }
+
+    private static async Task AssertDetailsEditTouchesOnlyManifestMetadataAsync(
+        TempDirectory temp,
+        string name,
+        string manifestPath,
+        Enum_WorkflowScreenshotCaptureMode expectedMode,
+        int expectedStepCount,
+        int expectedVideoCount)
+    {
+        var store = new Service_WorkflowScreenshotManifestStore();
+        var directory = Path.GetDirectoryName(manifestPath)!;
+        var manifestFileName = Path.GetFileName(manifestPath);
+        var before = HashInventoryWithoutManifest(directory, manifestFileName);
+        var beforeFingerprint = ManifestFingerprintWithoutEditableFields(manifestPath);
+        var beforeManifest = store.Load(manifestPath)!;
+        var beforeVideo = beforeManifest.Video is { } seededVideo
+            ? JsonSerializer.Serialize(seededVideo, WorkflowScreenshotJson.Options)
+            : null;
+        var clock = new TestTimeProvider { UtcNow = Started.AddHours(7) };
+        var commands = new Service_WorkflowScreenshotWorkflowCommands(timeProvider: clock);
+        var transitions = new (Enum_WorkflowScreenshotWorkflowCompletion? Completion, string? Notes, Enum_WorkflowScreenshotWorkflowCompletion ExpectedStatus)[]
+        {
+            (Enum_WorkflowScreenshotWorkflowCompletion.Completed, "Completed transition", Enum_WorkflowScreenshotWorkflowCompletion.Completed),
+            (Enum_WorkflowScreenshotWorkflowCompletion.Incomplete, "", Enum_WorkflowScreenshotWorkflowCompletion.Incomplete),
+            (Enum_WorkflowScreenshotWorkflowCompletion.Completed, null, Enum_WorkflowScreenshotWorkflowCompletion.Completed),
+            (Enum_WorkflowScreenshotWorkflowCompletion.InProgress, "   ", Enum_WorkflowScreenshotWorkflowCompletion.InProgress),
+            (Enum_WorkflowScreenshotWorkflowCompletion.Incomplete, "Incomplete note", Enum_WorkflowScreenshotWorkflowCompletion.Incomplete),
+            (Enum_WorkflowScreenshotWorkflowCompletion.InProgress, null, Enum_WorkflowScreenshotWorkflowCompletion.InProgress),
+            (null, "", Enum_WorkflowScreenshotWorkflowCompletion.InProgress),
+        };
+
+        foreach (var (completion, notes, expectedStatus) in transitions)
+        {
+            clock.Advance(TimeSpan.FromMinutes(1));
+            var expectedNotes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
+
+            var result = await commands.EditDetailsAsync(temp.Path, null, name, null, notes, completion, () => false);
+
+            result.Success.Should().BeTrue($"saving {completion?.ToString() ?? "null"} with notes \"{notes ?? "null"}\" must succeed");
+            HashInventoryWithoutManifest(directory, manifestFileName).Should().Equal(before);
+            ManifestFingerprintWithoutEditableFields(manifestPath).Should().Be(beforeFingerprint);
+            var manifest = store.Load(manifestPath)!;
+            manifest.Steps.Should().HaveCount(expectedStepCount);
+            manifest.Steps.Select(step => (step.StepNumber, step.FileName, step.StepName, step.CapturedAtUtc))
+                .Should().Equal(beforeManifest.Steps.Select(step => (step.StepNumber, step.FileName, step.StepName, step.CapturedAtUtc)));
+            var afterVideo = manifest.Video is { } afterVideoMetadata
+                ? JsonSerializer.Serialize(afterVideoMetadata, WorkflowScreenshotJson.Options)
+                : null;
+            afterVideo.Should().Be(beforeVideo);
+            manifest.Notes.Should().Be(expectedNotes);
+            manifest.Completion.Should().Be(expectedStatus);
+
+            var listed = commands.List(temp.Path, null).Workflows.Single(workflow => workflow.Name == name);
+            listed.Notes.Should().Be(expectedNotes);
+            listed.Completion.Should().Be(expectedStatus);
+            listed.CaptureMode.Should().Be(expectedMode);
+            listed.StepCount.Should().Be(expectedStepCount);
+            listed.VideoCount.Should().Be(expectedVideoCount);
+        }
+    }
+
+    [Fact]
+    public async Task EditDetails_ShouldLeaveCapturedEvidenceByteIdentical_AcrossEveryCompletionTransition_ForScreenshotWorkflow()
+    {
+        using var temp = new TempDirectory();
+        const string name = "Evidence Screenshot Flow";
+        var directory = CreateScreenshotWorkflow(temp.Path, name, steps: 2);
+        SeedFullSidecarSet(temp.Path, name);
+        var manifestPath = Path.Combine(directory, $"{name}.json");
+
+        await AssertDetailsEditTouchesOnlyManifestMetadataAsync(
+            temp, name, manifestPath, Enum_WorkflowScreenshotCaptureMode.Screenshots, expectedStepCount: 2, expectedVideoCount: 0);
+    }
+
+    [Fact]
+    public async Task EditDetails_ShouldLeaveCapturedEvidenceByteIdentical_AcrossEveryCompletionTransition_ForVideoWorkflow()
+    {
+        using var temp = new TempDirectory();
+        const string name = "Evidence Video Flow";
+        CreateVideoDetailsWorkflow(temp.Path, name);
+        var manifestPath = Path.Combine(temp.Path, "docs", "Tutorial Screenshots", name, $"{name}.json");
+
+        await AssertDetailsEditTouchesOnlyManifestMetadataAsync(
+            temp, name, manifestPath, Enum_WorkflowScreenshotCaptureMode.Video, expectedStepCount: 0, expectedVideoCount: 1);
+    }
+
+    [Fact]
+    public async Task EditDetails_ShouldRefuseExclusivelyLockedManifest_AsManifestUnreadable_EvenWithANewName()
+    {
+        using var temp = new TempDirectory();
+        const string name = "Exclusive Details";
+        var directory = CreateScreenshotWorkflow(temp.Path, name);
+        var outputRoot = Path.Combine(temp.Path, "docs", "Tutorial Screenshots");
+        var manifestPath = Path.Combine(directory, $"{name}.json");
+        var before = HashInventory(directory);
+        var commands = CreateCommands();
+
+        Model_WorkflowScreenshotManagementResult result;
+        using (new FileStream(manifestPath, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            result = await commands.EditDetailsAsync(
+                temp.Path,
+                null,
+                name,
+                "Renamed Exclusive Details",
+                "Locked note",
+                Enum_WorkflowScreenshotWorkflowCompletion.Completed,
+                () => false);
+        }
+
+        result.Success.Should().BeFalse();
+        result.ErrorCode.Should().Be("ManifestUnreadable");
+        HashInventory(directory).Should().Equal(before);
+        File.Exists(manifestPath + ".tmp").Should().BeFalse();
+        Directory.EnumerateDirectories(outputRoot).Select(Path.GetFileName).Should().Equal(name);
+        Directory.EnumerateFiles(outputRoot).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task EditDetails_ShouldRefuseReadableLockedManifest_AsSaveFailed_WithNoTemporaryFile_AndSucceedAfterRelease()
+    {
+        using var temp = new TempDirectory();
+        const string name = "Readable Locked Details";
+        var directory = CreateScreenshotWorkflow(temp.Path, name);
+        var manifestPath = Path.Combine(directory, $"{name}.json");
+        var store = new Service_WorkflowScreenshotManifestStore();
+        var before = HashInventory(directory);
+        var clock = new TestTimeProvider { UtcNow = Started.AddHours(7) };
+        var commands = new Service_WorkflowScreenshotWorkflowCommands(timeProvider: clock);
+
+        using (new FileStream(manifestPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            var locked = await commands.EditDetailsAsync(
+                temp.Path,
+                null,
+                name,
+                null,
+                "Locked note",
+                Enum_WorkflowScreenshotWorkflowCompletion.Completed,
+                () => false);
+
+            locked.Success.Should().BeFalse();
+            locked.ErrorCode.Should().Be("SaveFailed");
+            HashInventory(directory).Should().Equal(before);
+            File.Exists(manifestPath + ".tmp").Should().BeFalse();
+        }
+
+        var retry = await commands.EditDetailsAsync(
+            temp.Path,
+            null,
+            name,
+            null,
+            "Locked note",
+            Enum_WorkflowScreenshotWorkflowCompletion.Completed,
+            () => false);
+
+        retry.Success.Should().BeTrue();
+        var manifest = store.Load(manifestPath)!;
+        manifest.Notes.Should().Be("Locked note");
+        manifest.Completion.Should().Be(Enum_WorkflowScreenshotWorkflowCompletion.Completed);
+        manifest.EndedAtUtc.Should().Be(clock.UtcNow);
+        manifest.WorkflowCompletedAtUtc.Should().Be(clock.UtcNow);
+        File.Exists(manifestPath + ".tmp").Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task EditDetails_ShouldRefuseReadableLockedManifestWithANewName_AsRenameFailed_AndSucceedAfterRelease()
+    {
+        using var temp = new TempDirectory();
+        const string name = "Readable Rename Locked Details";
+        var directory = CreateScreenshotWorkflow(temp.Path, name);
+        var outputRoot = Path.Combine(temp.Path, "docs", "Tutorial Screenshots");
+        var manifestPath = Path.Combine(directory, $"{name}.json");
+        var store = new Service_WorkflowScreenshotManifestStore();
+        var before = HashInventory(directory);
+        var clock = new TestTimeProvider { UtcNow = Started.AddHours(7) };
+        var commands = new Service_WorkflowScreenshotWorkflowCommands(timeProvider: clock);
+
+        using (new FileStream(manifestPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            var locked = await commands.EditDetailsAsync(
+                temp.Path,
+                null,
+                name,
+                "Renamed Readable Locked Details",
+                "Locked note",
+                Enum_WorkflowScreenshotWorkflowCompletion.Completed,
+                () => false);
+
+            locked.Success.Should().BeFalse();
+            locked.ErrorCode.Should().Be("RenameFailed");
+            HashInventory(directory).Should().Equal(before);
+            File.Exists(manifestPath + ".tmp").Should().BeFalse();
+            Directory.EnumerateDirectories(outputRoot).Select(Path.GetFileName).Should().Equal(name);
+            Directory.EnumerateFiles(outputRoot).Should().BeEmpty();
+        }
+
+        var retry = await commands.EditDetailsAsync(
+            temp.Path,
+            null,
+            name,
+            "Renamed Readable Locked Details",
+            "Locked note",
+            Enum_WorkflowScreenshotWorkflowCompletion.Completed,
+            () => false);
+
+        retry.Success.Should().BeTrue();
+        retry.WorkflowName.Should().Be("Renamed Readable Locked Details");
+        var manifest = store.Load(
+            Path.Combine(outputRoot, "Renamed Readable Locked Details", "Renamed Readable Locked Details.json"))!;
+        manifest.Notes.Should().Be("Locked note");
+        manifest.Completion.Should().Be(Enum_WorkflowScreenshotWorkflowCompletion.Completed);
+        manifest.EndedAtUtc.Should().Be(clock.UtcNow);
+        manifest.WorkflowCompletedAtUtc.Should().Be(clock.UtcNow);
+    }
+
+    [Fact]
+    public async Task EditDetails_ShouldReturnRenameFailed_AndApplyNothing_WhenTheRenameIsRefusedByALockedSidecar()
+    {
+        using var temp = new TempDirectory();
+        const string name = "Sidecar Locked Details";
+        var directory = CreateScreenshotWorkflow(temp.Path, name, steps: 2);
+        SeedFullSidecarSet(temp.Path, name);
+        var outputRoot = Path.Combine(temp.Path, "docs", "Tutorial Screenshots");
+        var manifestPath = Path.Combine(directory, $"{name}.json");
+        var reviewPath = Path.Combine(directory, $"{name}.review.json");
+        var store = new Service_WorkflowScreenshotManifestStore();
+        var before = HashInventory(directory);
+        var seededNotes = store.Load(manifestPath)!.Notes;
+        var clock = new TestTimeProvider { UtcNow = Started.AddHours(7) };
+        var commands = new Service_WorkflowScreenshotWorkflowCommands(timeProvider: clock);
+
+        Model_WorkflowScreenshotManagementResult result;
+        using (new FileStream(reviewPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            result = await commands.EditDetailsAsync(
+                temp.Path,
+                null,
+                name,
+                "Renamed Sidecar Details",
+                "Renamed note",
+                Enum_WorkflowScreenshotWorkflowCompletion.Completed,
+                () => false);
+        }
+
+        result.Success.Should().BeFalse();
+        result.ErrorCode.Should().Be("RenameFailed");
+        HashInventory(directory).Should().Equal(before);
+        Directory.EnumerateDirectories(outputRoot).Select(Path.GetFileName).Should().Equal(name);
+        Directory.EnumerateFiles(outputRoot).Should().BeEmpty();
+        var manifest = store.Load(manifestPath)!;
+        manifest.WorkflowName.Should().Be(name);
+        manifest.Notes.Should().Be(seededNotes);
+        manifest.Completion.Should().Be(Enum_WorkflowScreenshotWorkflowCompletion.InProgress);
+        manifest.EndedAtUtc.Should().BeNull();
+        manifest.WorkflowCompletedAtUtc.Should().BeNull();
+
+        var retry = await commands.EditDetailsAsync(
+            temp.Path,
+            null,
+            name,
+            "Renamed Sidecar Details",
+            "Renamed note",
+            Enum_WorkflowScreenshotWorkflowCompletion.Completed,
+            () => false);
+
+        retry.Success.Should().BeTrue();
+        retry.WorkflowName.Should().Be("Renamed Sidecar Details");
+        var renamedManifest = store.Load(
+            Path.Combine(outputRoot, "Renamed Sidecar Details", "Renamed Sidecar Details.json"))!;
+        renamedManifest.Notes.Should().Be("Renamed note");
+        renamedManifest.Completion.Should().Be(Enum_WorkflowScreenshotWorkflowCompletion.Completed);
+        renamedManifest.EndedAtUtc.Should().Be(clock.UtcNow);
+        renamedManifest.WorkflowCompletedAtUtc.Should().Be(clock.UtcNow);
+    }
+
+    [Fact]
+    public async Task EditDetails_ShouldRefuseLegacyAndMalformedManifests_BeforeAnyRename_WithNothingWritten()
+    {
+        using var temp = new TempDirectory();
+        var outputRoot = Path.Combine(temp.Path, "docs", "Tutorial Screenshots");
+        var legacy = Path.Combine(outputRoot, "Legacy Details");
+        Directory.CreateDirectory(Path.Combine(legacy, "raw"));
+        File.WriteAllBytes(Path.Combine(legacy, "raw", "Legacy Details-001.png"), [1, 2, 3]);
+        var malformed = Path.Combine(outputRoot, "Malformed Details");
+        Directory.CreateDirectory(malformed);
+        var malformedPath = Path.Combine(malformed, "Malformed Details.json");
+        File.WriteAllText(malformedPath, "{ not valid json");
+        var legacyBefore = HashInventory(legacy);
+        var malformedBefore = HashInventory(malformed);
+        var commands = CreateCommands();
+
+        var legacyRename = await commands.EditDetailsAsync(
+            temp.Path,
+            null,
+            "Legacy Details",
+            "Renamed Legacy Details",
+            "Legacy note",
+            Enum_WorkflowScreenshotWorkflowCompletion.Completed,
+            () => false);
+        legacyRename.Success.Should().BeFalse();
+        legacyRename.ErrorCode.Should().Be("ManifestMissing");
+        HashInventory(legacy).Should().Equal(legacyBefore);
+
+        var legacyNotesOnly = await commands.EditDetailsAsync(
+            temp.Path, null, "Legacy Details", null, "Legacy note", null, () => false);
+        legacyNotesOnly.Success.Should().BeFalse();
+        legacyNotesOnly.ErrorCode.Should().Be("ManifestMissing");
+        HashInventory(legacy).Should().Equal(legacyBefore);
+
+        var malformedRename = await commands.EditDetailsAsync(
+            temp.Path,
+            null,
+            "Malformed Details",
+            "Renamed Malformed Details",
+            "Malformed note",
+            Enum_WorkflowScreenshotWorkflowCompletion.Completed,
+            () => false);
+        malformedRename.Success.Should().BeFalse();
+        malformedRename.ErrorCode.Should().Be("ManifestUnreadable");
+        HashInventory(malformed).Should().Equal(malformedBefore);
+
+        var malformedNotesOnly = await commands.EditDetailsAsync(
+            temp.Path, null, "Malformed Details", null, "Malformed note", null, () => false);
+        malformedNotesOnly.Success.Should().BeFalse();
+        malformedNotesOnly.ErrorCode.Should().Be("ManifestUnreadable");
+        HashInventory(malformed).Should().Equal(malformedBefore);
+        File.ReadAllText(malformedPath).Should().Be("{ not valid json");
+        Directory.EnumerateDirectories(outputRoot).Select(Path.GetFileName)
+            .Should().BeEquivalentTo("Legacy Details", "Malformed Details");
+        Directory.EnumerateFiles(outputRoot).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task EditDetails_ShouldRefuseDuplicateDisplayNames_ExactlyOrByCase_WithoutChangingEitherWorkflow()
+    {
+        using var temp = new TempDirectory();
+        var outputRoot = Path.Combine(temp.Path, "docs", "Tutorial Screenshots");
+        var source = CreateScreenshotWorkflow(temp.Path, "Duplicate Source");
+        var target = CreateScreenshotWorkflow(temp.Path, "Duplicate Target");
+        var store = new Service_WorkflowScreenshotManifestStore();
+        var sourceManifestPath = Path.Combine(source, "Duplicate Source.json");
+        var seeded = store.Load(sourceManifestPath)!;
+        seeded.Notes = "Source note";
+        store.Save(sourceManifestPath, seeded);
+        var sourceBefore = HashInventory(source);
+        var targetBefore = HashInventory(target);
+        var commands = new Service_WorkflowScreenshotWorkflowCommands(
+            timeProvider: new TestTimeProvider { UtcNow = Started.AddHours(7) });
+
+        foreach (var duplicate in new[] { "Duplicate Target", "DUPLICATE TARGET", "duplicate target" })
+        {
+            var result = await commands.EditDetailsAsync(
+                temp.Path,
+                null,
+                "Duplicate Source",
+                duplicate,
+                "Changed note",
+                Enum_WorkflowScreenshotWorkflowCompletion.Completed,
+                () => false);
+
+            result.Success.Should().BeFalse($"\"{duplicate}\" already belongs to another workflow");
+            result.ErrorCode.Should().Be("TargetExists");
+            HashInventory(source).Should().Equal(sourceBefore);
+            HashInventory(target).Should().Equal(targetBefore);
+            var manifest = store.Load(sourceManifestPath)!;
+            manifest.Notes.Should().Be("Source note");
+            manifest.Completion.Should().Be(Enum_WorkflowScreenshotWorkflowCompletion.InProgress);
+            manifest.EndedAtUtc.Should().BeNull();
+            manifest.WorkflowCompletedAtUtc.Should().BeNull();
+        }
+
+        Directory.EnumerateDirectories(outputRoot).Select(Path.GetFileName)
+            .Should().BeEquivalentTo("Duplicate Source", "Duplicate Target");
+        Directory.EnumerateFiles(outputRoot).Should().BeEmpty();
     }
 }

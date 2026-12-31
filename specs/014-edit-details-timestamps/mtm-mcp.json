@@ -1,0 +1,31 @@
+{
+  "card": "C05",
+  "servers": {
+    "serena": {
+      "status": "unavailable",
+      "reason": "Serena connected and the REPL answered, but lsp.find_symbol for Service_WorkflowScreenshotWorkflowCommands/EditDetailsAsync failed with ValueError: No language servers available in the manager.",
+      "fallback": "Repository search with ripgrep and targeted reads of the Core services, models and tests, then local dotnet build and focused dotnet test runs to confirm the call paths and behaviour.",
+      "result": "Located EditDetailsAsync, TryResolveOwnedTarget, Service_WorkflowScreenshotManifestStore.Save and Service_WorkflowScreenshotWorkflowRename.Rename by search and views, then verified the change through 21 focused EditDetails tests and 317 full Screenshots tests."
+    },
+    "microsoft-learn": {
+      "status": "used",
+      "tool": "microsoft-learn-microsoft_docs_search",
+      "target": "File.Move(String, String, Boolean) overload and exceptions (https://learn.microsoft.com/dotnet/api/system.io.file.move?view=net-11.0)",
+      "result": "The page documents overwrite: true replacing the destination and lists UnauthorizedAccessException when the OS fails to acquire exclusive access to the destination file, matching the observed FileShare.Read save failure and the IOException or UnauthorizedAccessException catch that maps it to SaveFailed."
+    },
+    "context7": {
+      "status": "out-of-scope",
+      "reason": "No third-party library API is added or changed; the change uses only existing .NET BCL types (File, FileStream, JsonSerializer, TimeProvider) and the already pinned xUnit and FluentAssertions test packages."
+    },
+    "winapp": {
+      "status": "out-of-scope",
+      "reason": "This is a Core-only card: no management window or Edit details dialog exists in this repository, the change touches no XAML, view model or code-behind, and the 10-details view is recorded in mtm-verification.md as the Core integration contract for card C08."
+    },
+    "sonarqube": {
+      "status": "unavailable",
+      "reason": "The SonarQube MCP client failed to initialize: Docker is installed but not reachable on npipe dockerDesktopLinuxEngine, the local container health check on localhost:9000 failed, and no project key is configured for this repository.",
+      "fallback": "Local verification: Release x64 build with 0 warnings and 0 errors, 21 focused EditDetails tests, 317 full Screenshots tests, 89 Wayfinding tests, one independent read-only review and the local CI gate eng/verify-ci.ps1.",
+      "result": "No SonarQube rule findings could be read for the touched files; no clean scan is claimed and the local build, tests, review and gate stand in its place."
+    }
+  }
+}

@@ -164,8 +164,12 @@ except where a change below says otherwise.
   workflow is disabled in this version (see **Assumptions**).
 - **Edit details:** edits the workflow display name (same rules as **Rename**), an optional
   free-text `notes` field on the manifest, and the completion status
-  (`inProgress` / `completed` / `incomplete`) with the corresponding timestamps maintained. Capture
-  mode is shown read-only.
+  (`inProgress` / `completed` / `incomplete`). Capture mode is shown read-only. Completion status
+  governs the timestamps from the service clock: In progress clears both `endedAtUtc` and
+  `workflowCompletedAtUtc`; Completed records both when missing; Incomplete records `endedAtUtc`
+  when missing and clears `workflowCompletedAtUtc`. Saving the same status again, or saving only
+  the notes, keeps every recorded date. A save of a locked manifest fails with `SaveFailed` and
+  leaves the manifest unchanged with no temporary file left beside it.
 - **Open review** opens the workflow in `Window_WorkflowScreenshots_Review` for screenshot
   workflows. **Open folder** opens the workflow folder in File Explorer.
 

@@ -509,23 +509,11 @@ public sealed class Service_WorkflowScreenshotWorkflowCommands
             return Model_WorkflowScreenshotManagementResult.Fail("InvalidName", nameError);
         }
 
-        var effectiveName = normalized;
+        var normalizedNew = normalized;
         if (!string.IsNullOrWhiteSpace(newName)
-            && !string.Equals(newName.Trim(), normalized, StringComparison.Ordinal))
+            && !Helper_WorkflowScreenshotName.TryNormalize(newName, out normalizedNew, out var newNameError))
         {
-            var rename = await RenameAsync(
-                repoRoot,
-                outputFolderRelativePath,
-                normalized,
-                newName.Trim(),
-                isSessionActive,
-                cancellationToken).ConfigureAwait(false);
-            if (!rename.Success)
-            {
-                return rename;
-            }
-
-            effectiveName = rename.WorkflowName ?? newName.Trim();
+            return Model_WorkflowScreenshotManagementResult.Fail("InvalidName", newNameError);
         }
 
         if (isSessionActive?.Invoke() == true)
@@ -550,33 +538,63 @@ public sealed class Service_WorkflowScreenshotWorkflowCommands
 
         using (gate)
         {
+            if (isSessionActive?.Invoke() == true)
+            {
+                return Model_WorkflowScreenshotManagementResult.Fail(
+                    "SessionActive",
+                    "A capture or recording session is active. Stop it before managing workflows.");
+            }
+
             var deletionRecovery = _deletion.Recover(outputRoot);
             if (!deletionRecovery.Success)
             {
                 return MapDeletionResult(deletionRecovery);
             }
 
-            if (!TryResolveOwnedTarget(outputRoot, effectiveName, forDestructiveWrite: false, out var directory, out var targetError))
+            var renameRecovery = _rename.Recover(outputRoot);
+            if (!renameRecovery.Success)
+            {
+                return renameRecovery;
+            }
+
+            var stepRecovery = _stepEditor.Recover(outputRoot);
+            if (!stepRecovery.Success)
+            {
+                return stepRecovery;
+            }
+
+            if (!TryResolveOwnedTarget(outputRoot, normalized, forDestructiveWrite: false, out var directory, out var targetError))
             {
                 return Model_WorkflowScreenshotManagementResult.Fail("UnownedTarget", targetError);
             }
 
+            var effectiveName = normalized;
             var manifestPath = Path.Combine(directory, Helper_WorkflowScreenshotName.GetManifestFileName(effectiveName));
-            Model_WorkflowScreenshotManifest? manifest;
-            try
+            if (!TryLoadDetailsManifest(manifestPath, out var manifest, out var loadFailure))
             {
-                manifest = _manifestStore.Load(manifestPath);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
-            {
-                return Model_WorkflowScreenshotManagementResult.Fail("ManifestUnreadable", ex.Message);
+                return loadFailure;
             }
 
-            if (manifest is null)
+            if (!string.Equals(normalizedNew, normalized, StringComparison.Ordinal))
             {
-                return Model_WorkflowScreenshotManagementResult.Fail(
-                    "ManifestMissing",
-                    "This legacy workflow has no manifest, so its details cannot be edited.");
+                var rename = _rename.Rename(outputRoot, directory, normalized, normalizedNew);
+                if (!rename.Success)
+                {
+                    return rename;
+                }
+
+                effectiveName = rename.WorkflowName ?? normalizedNew;
+                if (!TryResolveOwnedTarget(outputRoot, effectiveName, forDestructiveWrite: false, out var renamedDirectory, out var renamedError))
+                {
+                    return Model_WorkflowScreenshotManagementResult.Fail("UnownedTarget", renamedError);
+                }
+
+                directory = renamedDirectory;
+                manifestPath = Path.Combine(directory, Helper_WorkflowScreenshotName.GetManifestFileName(effectiveName));
+                if (!TryLoadDetailsManifest(manifestPath, out manifest, out loadFailure))
+                {
+                    return loadFailure;
+                }
             }
 
             manifest.Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
@@ -588,6 +606,7 @@ public sealed class Service_WorkflowScreenshotWorkflowCommands
                 {
                     case Enum_WorkflowScreenshotWorkflowCompletion.Completed:
                         manifest.WorkflowCompletedAtUtc ??= now;
+                        manifest.EndedAtUtc ??= now;
                         break;
                     case Enum_WorkflowScreenshotWorkflowCompletion.InProgress:
                         manifest.WorkflowCompletedAtUtc = null;
@@ -801,6 +820,36 @@ public sealed class Service_WorkflowScreenshotWorkflowCommands
         }
 
         directory = candidate;
+        return true;
+    }
+
+    private bool TryLoadDetailsManifest(
+        string manifestPath,
+        out Model_WorkflowScreenshotManifest manifest,
+        out Model_WorkflowScreenshotManagementResult failure)
+    {
+        manifest = null!;
+        failure = Model_WorkflowScreenshotManagementResult.Ok();
+        Model_WorkflowScreenshotManifest? loaded;
+        try
+        {
+            loaded = _manifestStore.Load(manifestPath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            failure = Model_WorkflowScreenshotManagementResult.Fail("ManifestUnreadable", ex.Message);
+            return false;
+        }
+
+        if (loaded is null)
+        {
+            failure = Model_WorkflowScreenshotManagementResult.Fail(
+                "ManifestMissing",
+                "This legacy workflow has no manifest, so its details cannot be edited.");
+            return false;
+        }
+
+        manifest = loaded;
         return true;
     }
 }

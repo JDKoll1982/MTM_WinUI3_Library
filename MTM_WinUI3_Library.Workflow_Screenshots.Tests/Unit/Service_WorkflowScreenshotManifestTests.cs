@@ -147,6 +147,49 @@ public sealed class Service_WorkflowScreenshotManifestTests
     }
 
     [Fact]
+    public void Save_should_leave_no_temporary_file_when_the_manifest_cannot_be_replaced()
+    {
+        using var temp = new TempDirectory();
+        var path = temp.Combine("Locked Flow.json");
+        var store = new Service_WorkflowScreenshotManifestStore();
+        store.Save(
+            path,
+            new Model_WorkflowScreenshotManifest
+            {
+                WorkflowName = "Locked Flow",
+                AppName = "Synthetic Capture Laboratory",
+                StartedAtUtc = Started,
+                RepoRoot = temp.Path,
+                OutputFolderRelativePath = "captures",
+                Notes = "Original note",
+            });
+        var originalBytes = File.ReadAllBytes(path);
+        var updated = store.Load(path)!;
+        updated.Notes = "Updated note";
+        updated.Completion = Enum_WorkflowScreenshotWorkflowCompletion.Completed;
+        updated.EndedAtUtc = Ended;
+        updated.WorkflowCompletedAtUtc = Ended;
+
+        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            var failure = Record.Exception(() => store.Save(path, updated));
+            (failure is IOException or UnauthorizedAccessException).Should().BeTrue(
+                "a manifest held open for reading cannot be replaced");
+            File.ReadAllBytes(path).Should().Equal(originalBytes);
+            File.Exists(path + ".tmp").Should().BeFalse();
+        }
+
+        store.Save(path, updated);
+
+        var reloaded = store.Load(path)!;
+        reloaded.Notes.Should().Be("Updated note");
+        reloaded.Completion.Should().Be(Enum_WorkflowScreenshotWorkflowCompletion.Completed);
+        reloaded.EndedAtUtc.Should().Be(Ended);
+        reloaded.WorkflowCompletedAtUtc.Should().Be(Ended);
+        File.Exists(path + ".tmp").Should().BeFalse();
+    }
+
+    [Fact]
     public void Load_should_read_v1_fixture_as_screenshots_and_upgrade_only_on_explicit_save()
     {
         using var temp = new TempDirectory();
