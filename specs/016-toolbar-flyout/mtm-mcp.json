@@ -1,0 +1,33 @@
+{
+  "card": "C07",
+  "servers": {
+    "serena": {
+      "status": "used",
+      "tool": "serena-initial_instructions, serena-serena_repl",
+      "target": "MTM_WinUI3_Library session 03a26981 (csharp language server); s.lsp.find_symbol on Controls/WorkflowScreenshotTitleBarButton.xaml.cs and s.lsp.find_referencing_symbols on Services/Service_WorkflowScreenshotManagementCommands.cs after the edits",
+      "result": "Serena reported the active project MTM_WinUI3_Library with the csharp language server active; find_symbol returned WorkflowScreenshotTitleBarButton (class at 0-based lines 10-483) with its new members UpdateContextMenu, CreateContextFlyout, OnMenuOpening, OnMenuClosed, BuildMenuItem, OnMenuItemClick, RenameWorkflowAsync, EditStepsAsync, EditDetailsAsync, DeleteWorkflowAsync, ShowResultAsync and ShowMessageAsync; find_referencing_symbols on Service_WorkflowScreenshotManagementCommands returned 18 references in WorkflowScreenshotTitleBarButton.xaml.cs, ServiceCollectionExtensions.AddWorkflowScreenshots and Service_WorkflowScreenshotManagementCommandsTests.cs, confirming the control and DI registration consume the new command layer."
+    },
+    "microsoft-learn": {
+      "status": "used",
+      "tool": "microsoft-learn-microsoft_docs_search",
+      "target": "Windows App SDK Menu flyout and menu bar (learn.microsoft.com/windows/apps/develop/ui/controls/menus) and FlyoutBase.Opening / UIElement.ContextFlyout pages used in the plan step",
+      "result": "The Menu flyout and menu bar page confirms a MenuFlyoutItem responds to the Click event or Command property and that Enter or Space performs the item's default action while Right opens a submenu and Esc closes it; the plan-step pages confirmed FlyoutBase.Opening is EventHandler<object> with no cancel argument and that a UIElement.ContextFlyout is opened by right-click, the context-menu key and Shift+F10, which is why the control detaches ContextFlyout during a session and maps items to MenuFlyoutItem/MenuFlyoutSubItem."
+    },
+    "context7": {
+      "status": "out-of-scope",
+      "reason": "No third-party library API is added or changed by this feature: the menu projection, command layer, Explorer helper and control use only existing .NET 10 BCL types and the already pinned Windows App SDK 2.7.0, xUnit 2.9.3 and FluentAssertions 8.10.0 packages, so no Context7 library lookup applies."
+    },
+    "winapp": {
+      "status": "used",
+      "tool": "winapp-launch_app, winapp-get_snapshot, winapp-find_elements, winapp-right_click_element, winapp-click_element, winapp-press_key, winapp-press_key_combo, winapp-get_focused_element, winapp-take_screenshot_optimized, winapp-restore_window, winapp-close_app",
+      "target": "Built MTM_WinUI3_Library.Workflow_Screenshots.TestHost (PID 38032, PID 31376, PID 18532) with synthetic workflows Add container, Print Single Rack Label, Receive material and Record rack under the per-launch temporary captures root; views 03-toolbar-menu at 1240x820 and 620x760",
+      "result": "Snapshot and find_elements showed the button [Button] id=WorkflowScreenshotButton name=Workflow screenshots and, on right-click, APPS and Shift+F10, the popup with MenuItem Existing workflows and Manage workflows, the sorted Actions for <workflow> submenus, the seven commands with names such as Resume capture, Print Single Rack Label, and Record rack with Resume capture, Open review and Edit steps reported [DISABLED]; during an active capture session no popup opened; Escape and the cancelled Rename and not-available dialogs returned focus to WorkflowScreenshotButton. Blocker recorded: winapp-press_key RETURN and SPACE did not activate WinUI items even on the focused Button, so Enter activation used the local keybd_event VK_RETURN fallback; video recording sessions cannot be started from this TestHost."
+    },
+    "sonarqube": {
+      "status": "unavailable",
+      "reason": "Docker is installed but not reachable on npipe:////./pipe/dockerDesktopLinuxEngine; local container health check on localhost:9000 failed; no project key configured.",
+      "fallback": "Local verification: Release x64 solution build with 0 warnings and 0 errors, 36 WinUI facade tests (34 new), 335 Workflow Screenshots tests, independent read-only review of the diff, manual read of every new file for analyzers and naming, and the local CI gate pwsh -NoProfile -File eng/verify-ci.ps1 (exit 0).",
+      "result": "No SonarQube rule findings could be read for the touched files and no clean scan is claimed; the local build, tests, review and local CI gate stand in place of the connected scan."
+    }
+  }
+}

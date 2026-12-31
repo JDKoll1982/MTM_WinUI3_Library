@@ -62,7 +62,15 @@ except where a change below says otherwise.
       folder (`docs/Tutorial Screenshots` by default), sorted by name. Each workflow entry opens
       its own submenu with the actions **Resume capture**, **Open review**, **Rename…**,
       **Edit steps…**, **Edit details…**, **Delete…**, and **Open folder**.
-    - A **Manage workflows…** command that opens the workflow management window.
+    - A **Manage workflows…** command that calls the shared service's management entry point; until
+      the management window exists that entry point reports that workflow management is not
+      available yet instead of failing silently.
+- The context menu and the workflow management window share one management command layer over the
+  shared workflow screenshot service. Each command receives the workflow's stable name, and the
+  layer rechecks the active-session interlock immediately before it dispatches.
+- **Open folder** verifies at dispatch time that the folder exists, is an owned workflow folder
+  directly inside the resolved output root, and is not itself a linked folder; File Explorer
+  opens only when that verification succeeds.
 
 #### Workflow management window
 

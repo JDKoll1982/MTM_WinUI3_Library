@@ -35,6 +35,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Service_WorkflowScreenshotWindowHooks>();
         services.AddSingleton<Service_WorkflowScreenshotUiObserver>();
         services.AddSingleton<IService_WorkflowScreenshotService, Service_WorkflowScreenshots>();
+        services.AddSingleton<Service_WorkflowScreenshotManagementCommands>();
 
         services.AddTransient<ViewModel_WorkflowScreenshots_Settings>();
         services.AddTransient<View_WorkflowScreenshots_Settings>();

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Reflection;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -6,6 +7,7 @@ using MTM_WinUI3_Library.Workflow_Screenshots.Core.Contracts;
 using MTM_WinUI3_Library.Workflow_Screenshots.Core.Helpers;
 using MTM_WinUI3_Library.Workflow_Screenshots.Core.Models;
 using MTM_WinUI3_Library.Workflow_Screenshots.Core.Services;
+using MTM_WinUI3_Library.Workflow_Screenshots.Helpers;
 using MTM_WinUI3_Library.Workflow_Screenshots.ViewModels;
 using MTM_WinUI3_Library.Workflow_Screenshots.Windows;
 using Windows.Graphics;
@@ -32,6 +34,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     private readonly Model_WorkflowScreenshotLibraryOptions _options;
     private readonly Service_WorkflowScreenshotWindowTracker _windowTracker;
     private readonly Service_WorkflowScreenshotWorkflowCommands _workflowCommands;
+    private readonly Action<string> _openFolder;
     private Service_WorkflowScreenshotSemanticCapture? _semanticCapture;
     private Window_WorkflowScreenshots_Review? _reviewWindow;
     private readonly SemaphoreSlim _captureGate = new(1, 1);
@@ -64,7 +67,8 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         IService_WorkflowScreenshotImageDiff imageDiff,
         Service_WorkflowScreenshotWindowHooks hooks,
         Service_WorkflowScreenshotUiObserver uiObserver,
-        Model_WorkflowScreenshotLibraryOptions options)
+        Model_WorkflowScreenshotLibraryOptions options,
+        Action<string>? openFolder = null)
     {
         _settingsStore = settingsStore ?? throw new ArgumentNullException(nameof(settingsStore));
         _workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
@@ -76,6 +80,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         _options = options ?? throw new ArgumentNullException(nameof(options));
         _windowTracker = new Service_WorkflowScreenshotWindowTracker(_imageDiff);
         _workflowCommands = new Service_WorkflowScreenshotWorkflowCommands(_workspace);
+        _openFolder = openFolder ?? Helper_WorkflowScreenshotExplorer.OpenFolder;
 
         _settings = _settingsStore.Load();
         _settings.Normalize();
@@ -341,6 +346,45 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
 
         return Model_WorkflowScreenshotManagementResult.Ok(workflowName);
     }
+
+    public async Task<Model_WorkflowScreenshotManagementResult> OpenWorkflowFolderAsync(string workflowName)
+    {
+        if (!TryResolveRepoRoot(out var repoRoot, out var failure))
+        {
+            return failure;
+        }
+
+        var validation = await _workflowCommands.ValidateReadOperationAsync(
+            repoRoot,
+            _settings.OutputFolderRelativePath,
+            workflowName,
+            () => IsManagementBusy).ConfigureAwait(true);
+        if (!validation.Result.Success || validation.Directory is null)
+        {
+            return validation.Result;
+        }
+
+        if (!Directory.Exists(validation.Directory))
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail(
+                "TargetMissing",
+                $"The workflow \"{validation.Result.WorkflowName}\" was not found.");
+        }
+
+        try
+        {
+            _openFolder(validation.Directory);
+        }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or IOException)
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail("OperationFailed", ex.Message);
+        }
+
+        return Model_WorkflowScreenshotManagementResult.Ok(validation.Result.WorkflowName);
+    }
+
+    public Model_WorkflowScreenshotManagementResult OpenManagementWindow() =>
+        Model_WorkflowScreenshotManagementResult.Fail("NotAvailable", "Workflow management is not available yet.");
 
     private bool TryResolveRepoRoot(out string repoRoot, out Model_WorkflowScreenshotManagementResult failure)
     {

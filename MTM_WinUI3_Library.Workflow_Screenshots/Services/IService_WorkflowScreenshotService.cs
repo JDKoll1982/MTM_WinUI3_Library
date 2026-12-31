@@ -123,4 +123,17 @@ public interface IService_WorkflowScreenshotService
 
     /// <summary>Opens the review window for a screenshot workflow.</summary>
     Task<Model_WorkflowScreenshotManagementResult> OpenReviewAsync(string workflowName);
+
+    /// <summary>
+    /// Opens File Explorer at the folder of an existing owned workflow inside the resolved output
+    /// root, verified at dispatch time; returns the refusal unchanged and opens nothing when the
+    /// verification fails.
+    /// </summary>
+    Task<Model_WorkflowScreenshotManagementResult> OpenWorkflowFolderAsync(string workflowName);
+
+    /// <summary>
+    /// Opens (or activates) the workflow management window. Until that window exists the result is
+    /// a <c>NotAvailable</c> refusal so callers never fail silently.
+    /// </summary>
+    Model_WorkflowScreenshotManagementResult OpenManagementWindow();
 }
