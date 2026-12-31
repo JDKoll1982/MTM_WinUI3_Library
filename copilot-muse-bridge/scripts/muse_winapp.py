@@ -49,6 +49,10 @@ class WinAppMcpError(RuntimeError):
     pass
 
 
+class TypedMessageNotQueuedError(WinAppMcpError):
+    pass
+
+
 class WinAppMcpClient:
     """Small stdlib JSON-RPC stdio client for the winapp MCP server."""
 
@@ -258,6 +262,76 @@ def snapshot_status(client: WinAppMcpClient, app_id: str) -> str:
     return status
 
 
+def wait_input_idle_optional(client: WinAppMcpClient, app_id: str) -> str:
+    try:
+        result = client.call("wait_for_input_idle", {"appId": app_id, "timeoutMs": 5000})
+    except WinAppMcpError as exc:
+        return f"skipped: {exc}"
+    if output_error(result):
+        return f"skipped: {result}"
+    return result
+
+
+def read_message_edit_text(
+    client: WinAppMcpClient, app_id: str, expected: str
+) -> str:
+    output = client.call(
+        "read_element",
+        {"appId": app_id, "name": "Message", "controlType": "Edit"},
+    )
+    if output_error(output):
+        raise WinAppMcpError(f"Typed text verification failed: {output}")
+    lines = [line.rstrip("\r") for line in output.splitlines()]
+    state = " | ".join(lines[:12])[:700]
+    if not any(line.strip() == "ControlType: Edit" for line in lines):
+        raise WinAppMcpError(
+            "Typed text verification failed: read_element did not return the Message Edit. "
+            f"Exact element state: {state}"
+        )
+    text_lines = [line[len("Text: ") :] for line in lines if line.startswith("Text: ")]
+    if not text_lines:
+        raise WinAppMcpError(
+            "Typed text verification failed: the Message Edit exposes no Text value. "
+            f"Exact element state: {state}"
+        )
+    actual = text_lines[0]
+    if actual.strip() != expected.strip():
+        raise WinAppMcpError(
+            "Typed text verification failed: the Message Edit text does not match the typed prompt "
+            f"(expected {len(expected)} chars, observed {len(actual)} chars, observed text={actual[:160]!r}). "
+            f"Exact element state: {state}"
+        )
+    return actual
+
+
+def type_verify_and_queue(
+    client: WinAppMcpClient,
+    app_id: str,
+    payload: str,
+    combo: list[str],
+) -> dict[str, Any]:
+    focused = client.call("get_focused_element")
+    typed = False
+    try:
+        typed_result = client.call(
+            "type_text",
+            {"appId": app_id, "text": payload, "name": "Message"},
+        )
+        require_tool_ok("type_text", typed_result)
+        typed = True
+        read_message_edit_text(client, app_id, payload)
+        combo_result = client.call("press_key_combo", {"keys": combo})
+        require_tool_ok("press_key_combo", combo_result)
+        return {
+            "focused": focused,
+            "comboResult": combo_result,
+        }
+    except (WinAppMcpError, BridgeError) as exc:
+        if typed:
+            raise TypedMessageNotQueuedError(f"Typed the message but did not queue it: {exc}") from exc
+        raise
+
+
 def find_approval_candidates(
     client: WinAppMcpClient, app_id: str, labels: set[str]
 ) -> list[dict[str, Any]]:
@@ -424,7 +498,6 @@ def command_send(args: argparse.Namespace) -> int:
 
     client = WinAppMcpClient(args.timeout)
     action_started = False
-    typed = False
     try:
         client.start()
         window = find_muse_window(client, args.window_title)
@@ -432,13 +505,7 @@ def command_send(args: argparse.Namespace) -> int:
         status = snapshot_status(client, app_id)
         action_started = True
         restore = require_tool_ok("restore_window", client.call("restore_window", {"appId": app_id}))
-        require_tool_ok(
-            "wait_for_input_idle",
-            client.call(
-                "wait_for_input_idle",
-                {"appId": app_id, "timeoutMs": 5000},
-            ),
-        )
+        input_idle = wait_input_idle_optional(client, app_id)
         require_tool_ok(
             "wait_for_element",
             client.call(
@@ -463,23 +530,12 @@ def command_send(args: argparse.Namespace) -> int:
                 },
             ),
         )
-        focused = client.call("get_focused_element")
-        if "[Edit]" not in focused or 'Name="Message"' not in focused:
-            raise WinAppMcpError(
-                f"Refusing to type: focused element is not Muse's Message Edit ({focused})."
-            )
-        typed_result = client.call(
-            "type_text",
-            {"appId": app_id, "text": payload, "name": "Message"},
-        )
-        require_tool_ok("type_text", typed_result)
-        typed = True
-        combo_result = client.call("press_key_combo", {"keys": combo})
-        require_tool_ok("press_key_combo", combo_result)
+        send_result = type_verify_and_queue(client, app_id, payload, combo)
         result = {
             "dryRun": False,
             "executed": True,
             "typed": True,
+            "typedTextVerified": True,
             "queuedWithAltEnter": combo == ["ALT", "RETURN"],
             "window": window,
             "appId": app_id,
@@ -488,14 +544,14 @@ def command_send(args: argparse.Namespace) -> int:
             "project": project,
             "charCount": len(payload),
             "restore": restore,
+            "inputIdle": input_idle,
             "clicked": clicked,
-            "focused": focused,
+            "focused": send_result["focused"],
             "commitCombo": combo,
         }
         return emit(result, args.json)
     except (WinAppMcpError, BridgeError) as exc:
-        detail = f"Typed the message but did not queue it: {exc}" if typed else str(exc)
-        print(f"ERROR: {detail}", file=sys.stderr)
+        print(f"ERROR: {exc}", file=sys.stderr)
         return 2
     finally:
         if action_started:
@@ -524,10 +580,7 @@ def command_watch_approvals(args: argparse.Namespace) -> int:
         if not dry_run:
             action_started = True
             require_tool_ok("restore_window", client.call("restore_window", {"appId": app_id}))
-            require_tool_ok(
-                "wait_for_input_idle",
-                client.call("wait_for_input_idle", {"appId": app_id, "timeoutMs": 5000}),
-            )
+            wait_input_idle_optional(client, app_id)
         deadline = time.monotonic() + timeout
         while True:
             candidates = find_approval_candidates(client, app_id, labels)

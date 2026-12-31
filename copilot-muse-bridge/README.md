@@ -117,21 +117,22 @@ Verified on 2026-12-31 by starting `winapp-mcp` 2.0.0 from the repository root o
 | `attach_to_pid({"pid": 24624})` | Returned `app_24624` (the app id for later calls). |
 | `check_session_status({"appId": "app_24624"})` | Returned `SessionLocked: False`, `WindowMinimized: False`, status `Window is visible and session is active. All operations available.` |
 | `restore_window({"appId": "app_24624"})` | Brings Muse to foreground; needed before Chromium accessibility content is reliably visible. |
-| `wait_for_input_idle({"appId": ..., "timeoutMs": 5000})` | Waits for the window to accept input. |
+| `wait_for_input_idle({"appId": ..., "timeoutMs": 5000})` | Optional/best-effort; Muse returned `ERROR: The method or operation is not implemented`, which the bridge records as skipped without aborting. |
 | `find_elements({"appId": ..., "controlType": "Edit", "maxResults": 100})` | Observed `[Edit] name="Message"` in Muse's `Hatch` Chromium content. The UIA tree can be empty while Muse is background; restore/focus first. |
 | `find_elements({"appId": ..., "controlType": "Button", "maxResults": 300})` | Lists button names for read-only inspection; the watcher does not cap matching at 300. |
 | `find_all_elements({"appId": ..., "name": "<label>", "controlType": "Button"})` | Approval watcher searches every allowlisted label without the `find_elements` result cap, then clicks only exact, enabled button names. |
 | `wait_for_element({"appId": ..., "name": "Message", "controlType": "Edit", "timeoutMs": 5000})` | Waits for the Muse message editor before clicking. |
 | `click_element({"appId": ..., "controlType": "Edit", "name": "Message", "index": -1})` | Focuses the Message edit bar. |
-| `get_focused_element({})` | Must report `[Edit] ... Name="Message"` before typing; the bridge refuses to type otherwise. |
+| `get_focused_element({})` | Diagnostic only. For Muse Chromium, `[Pane] ... Class="Microsoft.UI.Content.DesktopChildSiteBridge"` is expected after clicking the Message Edit; it is recorded, not treated as failure. |
 | `type_text({"appId": ..., "text": "<flattened text>", "name": "Message"})` | Types/sets the flattened prompt into the Muse Message edit. |
-| `press_key_combo({"keys": ["ALT", "RETURN"]})` | Default `--commit-combo ALT+RETURN`; queues the prompt instead of interrupting. Server schema examples: `['CONTROL','KEY_S']`, `['ALT','F4']`; `press_key` lists `RETURN` as the Return key name. |
+| `read_element({"appId": ..., "name": "Message", "controlType": "Edit"})` | Must report `ControlType: Edit` and a matching `Text:` value after `type_text`; if verification fails, the bridge does not press the commit combo and reports the exact element state. |
+| `press_key_combo({"keys": ["ALT", "RETURN"]})` | Default `--commit-combo ALT+RETURN`; called only after the typed-text verification passes, to queue the prompt instead of interrupting. Server schema examples: `['CONTROL','KEY_S']`, `['ALT','F4']`; `press_key` lists `RETURN` as the Return key name. |
 | `click_element({"appId": ..., "controlType": "Button", "name": "Accept", "index": -1})` | Approval watcher click for an exact allowlisted label; `invoke_element` with the same args is the fallback only when click returns an error. |
 | `release_all({})` | Called after an executed send/click to release any held modifier/mouse state. |
 | `take_screenshot({"appId": ..., "outputPath": "C:\\...\\muse.png"})` | Read-only visual inspection; never save production/private content in the repository. |
 | `get_snapshot({"appId": ..., "maxDepth": 8})` | Read-only tree inspection. `list_windows({"appId": ...})` errored for Muse (`AutomationId` property not supported); use `list_desktop_windows` plus `attach_to_pid` instead. |
 
-The Muse app was observed as a WinUI-hosted `Hatch` Chromium window. It may expose multiple/hidden Chromium edit controls and accessibility can lag; the send script therefore waits for the named Message Edit, clicks it, checks `get_focused_element`, and aborts before `type_text` if focus is not the Message edit. `send --dry-run` does **not** launch the MCP server or touch the UI; `watch-approvals --dry-run` performs one read-only button scan.
+The Muse app was observed as a WinUI-hosted `Hatch` Chromium window. It may expose multiple/hidden Chromium edit controls and accessibility can lag; the send script therefore restores the window, waits for the named Message Edit, clicks it, types, then verifies via `read_element` that the Message Edit's `Text:` contains the typed prompt before pressing `ALT+RETURN`. If text verification fails, it does not press Enter and reports the exact element state. `send --dry-run` does **not** launch the MCP server or touch the UI; `watch-approvals --dry-run` performs one read-only button scan.
 
 ## Usage: live UI send
 

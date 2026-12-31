@@ -331,6 +331,47 @@ class WinAppDryRunTests(unittest.TestCase):
         )
         self.assertEqual([item["name"] for item in candidates], ["Accept"])
 
+    def test_pane_focus_is_expected_and_verified_text_queues(self) -> None:
+        class FakeClient:
+            def __init__(self, observed_text: str) -> None:
+                self.calls: list[str] = []
+                self.observed_text = observed_text
+
+            def call(self, tool: str, arguments: dict[str, object] | None = None) -> str:
+                self.calls.append(tool)
+                if tool == "get_focused_element":
+                    return (
+                        '[Pane] AutomationId="" Name="" '
+                        'Class="Microsoft.UI.Content.DesktopChildSiteBridge"'
+                    )
+                if tool == "type_text":
+                    return 'Set text to "Hello Muse" in [Edit] "Message"'
+                if tool == "read_element":
+                    return (
+                        "ControlType: Edit\n"
+                        "AutomationId: \n"
+                        "Name: Message\n"
+                        "IsEnabled: True\n"
+                        "IsOffscreen: False\n"
+                        f"Text: {self.observed_text}\n"
+                    )
+                if tool == "press_key_combo":
+                    return "Pressed combo: ALT+RETURN"
+                raise AssertionError(f"Unexpected tool call: {tool}")
+
+        good = FakeClient("Hello Muse")
+        result = muse_winapp.type_verify_and_queue(good, "app_test", "Hello Muse", ["ALT", "RETURN"])
+        self.assertIn("DesktopChildSiteBridge", result["focused"])
+        self.assertEqual(
+            good.calls, ["get_focused_element", "type_text", "read_element", "press_key_combo"]
+        )
+
+        mismatch = FakeClient("Different text")
+        with self.assertRaises(muse_winapp.TypedMessageNotQueuedError) as raised:
+            muse_winapp.type_verify_and_queue(mismatch, "app_test", "Hello Muse", ["ALT", "RETURN"])
+        self.assertIn("Typed text verification failed", str(raised.exception))
+        self.assertNotIn("press_key_combo", mismatch.calls)
+
 
 if __name__ == "__main__":
     unittest.main()
