@@ -1,0 +1,9 @@
+# Tool routing and environment — MTM_WinUI3_Library
+
+- Full inventory/versions/fallbacks: `docs/agent-environment.md`. Workspace `.mcp.json`: `serena`, `microsoft-learn`, `context7`, `winapp`. User-level Copilot MCP has only `sonarqube`; user VS Code mcp is empty; there is no `.vscode/mcp.json`.
+- `serena`: first choice for symbol navigation/references/rename impact before grep, plus project memories. `.serena/project.yml` currently has `language_servers: []`, so semantic LSP is unavailable; fallback is `mtm-local.csharp-xaml-graph`, C# Dev Kit and targeted `rg`.
+- `microsoft-learn`: before guessing WinUI 3/Windows App SDK/.NET APIs or behavior. `context7`: version-accurate docs for Mapsui, SkiaSharp, FluentAssertions, xUnit and other third-party packages (resolve id first; record pinned version).
+- `winapp`: native UI verification against the synthetic TestHosts (UIA, controls, screenshots, geometry) before claiming UI works; if `launch_app` fails on unpackaged exe use `Start-Process` + `attach_to_pid`. Never claim UI success without evidence.
+- `sonarqube`: check changed files with SonarQube for IDE / user-level MCP before closeout; currently no `MTM_WinUI3_Library` project was found on the server (record unavailable/unbound; never claim clean scan).
+- `Todo Tree`: scan touched areas for TODO/FIXME/HACK/XXX before closeout (`rg` fallback). `MSBuild Binlog Analyzer`: use for slow/mysterious failing builds; capture with `dotnet build ... -bl:artifactsinlogsuild.binlog`, fallback `-v:diag`.
+- Workspace VS Code settings (John preference): `editor.formatOnSave=true`, `editor.rulers=[120]`, excludes for bin/obj/artifacts/TestResults/.run; `.vscode/extensions.json` lists recommended extensions. Do not modify user settings or extension/MCP core files.

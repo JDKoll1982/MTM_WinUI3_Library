@@ -1,5 +1,23 @@
 {
     "dotnet.defaultSolution": "MTM_WinUI3_Library.Workflow_Screenshots.slnx",
+    "editor.formatOnSave": true,
+    "editor.rulers": [120],
+    "files.exclude": {
+        "**/bin": true,
+        "**/obj": true,
+        "**/artifacts": true,
+        "**/TestResults": true,
+        "**/.run": true
+    },
+    "search.exclude": {
+        "**/bin": true,
+        "**/obj": true,
+        "**/artifacts": true,
+        "**/TestResults": true,
+        "**/.run": true,
+        "**/*.binlog": true,
+        "**/specs/**/.trace.jsonl": true
+    },
     "speckit.specDirectories": [
         "specs"
     ],

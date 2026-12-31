@@ -1,0 +1,14 @@
+{
+    "recommendations": [
+        "ms-dotnettools.csdevkit",
+        "ms-dotnettools.csharp",
+        "alfredoperez.speckit-companion",
+        "sonarsource.sonarlint-vscode",
+        "gruntfuggly.todo-tree",
+        "ms-dotnettools.msbuild-binlog-analyzer",
+        "ms-vscode.powershell",
+        "ms-python.python",
+        "mtm-local.csharp-xaml-graph",
+        "danlambiase.lmstudio-copilot-provider"
+    ]
+}
