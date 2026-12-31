@@ -31,7 +31,9 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     private readonly Service_WorkflowScreenshotInputHooks _inputHooks = new();
     private readonly Model_WorkflowScreenshotLibraryOptions _options;
     private readonly Service_WorkflowScreenshotWindowTracker _windowTracker;
+    private readonly Service_WorkflowScreenshotWorkflowCommands _workflowCommands;
     private Service_WorkflowScreenshotSemanticCapture? _semanticCapture;
+    private Window_WorkflowScreenshots_Review? _reviewWindow;
     private readonly SemaphoreSlim _captureGate = new(1, 1);
     private readonly object _debounceSync = new();
     private readonly HashSet<IntPtr> _pendingAutoCaptureWindows = new();
@@ -73,6 +75,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         _uiObserver = uiObserver ?? throw new ArgumentNullException(nameof(uiObserver));
         _options = options ?? throw new ArgumentNullException(nameof(options));
         _windowTracker = new Service_WorkflowScreenshotWindowTracker(_imageDiff);
+        _workflowCommands = new Service_WorkflowScreenshotWorkflowCommands(_workspace);
 
         _settings = _settingsStore.Load();
         _settings.Normalize();
@@ -154,6 +157,210 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             AppContext.BaseDirectory,
             Environment.CurrentDirectory);
 
+    private bool IsManagementBusy =>
+        _session.IsActive || _hasPendingWorkflowCompletion || _initialCapturePending;
+
+    public Model_WorkflowScreenshotWorkflowListResult ListWorkflows()
+    {
+        var resolution = ResolveRepoRoot();
+        if (!resolution.IsResolved || resolution.RepoRoot is null)
+        {
+            return new Model_WorkflowScreenshotWorkflowListResult
+            {
+                Diagnostics = new List<string> { resolution.Detail },
+            };
+        }
+
+        return _workflowCommands.List(resolution.RepoRoot, _settings.OutputFolderRelativePath);
+    }
+
+    public async Task<Model_WorkflowScreenshotManagementResult> ResumeWorkflowAsync(string workflowName)
+    {
+        if (!TryResolveRepoRoot(out var repoRoot, out var failure))
+        {
+            return failure;
+        }
+
+        var validation = await _workflowCommands.ValidateResumeAsync(
+            repoRoot,
+            _settings.OutputFolderRelativePath,
+            workflowName,
+            () => IsManagementBusy).ConfigureAwait(true);
+        if (!validation.Success)
+        {
+            return validation;
+        }
+
+        return Model_WorkflowScreenshotManagementResult.Fail(
+            "NotAvailable",
+            "Resume capture is not available yet; the workflow lifecycle implementation delivers it.");
+    }
+
+    public Task<Model_WorkflowScreenshotManagementResult> RenameWorkflowAsync(string workflowName, string newName) =>
+        RunWorkflowCommandAsync((repoRoot, output) =>
+            _workflowCommands.RenameAsync(repoRoot, output, workflowName, newName, () => IsManagementBusy));
+
+    public Task<Model_WorkflowScreenshotManagementResult> DeleteWorkflowAsync(string workflowName) =>
+        RunWorkflowCommandAsync((repoRoot, output) =>
+            _workflowCommands.DeleteAsync(repoRoot, output, workflowName, () => IsManagementBusy));
+
+    public Task<Model_WorkflowScreenshotManagementResult> EditWorkflowDetailsAsync(
+        string workflowName,
+        string? newName,
+        string? notes,
+        Enum_WorkflowScreenshotWorkflowCompletion? completion) =>
+        RunWorkflowCommandAsync((repoRoot, output) =>
+            _workflowCommands.EditDetailsAsync(
+                repoRoot,
+                output,
+                workflowName,
+                newName,
+                notes,
+                completion,
+                () => IsManagementBusy));
+
+    public async Task<Model_WorkflowScreenshotManagementResult> EditWorkflowStepsAsync(
+        string workflowName,
+        Model_WorkflowScreenshotStepEditRequest request)
+    {
+        if (!TryResolveRepoRoot(out var repoRoot, out var failure))
+        {
+            return failure;
+        }
+
+        var validation = await _workflowCommands.ValidateReadOperationAsync(
+            repoRoot,
+            _settings.OutputFolderRelativePath,
+            workflowName,
+            () => IsManagementBusy).ConfigureAwait(true);
+        if (!validation.Result.Success || validation.Directory is null)
+        {
+            return validation.Result;
+        }
+
+        var manifestPath = Path.Combine(
+            validation.Directory,
+            Core.Helpers.Helper_WorkflowScreenshotName.GetManifestFileName(validation.Result.WorkflowName!));
+        var manifest = LoadManifestSafe(manifestPath);
+        if (manifest?.CaptureMode == Enum_WorkflowScreenshotCaptureMode.Video)
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail(
+                "VideoStepsUnsupported",
+                "Edit steps is not available for video workflows, which have no steps.");
+        }
+
+        return Model_WorkflowScreenshotManagementResult.Fail(
+            "NotAvailable",
+            $"The step operation \"{request.Operation}\" is not available yet; the step editing implementation delivers it.");
+    }
+
+    public async Task<Model_WorkflowScreenshotManagementResult> OpenReviewAsync(string workflowName)
+    {
+        if (!TryResolveRepoRoot(out var repoRoot, out var failure))
+        {
+            return failure;
+        }
+
+        var validation = await _workflowCommands.ValidateReadOperationAsync(
+            repoRoot,
+            _settings.OutputFolderRelativePath,
+            workflowName,
+            () => IsManagementBusy).ConfigureAwait(true);
+        if (!validation.Result.Success || validation.Directory is null)
+        {
+            return validation.Result;
+        }
+
+        var manifestPath = Path.Combine(
+            validation.Directory,
+            Core.Helpers.Helper_WorkflowScreenshotName.GetManifestFileName(validation.Result.WorkflowName!));
+        var manifest = LoadManifestSafe(manifestPath);
+        if (manifest?.CaptureMode == Enum_WorkflowScreenshotCaptureMode.Video)
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail(
+                "VideoReviewUnsupported",
+                "Review is available for screenshot workflows only.");
+        }
+
+        void OpenWindow()
+        {
+            if (_reviewWindow is not null)
+            {
+                _reviewWindow.Activate();
+                return;
+            }
+
+            var viewModel = new ViewModel_WorkflowScreenshots_Review(
+                new Service_WorkflowScreenshotReview(),
+                validation.Directory);
+            var window = new Window_WorkflowScreenshots_Review(viewModel);
+            _reviewWindow = window;
+            window.Closed += (_, _) =>
+            {
+                if (ReferenceEquals(_reviewWindow, window))
+                {
+                    _reviewWindow = null;
+                }
+            };
+            window.Activate();
+        }
+
+        if (_hostWindow is not null && !_hostWindow.DispatcherQueue.HasThreadAccess)
+        {
+            _hostWindow.DispatcherQueue.TryEnqueue(OpenWindow);
+        }
+        else
+        {
+            OpenWindow();
+        }
+
+        return Model_WorkflowScreenshotManagementResult.Ok(workflowName);
+    }
+
+    private bool TryResolveRepoRoot(out string repoRoot, out Model_WorkflowScreenshotManagementResult failure)
+    {
+        var resolution = ResolveRepoRoot();
+        repoRoot = resolution.RepoRoot ?? string.Empty;
+        if (!resolution.IsResolved || string.IsNullOrWhiteSpace(repoRoot))
+        {
+            failure = Model_WorkflowScreenshotManagementResult.Fail("RepoRootMissing", resolution.Detail);
+            return false;
+        }
+
+        failure = Model_WorkflowScreenshotManagementResult.Ok();
+        return true;
+    }
+
+    private async Task<Model_WorkflowScreenshotManagementResult> RunWorkflowCommandAsync(
+        Func<string, string, Task<Model_WorkflowScreenshotManagementResult>> command)
+    {
+        if (!TryResolveRepoRoot(out var repoRoot, out var failure))
+        {
+            return failure;
+        }
+
+        try
+        {
+            return await command(repoRoot, _settings.OutputFolderRelativePath).ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail("OperationFailed", ex.Message);
+        }
+    }
+
+    private static Model_WorkflowScreenshotManifest? LoadManifestSafe(string manifestPath)
+    {
+        try
+        {
+            return new Service_WorkflowScreenshotManifestStore().Load(manifestPath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+
     public Model_WorkflowScreenshotWorkspaceState GetWorkspaceState(string? workflowName)
     {
         var resolution = ResolveRepoRoot();
@@ -215,13 +422,26 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
 
         CancelPendingAutoCapture();
         _suppressObserver = true;
-        var result = _session.Start(
-            resolution.RepoRoot,
-            ResolveAppName(),
-            workflowName,
-            _settings.OutputFolderRelativePath,
-            _settings.StepNumberPadding,
-            startOver);
+        Model_WorkflowScreenshotSessionStartResult result;
+        try
+        {
+            using var outputGate = await Service_WorkflowScreenshotOutputLock.AcquireAsync(
+                resolution.RepoRoot,
+                _settings.OutputFolderRelativePath).ConfigureAwait(true);
+            result = _session.Start(
+                resolution.RepoRoot,
+                ResolveAppName(),
+                workflowName,
+                _settings.OutputFolderRelativePath,
+                _settings.StepNumberPadding,
+                startOver);
+        }
+        catch (WorkflowScreenshotOutputLockedException ex)
+        {
+            _suppressObserver = false;
+            return Model_WorkflowScreenshotSessionStartResult.Failed(ex.Message);
+        }
+
         if (!result.Success)
         {
             _suppressObserver = false;

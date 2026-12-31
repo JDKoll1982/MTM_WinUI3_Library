@@ -1,0 +1,25 @@
+{
+  "id": "C01",
+  "status": "verified",
+  "feature_dir": "specs/005-workflow-files",
+  "results": {
+    "C01.01": "Extended IService_WorkflowScreenshotService with ListWorkflows, ResumeWorkflowAsync, RenameWorkflowAsync, DeleteWorkflowAsync, EditWorkflowStepsAsync, EditWorkflowDetailsAsync and OpenReviewAsync. All operations route through one platform-neutral command layer (Service_WorkflowScreenshotWorkflowCommands) so host callers, the menu and the manager share validation, output-root locking and busy-state rechecks. List/Delete/Rename/EditDetails/OpenReview are operational; ResumeWorkflowAsync and EditWorkflowStepsAsync validate ownership, screenshot-only mode, busy state and locks, then return an explicit NotAvailable result because their full behaviour is owned by the following lifecycle and step-editing cards.",
+    "C01.02": "Service_WorkflowScreenshotWorkflowCatalog lists only direct child folders of the resolved output root, sorted case-insensitively by name. Each summary includes capture mode, completion status, step count, video count, last activity (max of ended/completed/started/last step/video end), notes, directory path, manifest/activity/controls/review/annotation/video file names, legacy flag and diagnostics. Missing output root or empty folder yields an empty list; malformed or unreadable manifests, mismatched manifest workflowName, video without metadata, folders without a manifest and linked folders are surfaced as visible diagnostics without hiding data. Tests cover sorted metadata/sidecars, video mode, empty/missing output, legacy v1, malformed manifest, no manifest, unreadable root (path is a file) and skipped junction.",
+    "C01.03": "Service_WorkflowScreenshotWorkflowCommands validates names with Helper_WorkflowScreenshotName.TryNormalize, resolves full paths and rejects any target outside the output root or not a direct child, refuses linked (reparse-point) folders and unowned destructive targets (no manifest, unreadable manifest for destructive writes, or manifest workflowName mismatch). Per-output-root locking uses Service_WorkflowScreenshotOutputLock: an in-process SemaphoreSlim keyed by normalized output path plus a cross-process exclusive lock file under the local temp folder; exceptions surface as Busy. Every operation rechecks the caller's active-session predicate immediately after taking the lock (session active/pending completion/initial capture) and StartSessionAsync acquires the same lock. Tests cover Delete/rename rejection with SessionActive and Busy lock serialization.",
+    "C01.04": "14 tests in Service_WorkflowScreenshotWorkflowCommandsTests pass: category listing tests; racing Start and Rename (Start holds the output lock, Rename blocks then returns SessionActive when Start marks active), second race verifies Start blocks while another holder owns the lock; inaccessible output root (path is a file) and malformed manifest diagnostics; empty list; legacy v1 run and no-manifest run; no management writes (Rename/Delete/EditDetails) while session is active leave all files untouched; delete/rename/details safety covers unowned folder, manifest mismatch, invalid name, target exists and same name; rename updates folder, file names, raw/annotated step names, manifest fields, review sidecar and annotation spec references."
+  },
+  "views": {},
+  "evidence_files": [
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotWorkflowManagement.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotOutputLock.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCatalog.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotService.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs",
+    "specs/005-workflow-files/mtm-verification.md"
+  ],
+  "verification": "Filtered dotnet test Service_WorkflowScreenshotWorkflowCommandsTests: 14 passed, 0 failed. Full Screenshots suite: 168 passed, 0 failed. dotnet build slnx -c Release -p:Platform=x64: 0 warnings, 0 errors. python -B MTM_DeepSeek/tools/check-removal.py . exit 0.",
+  "reason": "",
+  "passed_at": "2026-12-31T00:39:29.570246+00:00"
+}

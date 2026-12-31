@@ -73,4 +73,34 @@ public interface IService_WorkflowScreenshotService
     Model_WorkflowScreenshotWorkspaceState GetWorkspaceState(string? workflowName);
 
     Model_WorkflowScreenshotRepoRootResolution ResolveRepoRoot();
+
+    /// <summary>
+    /// Lists workflow folders under the resolved output root, sorted by name, with modes, status,
+    /// counts, last activity, notes, paths, sidecar file names and visible diagnostics.
+    /// </summary>
+    Model_WorkflowScreenshotWorkflowListResult ListWorkflows();
+
+    /// <summary>Resumes an existing screenshot workflow in its folder (video workflows are refused).</summary>
+    Task<Model_WorkflowScreenshotManagementResult> ResumeWorkflowAsync(string workflowName);
+
+    /// <summary>Renames a workflow folder and its embedded file names after validation.</summary>
+    Task<Model_WorkflowScreenshotManagementResult> RenameWorkflowAsync(string workflowName, string newName);
+
+    /// <summary>Deletes a workflow folder recursively after confirmation and ownership checks.</summary>
+    Task<Model_WorkflowScreenshotManagementResult> DeleteWorkflowAsync(string workflowName);
+
+    /// <summary>Renames, deletes or reorders one screenshot step and keeps files and references consistent.</summary>
+    Task<Model_WorkflowScreenshotManagementResult> EditWorkflowStepsAsync(
+        string workflowName,
+        Model_WorkflowScreenshotStepEditRequest request);
+
+    /// <summary>Edits the workflow display name, notes and completion status with timestamps maintained.</summary>
+    Task<Model_WorkflowScreenshotManagementResult> EditWorkflowDetailsAsync(
+        string workflowName,
+        string? newName,
+        string? notes,
+        Enum_WorkflowScreenshotWorkflowCompletion? completion);
+
+    /// <summary>Opens the review window for a screenshot workflow.</summary>
+    Task<Model_WorkflowScreenshotManagementResult> OpenReviewAsync(string workflowName);
 }

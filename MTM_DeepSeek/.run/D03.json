@@ -1,15 +1,21 @@
 {
   "id": "D03",
-  "status": "open",
-  "feature_dir": "",
+  "status": "verified",
+  "feature_dir": "specs/004-semantic-events",
   "results": {
-    "D03.01": "",
-    "D03.02": "",
-    "D03.03": "",
-    "D03.04": ""
+    "D03.01": "Added internal Service_WorkflowScreenshotActivityWriter with one ordered worker thread per session generation, a single in-flight batch and a single pending slot (PeakPendingSnapshots <= 2). A newer cumulative snapshot replaces the pending batch and moves its waiters, so CoalescedSnapshots increments while every event remains in the newest snapshot (no silent loss). Queue memory is bounded to at most two snapshots. Session creates the writer per session generation and enqueues every SaveActivityLog snapshot.",
+    "D03.02": "Writer executes each batch as controls file first then activity file, so final controls publication completes before terminal activity (Stop enqueues terminal:true with final controls). Generation tracking rejects generations older than the last accepted and rejects any enqueue after a terminal snapshot, preventing old writes superseding completion. Failures set LastError/LastErrorStage, fail only that batch's waiters and increment FailedSnapshots; session maps them to LastControlsError/LastActivityError with no recursive logging, and later snapshots still succeed (fault-injection test).",
+    "D03.03": "DelayedWriteAcrossStop test blocks the first writer activity write, starts Stop while the write is in flight, then releases it. Final activity file has contiguous monotonic sequences, Completion Incomplete and exactly one trailing sessionStopped event. A subsequent session in the same root starts at sequence 1 for its own file, contains no content from the previous workflow, and the delayed write never leaked into it. Writer is disposed after the final terminal write.",
+    "D03.04": "ThirtyMinuteSyntheticRun measured a simulated 30-minute run (1801 semantic events at one per simulated second): enqueue-loop 6.7 ms, max-enqueue 0.25 ms, peak queue 2, coalesced 1798 snapshots, 2 snapshots written, 379,345 bytes written, Stop latency 59.9 ms. Baseline synchronous full-snapshot rewrite for a 180-event sample took 441.2 ms and wrote 3,404,502 bytes; the coalesced writer wrote far fewer bytes for 1801 events and kept enqueue responsiveness sub-millisecond. Numbers recorded in specs/004-semantic-events/mtm-verification.md."
   },
   "views": {},
-  "evidence_files": [],
-  "verification": "",
-  "reason": ""
+  "evidence_files": [
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotActivityWriter.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotActivityWriterTests.cs",
+    "specs/004-semantic-events/mtm-verification.md"
+  ],
+  "verification": "Filtered dotnet test Service_WorkflowScreenshotActivityWriterTests: 5 passed, 0 failed. Full Screenshots suite: 154 passed, 0 failed. dotnet build slnx -c Release -p:Platform=x64: 0 warnings, 0 errors. Measurement: events=1801 enqueue-loop=6.7ms max-enqueue=0.25ms peak-queue=2 coalesced=1798 snapshots-written=2 bytes-written=379345 stop-latency=59.9ms; baseline sync 180 writes=441.2ms 3404502 bytes.",
+  "reason": "",
+  "passed_at": "2026-12-31T00:34:33.411033+00:00"
 }
