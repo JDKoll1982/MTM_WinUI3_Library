@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "20261231T103000Z-copilot-a1b2c3d4",
+  "createdAt": "2026-12-31T10:30:00Z",
+  "from": "copilot",
+  "to": "muse",
+  "project": "MTM_WinUI3_Library",
+  "kind": "request",
+  "replyTo": null,
+  "subject": "Short subject",
+  "body": "Message for Muse. Keep secrets and private data out. Use the file bridge for structured or long messages; use UI typing only when John explicitly asks for a live prompt.",
+  "requiresApproval": false
+}

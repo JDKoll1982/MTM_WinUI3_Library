@@ -1,0 +1,6 @@
+# Runtime bridge messages and local state are not source-controlled.
+inbox/*
+!inbox/.gitkeep
+outbox/*
+!outbox/.gitkeep
+*.tmp

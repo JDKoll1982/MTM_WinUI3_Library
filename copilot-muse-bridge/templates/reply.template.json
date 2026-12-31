@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "20261231T103500Z-muse-9f8e7d6c",
+  "createdAt": "2026-12-31T10:35:00Z",
+  "from": "muse",
+  "to": "copilot",
+  "project": "MTM_WinUI3_Library",
+  "kind": "reply",
+  "replyTo": "20261231T103000Z-copilot-a1b2c3d4",
+  "status": "answered",
+  "subject": "Re: Short subject",
+  "body": "Reply from Muse. Use status answered, approved, accepted, blocked or info as appropriate.",
+  "requiresApproval": false
+}
