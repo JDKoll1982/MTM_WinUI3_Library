@@ -1,6 +1,7 @@
 """Run from the repository root. State lives outside the projects in the extracted kit."""
 import json,re,sys,subprocess,os,datetime
 from pathlib import Path
+import mtm_mcp
 KIT=Path(__file__).resolve().parents[1]
 ROOT=KIT.parent
 STATE=KIT/'.run'
@@ -89,7 +90,7 @@ def route(i,r):
         return 'RESUME existing '+folder+' via Companion status and /speckit.companion.resume. Check manual gates first.'
     return (f"/speckit.companion.auto {i} only — {cards[i]['title']}. "
             f"Follow #file:MTM_DeepSeek/00-START-HERE.md and #file:MTM_DeepSeek/tasks/{i}.md . "
-            "Keep CI local. Stop if this card already has a feature.")
+            "Follow #file:MTM_DeepSeek/MCP.md and use applicable MCP tools. Keep CI local. Stop if this card already has a feature.")
 def feature(c,rec,done=False):
     if c['id']=='A01':return
     folder=rec['feature_dir'].replace(chr(92),'/').rstrip('/')
@@ -157,6 +158,8 @@ def audit():
         if not complete(i):missing.append(i);continue
         need(ready(i),'Invalidated dependency of '+i)
         rec=load(i);validate(c,rec)
+        if not historical(rec) and i!='A01':
+            mtm_mcp.check(i,local(rec['feature_dir']+'/mtm-mcp.json'))
         if i!='A01':folders.add(rec['feature_dir'])
     need(not missing,'Still open: '+' '.join(missing))
     for folder in folders:
@@ -171,6 +174,12 @@ def main(args):
     cmd=args[0] if args else 'next'
     if cmd=='lint':return lint()
     need((ROOT/'SpecKit_Setup.md').is_file(),'Extract MTM_DeepSeek directly under repository root')
+    if cmd=='mcp':
+        inventory_card=args[1] if len(args)>1 else None
+        need(inventory_card in cards,'Supply a known card ID after mcp')
+        mtm_mcp.inventory(ROOT)
+        mtm_mcp.guidance(inventory_card)
+        return
     if cmd=='status':return status()
     if cmd=='audit':return audit()
     if cmd=='next':
@@ -180,7 +189,9 @@ def main(args):
             r=load(i)
             if cards[i]['gate'] in ['windows','hardware']:r['device_result']=''
             write(form(i),r)
-        if i!='A01':print(route(i,load(i)))
+        if i!='A01':
+            print(route(i,load(i)))
+            mtm_mcp.guidance(i)
         print('OPEN',i,'feature',cards[i]['feature'],'evidence',form(i).relative_to(ROOT))
         return print(read(KIT/'tasks'/f'{i}.md'))
     need(len(args)>=2 and args[1] in cards,'Supply a known card ID')
@@ -208,6 +219,7 @@ def main(args):
         if i=='E01':shell([sys.executable,'-B',str(KIT/'tools/check-vectors.py')])
         if i!='A01':
             folder=r['feature_dir']
+            mtm_mcp.check(i,local(folder+'/mtm-mcp.json'))
             text=read(local(folder+'/tasks.md'))
             if not re.search(r'(?m)^\s*- \[ \]',text):report_check(folder)
         gate(c['gate'])

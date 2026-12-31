@@ -29,3 +29,7 @@ python -B MTM_DeepSeek/tools/flow.py next
 ```
 
 Finish calls `pwsh -NoProfile -File eng/verify-ci.ps1 -Library Screenshots` for shots, Wayfinding for way, Both otherwise. The local driver checks layout, setup when specify is available and the library script. Record any skipped setup truthfully and resolve missing required tooling before closeout. No hosted CI is expected. Never trigger Actions. If a command fails, stop closeout and preserve the open receipt. For a persistent blocker use `flow.py block C02 "specific cause and recovery action"` with the same Python path. Inspect dependencies before using reopen because it reopens dependents. Run audit after all 51 cards. It rechecks evidence and runs Both locally. Manual review remains required.
+
+## MCP evidence for new cards
+
+Follow [MCP.md](MCP.md). Save mtm-mcp.json next to mtm-verification.md before finish. The runner checks all five dispositions on finish and audit. Preserve historical receipts. Review each fallback against the actual acceptance criteria and leave failed or missing checks open.

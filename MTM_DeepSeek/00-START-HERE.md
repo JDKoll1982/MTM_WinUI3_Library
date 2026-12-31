@@ -2,6 +2,10 @@
 
 This is the entry point for both libraries. The current checkpoint is [C02](tasks/C02.md) at the reviewed revision. Live state wins. Each new Auto run owns **one card**. Do not load the whole kit, reinstall it or issue a nested Auto command.
 
+## MCP tools at every stage
+
+Read [MCP.md](MCP.md) before specify and on resume. After next identifies the card, run `python -B MTM_DeepSeek/tools/flow.py mcp C02` with its actual ID. Confirm the host exposes each tool. Use the applicable tools during discovery, planning, implementation, review and native testing. Carry this requirement into every Companion dispatch and worktree. Include mtm-mcp.json as a verification deliverable. Never launch another Auto to gather evidence.
+
 ## Before specify
 
 1. Confirm the user selected `/speckit.companion.auto` or its registered Auto equivalent in the IDE. If the host treated it as plain chat, stop and return the exact selector from [SPEC-KIT.md](SPEC-KIT.md). Never simulate the pipeline.

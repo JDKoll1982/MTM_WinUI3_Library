@@ -8,3 +8,5 @@ Use [00-START-HERE.md](00-START-HERE.md) for every continuation. This checkout a
 - [Card index](INDEX.md) and [UI construction](ui/BUILD.md)
 
 The current repository scripts and root product specs govern. The historical payload, patches, installation cards, feature group introductions and command inventory are reference material only. Never re-stage them. CI runs locally via eng/verify-ci.ps1. Do not install hosted workflows.
+
+[MCP routing and evidence](MCP.md) covers both libraries. The root .mcp.json remains the only workspace registration.

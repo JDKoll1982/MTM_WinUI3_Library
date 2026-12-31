@@ -24,3 +24,7 @@ python .specify/extensions/companion/scripts/workflow-state.py route --feature-d
 6. On interruption, inspect Companion status in the original worktree. Use /speckit.companion.resume against the exact active feature if unfinished. Verify which step it dispatches and retain unattended provenance. If already completed, perform only outstanding MTM verification. Never dispatch Auto again to repair missing receipts. If history is absent or inconsistent, preserve evidence and report the mismatch.
 
 The Python runner checks observable artifacts. It cannot prove which UI action launched the command. Include the actual selector and host in the verification report.
+
+## Tool routing
+
+Use [MCP.md](MCP.md) within each routed step, including folded work. Verify the active Serena project after switching worktrees. Carry forward the tool findings and evidence path when resuming. Keep the initial request intact. MCP calls do not replace Companion steps or local CI.

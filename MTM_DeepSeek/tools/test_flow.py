@@ -25,6 +25,9 @@ class Checks(unittest.TestCase):
             folder=self.root/r['feature_dir'];folder.mkdir(parents=True,exist_ok=True)
             f.write(folder/'.spec-context.json',dict(unattended=True,status='completed',
                 history=[dict(step=s,kind='complete') for s in ('specify','implement')]))
+            f.write(folder/'mtm-mcp.json',dict(card=i,servers={
+                n:dict(status='used',tool='fixture',target='Synthetic test target',result='Fixture result for '+n)
+                for n in f.mtm_mcp.SERVERS}))
             (folder/'spec.md').write_text('example '*20)
             (folder/'plan.md').write_text('Constitution Check\nMTM-CONSTITUTION: PASS\n'+'example '*20)
             (folder/'tasks.md').write_text('\n'.join(f'- [X] T{n:03d} {key} Test' for n,key in enumerate(c['keys'],1)))
