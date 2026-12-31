@@ -1,18 +1,25 @@
 {
   "id": "C04",
-  "status": "open",
-  "feature_dir": "",
+  "status": "verified",
+  "feature_dir": "specs/013-protect-delete-start-over",
   "results": {
-    "C04.01": "",
-    "C04.02": "",
-    "C04.03": "",
-    "C04.04": ""
+    "C04.01": "Confirmed delete and Start Over refuse missing, unconfirmed, mismatched-name, mismatched-folder and active-session requests with nothing changed: Service_WorkflowScreenshotWorkflowDeletion.ResolveTarget returns ConfirmationRequired, ConfirmationMismatch, TargetMissing or SessionActive, checked live before and after the output-root writer lock; tests Delete_ShouldRefuseMissingAndUnconfirmedRequests_WithoutTouchingTheWorkflow, Delete_ShouldRefuseMismatchedNameFolderAndAction_AndReportVanishedTarget, Delete_ShouldRefuseActiveSession_EvenWhenTheWindowReportsIdle_AndAfterTheLock, StartOver_ShouldRefuseMissingMismatchedAndLiveSessionConfirmation_WithoutTouchingThePreviousTake and Arm_ShouldRequireConfirmedStartOverRequest_AndRefuseMismatchOrLiveSession passed.",
+    "C04.02": "Delete and Start Over both run through the one shared scoped primitive: Stage writes .mtm-delete.journal.json, moves the owned folder to .mtm-staging/<operationId> on the same volume, the replacement folders, manifest, controls file and activity log are written and validated before CommitReplacement removes the held copy, and the in-place DeleteWorkflow and Directory.Delete bypasses are gone; tests Stage_ShouldMoveTheOwnedFolderToPrivateHolding_AndCommitShouldRetireItOnlyAfterTheReplacementExists, Delete_ShouldRunThroughTheStagedPrimitive_BeforeRemovingTheHeldCopy, StartOver_ShouldStageThePreviousTakeBeforeWritingTheReplacement_AndCommitAfterValidation and Arm_StartOver_ShouldStageThePreviousTake_AndCommitAfterManifestWrite passed.",
+    "C04.03": "Injected failures restore the byte-identical previous take or report cleanup honestly: failed move to holding, folder creation and manifest write restore the previous take with no journal or holding copy; a read-only or locked held copy is detected before removal, restored intact and reported CleanupFailed with a cleanup notice; interruption at Planned, Held and ReplacementPrepared is recovered idempotently by RecoverPendingDeleteAsync, session Start, video ArmAsync and best-effort List; invalid journals are kept as DeleteRecoveryRequired; 33 focused tests passed.",
+    "C04.04": "All new tests run under an owned TempDirectory root removed on dispose and prove neighbours are untouched: deleting Receiving beside Receiving - Take 2, an unowned folder and a root file leaves their paths and SHA-256 hashes identical; unowned, linked-path, nested, escaping and busy-lock targets are refused before anything moves; the session and video Start Over tests assert the sibling workflow and unowned folder stay byte-identical; 296 Screenshots tests passed with 0 warnings in the Release x64 build."
   },
   "views": {
-    "11-delete": "",
-    "12-overwrite": ""
+    "11-delete": "Documented Core integration contract for the management-window Delete dialog in specs/013-protect-delete-start-over/mtm-verification.md: title Delete workflow?, exact workflow name, wrapped absolute folder path, consequence text, Cancel default with Escape returning Cancel, explicit Delete workflow button, Model_WorkflowScreenshotDestructiveRequest with Delete action, confirmed DeleteWorkflowAsync overload, refusal code mapping through the InfoBar and list removal only after success; no management window exists in this repository yet.",
+    "12-overwrite": "Live observation of the initialize window Start Over dialog in MTM_WinUI3_Library.Workflow_Screenshots.TestHost (synthetic capture 12 Overwrite Probe) with winapp MCP: dialog tree shows Start over?, Workflow: 12 Overwrite Probe, the wrapped absolute folder path and the consequence text, with Delete and start over and Cancel buttons; get_focused_element returned CloseButton Cancel; cancelling left the workflow folder, manifest and raw step byte-identical; confirming replaced the take at 11:26:17 with no .mtm-staging or journal left."
   },
-  "evidence_files": [],
-  "verification": "",
-  "reason": ""
+  "evidence_files": [
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowDeletion.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowDeletionTests.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSessionTests.cs",
+    "specs/013-protect-delete-start-over/mtm-verification.md",
+    "specs/013-protect-delete-start-over/mtm-mcp.json"
+  ],
+  "verification": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj -p:Platform=x64: 296 passed, 0 failed, exit 0; focused C04 filter: 33 passed, exit 0; dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -c Release -p:Platform=x64: 0 warnings, 0 errors, exit 0; python -B eng/check-layout.py .: exit 0; pwsh -NoProfile -File eng/verify-ci.ps1 -Library Screenshots: exit 0; Windows 11, .NET 10, Windows App SDK 2.7.0, x64.",
+  "reason": "",
+  "passed_at": "2026-12-31T17:46:42.337098+00:00"
 }
