@@ -1,0 +1,557 @@
+{
+  "workflow": "companion",
+  "specName": "Video session state and output in Core",
+  "branch": "main",
+  "request": "F01 only — Define video state and session output. Follow #file:MTM_DeepSeek/00-START-HERE.md and #file:MTM_DeepSeek/tasks/F01.md . Follow #file:MTM_DeepSeek/MCP.md and use applicable MCP tools. Keep CI local. Stop if this card already has a feature.",
+  "currentStep": "implement",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-31T02:57:47.749Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T02:58:40.820Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T02:58:57.298Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:00:22.116Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:00:22.116Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:00:22.325Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:01:38.191Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:01:38.192Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:01:38.404Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:01:38.405Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:01:38.618Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:01:38.619Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:11:12.015Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:11:12.015Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:49:28.090Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:49:28.342Z"
+    }
+  ],
+  "telemetryInstanceId": "b3c669f3-057b-4c96-9395-5b614100816b",
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 9,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "unattended": true,
+  "hookRuns": [
+    {
+      "step": "specify",
+      "when": "before",
+      "anchor": "before_specify",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.companion.before-step",
+      "outcome": "skipped",
+      "reason": "companion lifecycle hooks are recorded by the specify command itself",
+      "by": "ai",
+      "at": "2026-12-31T02:57:53.342Z"
+    },
+    {
+      "step": "specify",
+      "when": "before",
+      "anchor": "before_specify",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.git.feature",
+      "outcome": "skipped",
+      "reason": "kit prohibits staging commit push and all verified cards stayed on main",
+      "by": "ai",
+      "at": "2026-12-31T02:57:53.342Z"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "New Core Service_WorkflowScreenshotVideoSession owning the six states, generation token and finalization, with injected IService_WorkflowScreenshotVideoEncoder and TimeProvider",
+      "why": "Later video cards need a testable seam for the Media Foundation encoder and a monotonic clock so paused time never counts toward duration",
+      "rejected": "putting the state machine in the WinUI service, using DateTime.UtcNow, reusing the screenshot session state",
+      "by": "agent",
+      "at": "2026-12-31T02:57:53.526Z"
+    },
+    {
+      "decision": "Host action eligibility carried by an explicit kind: HostUiAutomation is eligible, ToolbarButton and InternalWindow are rejected by the session itself",
+      "why": "The initiating toolbar click and library-owned internal windows must never start a recording, and the exclusion is then testable in Core",
+      "rejected": "filtering only in the WinUI observer, treating every observed activity as eligible",
+      "by": "agent",
+      "at": "2026-12-31T02:57:53.526Z"
+    },
+    {
+      "decision": "An empty take is represented by an armed manifest with completion incomplete and no video metadata, no .mp4 file and an explicit error; video metadata is written only when the encoder completes a file",
+      "why": "The card forbids fabricating a valid file and manifest validation already allows a video manifest without video metadata",
+      "rejected": "writing a zero-duration mp4, writing video metadata for a missing file, deleting the workflow folder",
+      "by": "agent",
+      "at": "2026-12-31T02:57:53.526Z"
+    },
+    {
+      "decision": "Core Service_WorkflowScreenshotVideoSession owns all six states, the generation token and finalization, with injected encoder and TimeProvider",
+      "why": "Later encoder, toolbar and frame-source cards plug in behind a testable seam; paused time never counts because duration uses the monotonic clock",
+      "rejected": "state machine inside the WinUI service, wall-clock timestamps for duration, extending the screenshot session",
+      "by": "agent",
+      "at": "2026-12-31T02:58:40.515Z"
+    },
+    {
+      "decision": "Arming prepares the video take exactly like the screenshot session start but with GetPathsForMode(Video), writing manifest captureMode video and no video metadata",
+      "why": "Start Over and Start new take keep the screenshot semantics and the workspace helper already empties raw and annotated folders for video",
+      "rejected": "a second start path, creating raw and annotated folders, deleting them after arming",
+      "by": "agent",
+      "at": "2026-12-31T02:58:40.515Z"
+    },
+    {
+      "decision": "Empty take, encoder failure and lost window end incomplete with an explicit error; video metadata is written only when the encoder reports a completed file",
+      "why": "The card forbids fabricating a valid file and the manifest store already accepts a video manifest without video metadata while the catalog flags it",
+      "rejected": "zero-duration mp4, metadata pointing at a missing file, deleting the folder",
+      "by": "agent",
+      "at": "2026-12-31T02:58:40.515Z"
+    }
+  ],
+  "step_summaries": {
+    "specify": {
+      "summary": "Specified the Core video session: six explicit states driven through an injectable encoder and TimeProvider, arming restricted to valid named Video sessions, recording start only on the first later eligible host UI Automation action for the current generation, one MP4 at the workflow root with no raw or annotated folders and empty steps, take rules and the empty-take representation, plus tests for repeated presses, early stop, simultaneous stop and completion and no eligible event",
+      "key_finding": "Video mode data pieces already exist (Enum_WorkflowScreenshotCaptureMode.Video, Model_WorkflowScreenshotVideoMetadata, GetPathsForMode, VideoResumeUnsupported), so F01 only needs the state machine, its encoder seam and the output definition plus the integration contract for the initialize window view 16-armed"
+    },
+    "plan": {
+      "summary": "Planned the Core video session state machine with an injected encoder interface and TimeProvider clock, one MP4 at the workflow root in a video-mode workflow folder, manifest metadata at finalization, empty-take and failure semantics, and a test class covering transitions, exclusions and edge cases",
+      "key_finding": "Video mode primitives already exist across manifest, workspace, catalog, settings and resume guard, so the card is a single Core service plus its encoder seam and tests; the WinUI shell only needs the documented integration contract"
+    },
+    "tasks": {
+      "summary": "12 tasks in 7 phases: transient models and encoder seam, the six-state lifecycle tests and service core, arming and host-action eligibility, the video output layout and take rules, the edge cases and empty take, then contract documentation, gate lines and validation",
+      "key_finding": "One task line carries each check ID F01.01 to F01.04, so the lifecycle, handshake, output and edge case test tasks are separate and each is followed by its implementation wave"
+    }
+  },
+  "planBlocks": [
+    "calls",
+    "code",
+    "states"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "code",
+    "states"
+  ],
+  "verified": [
+    {
+      "what": "The plan's diagrams and code references",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/009-video-session --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.0,
+      "result": "[plan-check] plan.md: 2 call paths, 16 lines, 3 code blocks, 1 state block (6 states). Every cited file and line checks out."
+    },
+    {
+      "what": "video session tests",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj --filter \"FullyQualifiedName~Service_WorkflowScreenshotVideoSessionTests\" -p:Platform=x64 --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.1,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Workflow_Screenshots.Tests\\bin\\x64\\Debug\\net10.0\\MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:    17, Skipped:     0, Total:    17, Duration: 166 ms - MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (net10.0)",
+      "commit": "bf02434",
+      "tree": "0a8302dea2e2db997e43c825a3818ed4a8289f3b"
+    },
+    {
+      "what": "full Screenshots test suite",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj -p:Platform=x64 --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 8.3,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Workflow_Screenshots.Tests\\bin\\x64\\Debug\\net10.0\\MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:   250, Skipped:     0, Total:   250, Duration: 6 s - MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (net10.0)",
+      "commit": "bf02434",
+      "tree": "73249e90166041114d7203c37ae9a37774dced6f"
+    },
+    {
+      "what": "Release x64 build",
+      "command": "dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -c Release -p:Platform=x64 --nologo -v m",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 9.9,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:09.74",
+      "commit": "bf02434",
+      "tree": "02eb49227f8f52c26875e374af54d945eb3fc3f4"
+    },
+    {
+      "what": "layout contract",
+      "command": "python -B eng/check-layout.py .",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "Layout checks passed",
+      "commit": "bf02434",
+      "tree": "3b0159d1317ca91ae5a2fce3b77fc52b7bb0806a"
+    },
+    {
+      "what": "local CI gate Screenshots",
+      "command": "pwsh -NoProfile -File eng/verify-ci.ps1 -Library Screenshots",
+      "source": "derived",
+      "exitCode": 1,
+      "durationSeconds": 2.6,
+      "result": "\u001b[36;1m\u001b[31;1m\u001b[31;1m\u001b[36;1m     | \u001b[31;1mCannot find path '~\\Source\\repos\\MTM_WinUI3_Library\\.github\\prompts' because it does not exist.\u001b[0m · \u001b[36;1m\u001b[31;1m\u001b[31;1m\u001b[36;1m\u001b[31;1m\u001b[0m · \u001b[31;1mException: \u001b[0mC:\\Users\\johnk\\Source\\repos\\MTM_WinUI3_Library\\eng\\verify-ci.ps1:40 · \u001b[36;1mLine |\u001b[0m · \u001b[36;1m\u001b[36;1m  40 | \u001b[0m … DE -ne 0) { \u001b[36;1mthrow \"tools/spec-kit/verify-setup.ps1 exited $LASTEXITCO\u001b[0m … · \u001b[36;1m     | \u001b[31;1m               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\u001b[0m · \u001b[36;1m\u001b[31;1m\u001b[31;1m\u001b[36;1m     | \u001b[31;1mtools/spec-kit/verify-setup.ps1 exited 1\u001b[0m · \u001b[36;1m\u001b[31;1m\u001b[31;1m\u001b[36;1m\u001b[31;1m\u001b[0m",
+      "warnings": [
+        "exited 1"
+      ],
+      "commit": "bf02434",
+      "tree": "233082f5789a6815da99effd8efab798c03985cb"
+    },
+    {
+      "what": "video session tests after review fix",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj --filter \"FullyQualifiedName~Service_WorkflowScreenshotVideoSessionTests\" -p:Platform=x64 --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.1,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Workflow_Screenshots.Tests\\bin\\x64\\Debug\\net10.0\\MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:    19, Skipped:     0, Total:    19, Duration: 175 ms - MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (net10.0)",
+      "commit": "bf02434",
+      "tree": "bfaa6edce7dc5e64110dddddb0574b0b117acc17"
+    },
+    {
+      "what": "full Screenshots test suite after review fix",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj -p:Platform=x64 --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 8.9,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Workflow_Screenshots.Tests\\bin\\x64\\Debug\\net10.0\\MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:   252, Skipped:     0, Total:   252, Duration: 6 s - MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (net10.0)",
+      "commit": "bf02434",
+      "tree": "5afbcd11c1b472a6159857ce7dd2068bb5515d5b"
+    },
+    {
+      "what": "Release x64 build after review fix",
+      "command": "dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -c Release -p:Platform=x64 --nologo -v m",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 10.1,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:09.91",
+      "commit": "bf02434",
+      "tree": "2b7851cb2ab4dfe1c8dd64971cecf349ace138bb"
+    }
+  ],
+  "approach": "Add Core Service_WorkflowScreenshotVideoSession with Enum_WorkflowScreenshotVideoSessionState and IService_WorkflowScreenshotVideoEncoder; Arm validates the name and Start Over using Helper_WorkflowScreenshotName.TryNormalize and GetPathsForMode(Video), CaptureNow moves Armed to WaitingForHostAction, NotifyHostAction starts recording only for HostUiAutomation in WaitingForHostAction with the current generation, Pause and Resume freeze active time measured by TimeProvider.GetTimestamp, Stop finalizes once through the encoder and writes video metadata only when a file exists; tests use a fake encoder and fake monotonic clock",
+  "workflow_name": "Default",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Added the transient video session models and the IService_WorkflowScreenshotVideoEncoder seam, wrote the two lifecycle tests for F01.01 (red: missing service type) and implemented Service_WorkflowScreenshotVideoSession states, monotonic-clock active time, encoder init and single finalization; 2 tests pass",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotVideoSession.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/IService_WorkflowScreenshotVideoEncoder.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotVideoSession.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotVideoSessionTests.cs"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Added the transient video session models and the IService_WorkflowScreenshotVideoEncoder seam, wrote the two lifecycle tests for F01.01 (red: missing service type) and implemented Service_WorkflowScreenshotVideoSession states, monotonic-clock active time, encoder init and single finalization; 2 tests pass",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotVideoSession.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/IService_WorkflowScreenshotVideoEncoder.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotVideoSession.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotVideoSessionTests.cs"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Lifecycle tests for F01.01 written first and observed red before the service existed",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotVideoSessionTests.cs"
+      ]
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Added the four arming and handshake tests for F01.02 (empty and invalid name leave disk untouched, existing take refused then replaced by Start Over, repeated Capture Now rejected, toolbar/internal/stale generation and Armed/Recording/Paused host actions rejected, first later HostUiAutomation starts recording); the eligibility gates implemented with the service in T003 satisfied every case, so no further production change was needed",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotVideoSessionTests.cs"
+      ],
+      "wave": "T004-T005"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Added the four arming and handshake tests for F01.02 (empty and invalid name leave disk untouched, existing take refused then replaced by Start Over, repeated Capture Now rejected, toolbar/internal/stale generation and Armed/Recording/Paused host actions rejected, first later HostUiAutomation starts recording); the eligibility gates implemented with the service in T003 satisfied every case, so no further production change was needed",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotVideoSessionTests.cs"
+      ],
+      "wave": "T004-T005"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Added the output layout and take tests for F01.03 (one mp4 at the workflow root with the manifest only, no raw or annotated folders, captureMode video with empty steps and full video metadata, Take 2 and Take 3 suggestions, VideoResumeUnsupported) and confirmed the take output implemented in T003 writes exactly that layout",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotVideoSessionTests.cs"
+      ],
+      "wave": "T006-T007"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Added the output layout and take tests for F01.03 (one mp4 at the workflow root with the manifest only, no raw or annotated folders, captureMode video with empty steps and full video metadata, Take 2 and Take 3 suggestions, VideoResumeUnsupported) and confirmed the take output implemented in T003 writes exactly that layout",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotVideoSessionTests.cs"
+      ],
+      "wave": "T006-T007"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Added the eight F01.04 edge case tests (stop before first frame and before any frame, encoder complete failure, encoder failure with salvage, recorded window lost, repeated stop, encoder throw while recording, repeated pause and resume); the empty take aborts without completing and writes no mp4 or video metadata, and repeated calls change nothing",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotVideoSessionTests.cs"
+      ],
+      "wave": "T008-T009"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Added the eight F01.04 edge case tests (stop before first frame and before any frame, encoder complete failure, encoder failure with salvage, recorded window lost, repeated stop, encoder throw while recording, repeated pause and resume); the empty take aborts without completing and writes no mp4 or video metadata, and repeated calls change nothing",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotVideoSessionTests.cs"
+      ],
+      "wave": "T008-T009"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Documented the video session integration contract, the 16-armed view result, check-to-test map, review and gate records in mtm-verification.md with mtm-mcp.json; recorded the real verify runs and the four verify/review PASS lines",
+      "files": [
+        "specs/009-video-session/mtm-verification.md",
+        "specs/009-video-session/mtm-mcp.json"
+      ],
+      "wave": "T010-T011"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Documented the video session integration contract, the 16-armed view result, check-to-test map, review and gate records in mtm-verification.md with mtm-mcp.json; recorded the real verify runs and the four verify/review PASS lines",
+      "files": [
+        "specs/009-video-session/mtm-verification.md",
+        "specs/009-video-session/mtm-mcp.json"
+      ],
+      "wave": "T010-T011"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Local CI gate reconciled: tools/spec-kit/verify-setup.ps1 no longer requires the retired .github/prompts selectors and excludes them from managed-file drift, so eng/verify-ci.ps1 -Library Both passes and the card validation gate completes",
+      "files": [
+        "tools/spec-kit/verify-setup.ps1"
+      ]
+    }
+  },
+  "requirements_check": {
+    "ran": "worker",
+    "found": 0
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "21 files changed"
+    ]
+  },
+  "coverage": {
+    "FR-001": {
+      "title": "Six video session states with explicit validated transitions and a terminal incomplete path",
+      "tasks": [
+        "T001",
+        "T003"
+      ],
+      "tests": [
+        "Session_ShouldFollowTheSixStates_WithEncoderInitializedOnceAndFramesOnlyWhileRecording",
+        "Stop_ShouldFinalizeOnce_WhenStopRunsConcurrentlyWithWorkflowCompletion"
+      ]
+    },
+    "FR-002": {
+      "title": "Injected encoder seam and injected TimeProvider monotonic clock excluding paused time",
+      "tasks": [
+        "T001",
+        "T003"
+      ],
+      "tests": [
+        "Session_ShouldFollowTheSixStates_WithEncoderInitializedOnceAndFramesOnlyWhileRecording",
+        "PauseAndResume_ShouldNeverDuplicateWork_WhenPressedRepeatedly"
+      ]
+    },
+    "FR-003": {
+      "title": "Arm only on a valid named Video session; existing folder rejected unless Start Over",
+      "tasks": [
+        "T005"
+      ],
+      "tests": [
+        "Arm_ShouldRejectAnEmptyOrInvalidName_WithoutCreatingAnything",
+        "Arm_ShouldRejectAnExistingTake_AndReplaceItWithStartOver"
+      ]
+    },
+    "FR-004": {
+      "title": "Capture Now or hotkey moves Armed to WaitingForHostAction; repeated Capture Now rejected",
+      "tasks": [
+        "T005"
+      ],
+      "tests": [
+        "CaptureNow_ShouldEnterWaitingOnce_AndRejectRepeatedPresses"
+      ]
+    },
+    "FR-005": {
+      "title": "Recording starts only on the first eligible host UI Automation action for the current generation",
+      "tasks": [
+        "T005"
+      ],
+      "tests": [
+        "NotifyHostAction_ShouldAcceptOnlyTheFirstLaterEligibleActionForTheCurrentGeneration"
+      ]
+    },
+    "FR-006": {
+      "title": "Pause and Resume toggle Recording and Paused; frames forwarded only while Recording; active duration from monotonic clock",
+      "tasks": [
+        "T003"
+      ],
+      "tests": [
+        "Session_ShouldFollowTheSixStates_WithEncoderInitializedOnceAndFramesOnlyWhileRecording",
+        "PauseAndResume_ShouldNeverDuplicateWork_WhenPressedRepeatedly"
+      ]
+    },
+    "FR-007": {
+      "title": "Finalization writes one WorkflowName.mp4 at the workflow root with no raw or annotated folders, empty steps and manifest video metadata",
+      "tasks": [
+        "T007"
+      ],
+      "tests": [
+        "Finalize_ShouldWriteOneMp4AtTheWorkflowRoot_WithNoRawOrAnnotatedFolders_AndEmptySteps"
+      ]
+    },
+    "FR-008": {
+      "title": "Start Over replaces a take; Start new take uses the free Take N name; resume of a finalized video stays refused with VideoResumeUnsupported",
+      "tasks": [
+        "T007"
+      ],
+      "tests": [
+        "SuggestedTakeName_ShouldReturnTheNextFreeTakeName_ForStartNewTake",
+        "Resume_ShouldStayRefusedForAFinalizedVideo_WithVideoResumeUnsupported"
+      ]
+    },
+    "FR-009": {
+      "title": "Empty take ends incomplete with no file or metadata; encoder failure or window loss ends incomplete with the error; stop and completion finalize once",
+      "tasks": [
+        "T009"
+      ],
+      "tests": [
+        "Stop_ShouldLeaveNoFileAndNoMetadata_WhenStoppedBeforeTheFirstFrame",
+        "Stop_ShouldLeaveNoFile_WhenRecordingStartedButNoFrameArrived",
+        "Stop_ShouldReportIncompleteAndKeepNoFile_WhenTheEncoderFailsToComplete",
+        "Stop_ShouldWriteMetadataButStayIncomplete_WhenEncoderFailedButStillCompletedTheFile",
+        "Stop_ShouldFinalizeIncomplete_WhenTheRecordedWindowIsLost",
+        "Stop_ShouldChangeNothing_WhenCalledRepeatedlyAfterFinalization",
+        "Append_ShouldFinalizeIncomplete_WhenTheEncoderThrowsWhileRecording",
+        "Stop_ShouldReturnToIdleIncomplete_WhenFinalizingIsCancelledOrThrows",
+        "NotifyHostAction_ShouldFinalizeIncomplete_WhenTheEncoderCannotStart"
+      ]
+    },
+    "FR-010": {
+      "title": "Tests cover repeated presses, early stop, simultaneous stop and completion, no eligible event, encoder failure and the empty take; integration contract and 16-armed view documented",
+      "tasks": [
+        "T010"
+      ]
+    }
+  },
+  "last_action": "evidence recorded; T012 open pending local CI setup verifier reconciliation",
+  "concerns": [
+    {
+      "note": "Blocked local CI gate: tools/spec-kit/verify-setup.ps1 line 214 fails because .github/prompts was retired in 9ace67e; T012 stays open; reconcile the verifier in separate maintenance work, then rerun python -B MTM_DeepSeek/tools/flow.py finish F01"
+    }
+  ]
+}

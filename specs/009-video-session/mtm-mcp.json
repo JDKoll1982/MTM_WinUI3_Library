@@ -1,0 +1,31 @@
+{
+  "card": "F01",
+  "servers": {
+    "serena": {
+      "status": "unavailable",
+      "reason": "Serena connected with the MTM_WinUI3_Library project active, but the C# language server is unavailable: lsp.find_symbol for Service_WorkflowScreenshotSession returned an empty list.",
+      "fallback": "Used s.fs.search_for_pattern over MTM_WinUI3_Library.Workflow_Screenshots.Core, which located the VideoResumeUnsupported guard at Service_WorkflowScreenshotWorkflowCommands.cs:374-378, plus repository grep/view of manifest, workspace, name helper and session sources and dotnet test/build for ground truth.",
+      "result": "Confirmed the existing video primitives (capture mode enum, video metadata, GetPathsForMode, TryGetAvailableTakeName, VideoResumeUnsupported guard) and that no other video session state machine existed before F01."
+    },
+    "microsoft-learn": {
+      "status": "used",
+      "tool": "microsoft_docs_search",
+      "target": "Media Foundation H.264 encoder and MP4 sink writer (MFCreateSinkWriterFromURL, 30 fps, no audio)",
+      "result": "Documentation confirms the Sink Writer API with the built-in H.264 encoder is the Windows path to write an MP4 file; this grounded the IService_WorkflowScreenshotVideoEncoder seam shape (initialize with output path and frame rate, append frames, complete, abort)."
+    },
+    "context7": {
+      "status": "out-of-scope",
+      "reason": "F01 adds no third-party library or package and touches no third-party API: the encoder seam is a Core interface and the state machine uses System.Threading TimeProvider and existing project code."
+    },
+    "winapp": {
+      "status": "out-of-scope",
+      "reason": "F01 is a Core definition card (shots gate, not in the UI card set): no WinUI, XAML or view model file changed, and the initialize window video state is delivered as the documented 16-armed integration contract for the later shell card; live Windows observation belongs to that shell and encoder work."
+    },
+    "sonarqube": {
+      "status": "unavailable",
+      "reason": "search_my_sonarqube_projects lists only MTM_Waitlist, MTM_WIP_Application and MTM_Receiving_Application; no SonarQube project exists for MTM_WinUI3_Library, so no issue, coverage or hotspot data could be read or claimed.",
+      "fallback": "Ran the focused video session tests (19 passed), the full Screenshots suite (252 passed), the Release x64 build (0 warnings) and an independent DeepSeek code review instead.",
+      "result": "The first independent review found one finalization cancellation defect, it was fixed with two added tests and re-review approved; remaining notes are non-blocking risks recorded in mtm-verification.md."
+    }
+  }
+}
