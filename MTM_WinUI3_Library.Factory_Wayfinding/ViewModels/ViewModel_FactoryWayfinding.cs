@@ -389,23 +389,24 @@ public sealed class ViewModel_FactoryWayfinding : ObservableObject, IDisposable
             return;
         }
 
-        if (ValidateAndResolvePosition(sample, out var endpoint, out var sourceLabel, out var endpointPrompt, out var rejection))
+        var resolution = OriginPolicy.Resolve(_map, sample, _options.MaximumGpsAccuracyMetres);
+        if (resolution.Accepted)
         {
-            _currentPosition = sample;
-            _currentEndpoint = endpoint;
-            _endpointPrompt = endpointPrompt;
-            _sourceText = $"Source: {sourceLabel}";
-            _statusText = endpoint is null
-                ? $"{sourceLabel} · {endpointPrompt}"
-                : $"{sourceLabel} · ready for directions.";
+            _currentPosition = resolution.Position ?? sample;
+            _currentEndpoint = resolution.Endpoint;
+            _endpointPrompt = resolution.Prompt;
+            _sourceText = $"Source: {resolution.SourceLabel}";
+            _statusText = resolution.Endpoint is null
+                ? $"{resolution.SourceLabel} · {resolution.Prompt}"
+                : $"{resolution.SourceLabel} · ready for directions.";
         }
         else
         {
             _currentPosition = null;
             _currentEndpoint = null;
-            _endpointPrompt = rejection;
+            _endpointPrompt = resolution.Rejection;
             _sourceText = "Source: none";
-            _statusText = rejection ?? "Location was rejected. Choose a checkpoint.";
+            _statusText = resolution.Rejection ?? "Location was rejected. Choose a checkpoint.";
         }
 
         OnPropertyChanged(nameof(CurrentPosition));
@@ -648,27 +649,24 @@ public sealed class ViewModel_FactoryWayfinding : ObservableObject, IDisposable
         }
         else if (_currentPosition is { } activePosition)
         {
-            if (ValidateAndResolvePosition(
-                activePosition,
-                out var refreshedEndpoint,
-                out var refreshedSource,
-                out var refreshedPrompt,
-                out var refreshedRejection))
+            var resolution = OriginPolicy.Resolve(_map, activePosition, _options.MaximumGpsAccuracyMetres);
+            if (resolution.Accepted)
             {
-                _currentEndpoint = refreshedEndpoint;
-                _endpointPrompt = refreshedPrompt;
-                _sourceText = $"Source: {refreshedSource}";
-                _statusText = refreshedEndpoint is null
-                    ? $"{refreshedSource} · {refreshedPrompt}"
-                    : $"{refreshedSource} · ready for directions.";
+                _currentPosition = resolution.Position ?? activePosition;
+                _currentEndpoint = resolution.Endpoint;
+                _endpointPrompt = resolution.Prompt;
+                _sourceText = $"Source: {resolution.SourceLabel}";
+                _statusText = resolution.Endpoint is null
+                    ? $"{resolution.SourceLabel} · {resolution.Prompt}"
+                    : $"{resolution.SourceLabel} · ready for directions.";
             }
             else
             {
                 _currentPosition = null;
                 _currentEndpoint = null;
-                _endpointPrompt = refreshedRejection;
+                _endpointPrompt = resolution.Rejection;
                 _sourceText = "Source: none";
-                _statusText = refreshedRejection ?? "Location was rejected. Choose a checkpoint.";
+                _statusText = resolution.Rejection ?? "Location was rejected. Choose a checkpoint.";
             }
         }
         else
@@ -1149,170 +1147,6 @@ public sealed class ViewModel_FactoryWayfinding : ObservableObject, IDisposable
     {
         OnPropertyChanged(nameof(MapBannerText));
         OnPropertyChanged(nameof(MapBannerVisibility));
-    }
-
-    private bool ValidateAndResolvePosition(
-        PositionSample sample,
-        out Endpoint? endpoint,
-        out string sourceLabel,
-        out string? endpointPrompt,
-        out string? rejection)
-    {
-        endpoint = null;
-        sourceLabel = string.Empty;
-        endpointPrompt = null;
-        rejection = null;
-
-        if (_map is null ||
-            string.IsNullOrWhiteSpace(sample.FloorId) ||
-            !double.IsFinite(sample.X) ||
-            !double.IsFinite(sample.Y) ||
-            !(_map.Floors?.Any(floor => floor is not null &&
-                string.Equals(floor.Id, sample.FloorId, StringComparison.Ordinal)) ?? false))
-        {
-            rejection = "Location rejected: it is not on a floor in the loaded map. Choose a checkpoint.";
-            return false;
-        }
-
-        var floor = _map.Floors!.First(item =>
-            item is not null && string.Equals(item.Id, sample.FloorId, StringComparison.Ordinal));
-
-        switch (sample.Source)
-        {
-            case Source.Manual:
-            {
-                if (string.IsNullOrWhiteSpace(sample.CheckpointId))
-                {
-                    rejection = "Manual location rejected: checkpoint identifier is missing. Choose a checkpoint.";
-                    return false;
-                }
-
-                var checkpoint = _map.Assets?.FirstOrDefault(asset =>
-                    asset is not null &&
-                    string.Equals(asset.Id, sample.CheckpointId, StringComparison.Ordinal) &&
-                    string.Equals(asset.Type, AssetTypes.Checkpoint, StringComparison.Ordinal) &&
-                    string.Equals(asset.FloorId, sample.FloorId, StringComparison.Ordinal));
-                if (checkpoint is null)
-                {
-                    rejection =
-                        $"Manual location rejected: checkpoint '{sample.CheckpointId}' was not found on this floor. Choose a checkpoint.";
-                    return false;
-                }
-
-                sourceLabel = $"Manual · {checkpoint.Code} {checkpoint.Name}";
-                if (string.IsNullOrWhiteSpace(checkpoint.Node))
-                {
-                    endpointPrompt = "This checkpoint has no walkable approach point; choose another checkpoint.";
-                }
-                else
-                {
-                    endpoint = new Endpoint(floor.Id, checkpoint.Node);
-                }
-
-                return true;
-            }
-
-            case Source.Satellite:
-            {
-                var accuracy = sample.Accuracy ?? double.NaN;
-                if (!PositionPolicy.AcceptFix(true, accuracy, _options.MaximumGpsAccuracyMetres))
-                {
-                    rejection = double.IsFinite(accuracy) && accuracy >= 0d
-                        ? $"Satellite GPS fix rejected: accuracy {WayfindingGeometry.FormatMetres(accuracy)} m exceeds the configured {WayfindingGeometry.FormatMetres(_options.MaximumGpsAccuracyMetres)} m maximum. Choose a checkpoint."
-                        : "Satellite GPS fix rejected: accuracy is unavailable. Choose a checkpoint.";
-                    return false;
-                }
-
-                sourceLabel = $"Satellite GPS ±{WayfindingGeometry.FormatMetres(accuracy)} m";
-                var nearest = FindNodesWithin(floor, sample.X, sample.Y, Math.Max(accuracy, 1d));
-                if (nearest.Count == 1)
-                {
-                    endpoint = new Endpoint(floor.Id, nearest[0].Node.Id);
-                }
-                else if (nearest.Count > 1)
-                {
-                    endpointPrompt =
-                        "GPS uncertainty covers more than one walkable aisle; choose a checkpoint.";
-                }
-                else
-                {
-                    endpointPrompt =
-                        $"GPS fix is not within {WayfindingGeometry.FormatMetres(Math.Max(accuracy, 1d))} m of a walkable aisle; choose a checkpoint.";
-                }
-
-                return true;
-            }
-
-            case Source.Beacon:
-            {
-                if (string.IsNullOrWhiteSpace(sample.BeaconId))
-                {
-                    rejection = "Beacon reading rejected: beacon identifier is missing. Choose a checkpoint.";
-                    return false;
-                }
-
-                var beaconAsset = _map.Assets?.FirstOrDefault(asset =>
-                    asset is not null &&
-                    string.Equals(asset.Id, sample.BeaconId, StringComparison.Ordinal));
-                var zoneLabel = beaconAsset?.Location ?? sample.Zone ?? "approximate zone";
-                sourceLabel = $"Beacon · {beaconAsset?.Code ?? sample.BeaconId} approx. {zoneLabel}";
-                var nearest = FindNodesWithin(floor, sample.X, sample.Y, 12d);
-                if (nearest.Count == 1)
-                {
-                    endpoint = new Endpoint(floor.Id, nearest[0].Node.Id);
-                }
-                else if (nearest.Count > 1)
-                {
-                    endpointPrompt =
-                        "Beacon zone covers more than one walkable aisle; choose a checkpoint.";
-                }
-                else
-                {
-                    endpointPrompt =
-                        "Beacon zone is not close to a walkable aisle; choose a checkpoint.";
-                }
-
-                return true;
-            }
-
-            default:
-                rejection = "Location rejected: the positioning source is not supported.";
-                return false;
-        }
-    }
-
-    private static List<(AisleNode Node, double Distance)> FindNodesWithin(
-        Floor floor,
-        double x,
-        double y,
-        double tolerance)
-    {
-        var matches = new List<(AisleNode Node, double Distance)>();
-        if (floor.Nodes is null)
-        {
-            return matches;
-        }
-
-        foreach (var node in floor.Nodes)
-        {
-            if (node is null ||
-                string.IsNullOrWhiteSpace(node.Id) ||
-                !double.IsFinite(node.X) ||
-                !double.IsFinite(node.Y))
-            {
-                continue;
-            }
-
-            var distance = Math.Sqrt(
-                ((node.X - x) * (node.X - x)) + ((node.Y - y) * (node.Y - y)));
-            if (distance <= tolerance + 1e-6)
-            {
-                matches.Add((node, distance));
-            }
-        }
-
-        matches.Sort((left, right) => left.Distance.CompareTo(right.Distance));
-        return matches;
     }
 
     private async Task FinishPositionChangeAsync()

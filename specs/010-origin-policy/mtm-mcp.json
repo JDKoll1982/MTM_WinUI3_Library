@@ -1,0 +1,31 @@
+{
+  "card": "W01",
+  "servers": {
+    "serena": {
+      "status": "unavailable",
+      "reason": "Serena connected with the MTM_WinUI3_Library project active, but the C# language server is unavailable: lsp.find_symbol for ViewModel_FactoryWayfinding returned an empty list.",
+      "fallback": "Used s.fs.search_for_pattern over ViewModel_FactoryWayfinding.cs, which located the OriginPolicy.Resolve delegation at lines 391 and 651, plus repository grep/view of Positioning.cs, Model_FactoryMap.cs, Service_Route.cs, FactoryMapValidator.cs and the demo map, and dotnet test/build for ground truth.",
+      "result": "Confirmed the previous private ValidateAndResolvePosition branch accepted any non-blank BeaconId through a fallback label, kept a finiteness-only guard, and that no remaining reference to it or FindNodesWithin exists after delegation."
+    },
+    "microsoft-learn": {
+      "status": "used",
+      "tool": "microsoft_docs_search",
+      "target": "Bluetooth Low Energy watchers and publishers (beacons) in Windows apps: advertisement packet identity",
+      "result": "Documentation confirms beacons broadcast their identity in the advertisement packet; this supports requiring a Beacon asset to carry an advertisement binding (UUID/major/minor) in the map before its reading is accepted."
+    },
+    "context7": {
+      "status": "out-of-scope",
+      "reason": "W01 adds no third-party library or package and changes no third-party API; OriginPolicy uses only Core map models, PositionPolicy and the existing geometry helper."
+    },
+    "winapp": {
+      "status": "out-of-scope",
+      "reason": "W01 is a Core policy card (gate way, not in the UI card set): no XAML or visible UI behaviour changed, only the view model's validation call was delegated to Core, and the Wayfinding TestHost UI was not exercised for this card."
+    },
+    "sonarqube": {
+      "status": "unavailable",
+      "reason": "search_my_sonarqube_projects lists only MTM_Waitlist, MTM_WIP_Application and MTM_Receiving_Application; no SonarQube project exists for MTM_WinUI3_Library, so no issue, coverage or hotspot data could be read or claimed.",
+      "fallback": "Ran the focused origin policy tests (12 passed), the full Wayfinding suite (82 passed), eng/verify-libraries.ps1 -Library Wayfinding (exit 0) and an independent DeepSeek code review instead.",
+      "result": "Local gates and the independent review reported approve with no findings; two non-blocking risks are recorded in mtm-verification.md."
+    }
+  }
+}
