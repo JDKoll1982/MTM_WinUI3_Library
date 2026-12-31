@@ -93,8 +93,8 @@ dotnet run --project MTM_WinUI3_Library.Factory_Wayfinding.TestHost/MTM_WinUI3_L
 
 Verified runtime and remaining gaps: the page, map layers, hit testing, zoom, search, details, back
 stack and projection verification were exercised on Windows 11 build 26200 x64; Windows 10 build
-19041 runtime, signed MSIX installation, GPS/BLE hardware tests and GitHub Actions execution were
-not performed in this session.
+19041 runtime, signed MSIX installation, GPS/BLE hardware tests and local CI execution
+(eng/verify-ci.ps1) were not performed in that session.
 
 ## Host integration
 

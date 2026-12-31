@@ -22,4 +22,4 @@ Search by code, type, location, keyword or ERP ID. Choose Rack A-12 and use Show
 
 ## Check
 
-From repository root run eng/verify-libraries.ps1 -Library Wayfinding. On an interactive Windows desktop add -InteractiveHost to exercise projection and the real page with synthetic data. Use -Benchmark separately for machine-specific results. No hardware or minimum OS claim follows from these checks. Inspect the [schema](../../maps/schema.json) and [demo](../../maps/demo/map.json) for the current data format.
+From repository root run `pwsh -NoProfile -File eng/verify-ci.ps1 -Library Wayfinding` (CI runs locally only) or `eng/verify-libraries.ps1 -Library Wayfinding` directly. On an interactive Windows desktop add -InteractiveHost to exercise projection and the real page with synthetic data. Use -Benchmark separately for machine-specific results. No hardware or minimum OS claim follows from these checks. Inspect the [schema](../../maps/schema.json) and [demo](../../maps/demo/map.json) for the current data format.

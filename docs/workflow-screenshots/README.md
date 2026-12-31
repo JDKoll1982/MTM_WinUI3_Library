@@ -26,7 +26,7 @@ Confirm availability against the installed build. Until implementation and Windo
 - Choose Screenshots or Video. Video arms first. Use Capture Now, then perform a host action to begin. Pause excludes elapsed time. Stop finalizes one silent MP4. To record again start a new take. Video does not use image review.
 - Manifest v2 retains legacy screenshot reads. Activity v2 references local controls.json descriptors. Reviewers resolve short IDs and distinguish redaction from missing evidence. Keep both sidecars private. Host events remain available after sanitization. Never assume screen pixels are safe to share.
 
-Run eng/verify-libraries.ps1 -Library Screenshots and exercise the interactive Windows host separately. Record actual supported features before publishing this guide.
+Run `pwsh -NoProfile -File eng/verify-ci.ps1 -Library Screenshots` (all gates locally; CI is not hosted remotely) and exercise the interactive Windows host separately. Record actual supported features before publishing this guide.
 
 ## Synthetic capture test host
 

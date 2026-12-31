@@ -36,3 +36,5 @@ tdd.verify: PASS not applicable to this documentation and infrastructure slice; 
 - Factory Wayfinding run 52867972424: completed success.
 - Workflow Screenshots run 52867972496: `verify` job succeeded (actions/checkout, setup-dotnet, setup-python, verify-libraries -Library Screenshots). The new `shared-infrastructure` job passed actions/checkout, Repository layout contract, then failed at "Spec Kit setup verification" because the `specify` CLI is a local developer tool not installed on GitHub-hosted runners.
 - Fix: the workflow step now runs `tools/spec-kit/verify-setup.ps1` when `specify` is on PATH and otherwise emits an explicit notice to run it on a developer machine; no check is simulated. Layout contract and combined Release x64 build remain mandatory. YAML re-validated with PyYAML; skip branch exercised locally with `specify` removed from PATH.
+
+- Follow-up run 52868462454 (commit "fix: Update Spec Kit setup verification to handle missing CLI gracefully"): Workflow Screenshots both jobs passed — `verify` (1m45s) and `shared-infrastructure` (Repository layout contract, Spec Kit setup verification with explicit skip notice, Combined solution build x64).

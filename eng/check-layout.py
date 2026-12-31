@@ -40,9 +40,12 @@ def check(root):
         need(bool(re.search(r'^name: '+re.escape(path.parent.name)+r'\s*$',body,re.M)),f'Skill name mismatch {path.parent.name}')
         for phrase in ['Locate MTM_Wayfinding_Starter at repository root','extension registers search and route only','Core, CLI and DI registration only']:
             need(phrase not in body,'Outdated guidance '+path.parent.name)
-    for path in ['eng/wayfinding/guard.py','eng/verify-libraries.ps1','docs/factory-wayfinding/README.md','docs/workflow-screenshots/README.md','.github/workflows/workflow-screenshots.yml']:
+    for path in ['eng/wayfinding/guard.py','eng/verify-libraries.ps1','eng/verify-ci.ps1','docs/factory-wayfinding/README.md','docs/workflow-screenshots/README.md']:
         need((root/path).is_file(),'Missing '+path)
-    need('eng/wayfinding/guard.py' in (root/'.github/workflows/factory-wayfinding.yml').read_text(),'CI still uses historical guard')
+    need('eng/wayfinding/guard.py' in (root/'eng/verify-libraries.ps1').read_text(),'Local verification no longer runs the Wayfinding guard')
+    need('eng/verify-libraries.ps1' in (root/'eng/verify-ci.ps1').read_text(),'Local CI runner no longer invokes verify-libraries')
+    workflows=root/'.github/workflows'
+    need(not workflows.exists() or not any(workflows.glob('*.yml')) and not any(workflows.glob('*.yaml')),'Remote workflow files found; CI runs locally through eng/verify-ci.ps1')
     return errs
 if __name__=='__main__':
     errors=check(Path(sys.argv[1] if len(sys.argv)>1 else '.'))

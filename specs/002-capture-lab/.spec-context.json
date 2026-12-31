@@ -1,0 +1,10 @@
+{
+  "workflow": "speckit",
+  "specName": "002-capture-lab",
+  "branch": "002-capture-lab",
+  "selectedAt": "2026-12-31T00:14:34.484Z",
+  "currentStep": "specify",
+  "status": "draft",
+  "history": [],
+  "telemetryInstanceId": "33104d75-e072-4e32-bc5f-9909c515e880"
+}

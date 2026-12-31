@@ -1,0 +1,10 @@
+{
+  "workflow": "speckit",
+  "specName": "001-repo-maintenance",
+  "branch": "001-repo-maintenance",
+  "selectedAt": "2026-12-31T00:14:35.775Z",
+  "currentStep": "specify",
+  "status": "draft",
+  "history": [],
+  "telemetryInstanceId": "091b318e-d682-4c6c-9a21-f964bd2ec7ec"
+}
