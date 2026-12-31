@@ -2,6 +2,14 @@
     "dotnet.defaultSolution": "MTM_WinUI3_Library.Workflow_Screenshots.slnx",
     "editor.formatOnSave": true,
     "editor.rulers": [120],
+    "todo-tree.general.tags": [
+        "BUG",
+        "HACK",
+        "FIXME",
+        "TODO",
+        "XXX",
+        "[ ]"
+    ],
     "files.exclude": {
         "**/bin": true,
         "**/obj": true,
