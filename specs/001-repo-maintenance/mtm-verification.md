@@ -30,3 +30,9 @@ tdd.verify: PASS not applicable to this documentation and infrastructure slice; 
 - Clean build output `Tests/bin/x64/Release/net10.0/demo.json` matched the canonical hash; the duplicate was then deleted.
 - Both consumers resolve `maps/demo/map.json`: Tests links it as `demo.json` (TestSupport.DemoJsonPath) and TestHost links it as `maps/demo/map.json`.
 - Disposable detached worktree test: applied patch 05, removed duplicate, mutated `Training plant` to `Training plant MUTATED` in `maps/demo/map.json`; after building, both Tests output `demo.json` and TestHost output `maps/demo/map.json` contained MUTATED. Worktree removed; real fixture has no MUTATED marker.
+
+## Remote CI observation (commit a0f0f1e)
+
+- Factory Wayfinding run 52867972424: completed success.
+- Workflow Screenshots run 52867972496: `verify` job succeeded (actions/checkout, setup-dotnet, setup-python, verify-libraries -Library Screenshots). The new `shared-infrastructure` job passed actions/checkout, Repository layout contract, then failed at "Spec Kit setup verification" because the `specify` CLI is a local developer tool not installed on GitHub-hosted runners.
+- Fix: the workflow step now runs `tools/spec-kit/verify-setup.ps1` when `specify` is on PATH and otherwise emits an explicit notice to run it on a developer machine; no check is simulated. Layout contract and combined Release x64 build remain mandatory. YAML re-validated with PyYAML; skip branch exercised locally with `specify` removed from PATH.

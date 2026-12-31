@@ -60,6 +60,11 @@ jobs:
         run: python -B eng/check-layout.py .
       - name: Spec Kit setup verification
         shell: pwsh
-        run: ./tools/spec-kit/verify-setup.ps1
+        run: |
+          if (Get-Command specify -ErrorAction SilentlyContinue) {
+            ./tools/spec-kit/verify-setup.ps1
+          } else {
+            Write-Host '::notice title=Spec Kit setup verification skipped::The specify CLI is a local developer tool and is not installed on this runner. Run pwsh -File tools/spec-kit/verify-setup.ps1 on a developer machine after Spec Kit wiring changes.'
+          }
       - name: Combined solution build (x64)
         run: dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -c Release -p:Platform=x64 --nologo
