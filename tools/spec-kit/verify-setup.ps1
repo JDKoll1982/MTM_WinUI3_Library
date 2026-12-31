@@ -6,8 +6,9 @@ Checks that this repository is wired for spec-kit and the SpecKit Companion.
 .DESCRIPTION
 Verifies the CLI version, the Copilot integration manifest, the installed extensions, presets
 and workflows, the hook registration, the VS Code settings the Companion reads, and that every
-installed command has a matching .github/Skills wrapper. Apart from the CLI and Companion
-probes, every check is a file read.
+installed command has a matching .github/Skills wrapper. The retired .github/prompts prompt
+selectors are not required: missing files under that folder are not counted as drift and no
+prompt-selector check runs. Apart from the CLI and Companion probes, every check is a file read.
 
 Exit code is 0 when every check passes, 1 when any check fails.
 
@@ -104,29 +105,41 @@ $expectedModified = @(
     '.github\agents\speckit.plan.agent.md',
     '.github\agents\speckit.specify.agent.md',
     '.github\agents\speckit.tasks.agent.md',
-    '.github\prompts\speckit.clarify.prompt.md',
-    '.github\prompts\speckit.constitution.prompt.md',
-    '.github\prompts\speckit.plan.prompt.md',
-    '.github\prompts\speckit.specify.prompt.md',
-    '.github\prompts\speckit.tasks.prompt.md',
     '.vscode\settings.json'
 )
 
-Test-Check -Name 'no managed files are missing' -Condition {
-    $statusJson.missing_managed_files -eq 0
+# The dotted prompt selectors under .github/prompts were retired from this repository on purpose.
+# The Copilot integration manifest still tracks them, so missing files under that folder are
+# expected and only missing managed files anywhere else count as drift.
+$retiredPromptPrefix = '.github/prompts/'
+
+Test-Check -Name 'no managed files are missing outside the retired .github/prompts selectors' -Condition {
+    $missing = @()
+    foreach ($manifest in $statusJson.manifests.PSObject.Properties) {
+        if ($manifest.Value -and ($manifest.Value.PSObject.Properties.Name -contains 'missing_files')) {
+            $missing += @($manifest.Value.missing_files)
+        }
+    }
+    $drift = @($missing | Where-Object {
+        $normalized = ([string]$_).Replace('\', '/')
+        -not $normalized.StartsWith($retiredPromptPrefix, [System.StringComparison]::OrdinalIgnoreCase)
+    })
+    return ($drift.Count -eq 0)
 } -Fix 'specify integration upgrade copilot --integration-options="--commands"'
 
 Test-Check -Name 'only the preset-overridden commands read as modified' -Condition {
     $actual = @()
     foreach ($manifest in $statusJson.manifests.PSObject.Properties) {
-        $actual += $manifest.Value.modified_files
+        if ($manifest.Value -and ($manifest.Value.PSObject.Properties.Name -contains 'modified_files')) {
+            $actual += $manifest.Value.modified_files
+        }
     }
     foreach ($file in $actual) {
         $normalized = $file.Replace('/', '\')
         if ($expectedModified -notcontains $normalized) { return $false }
     }
     return $true
-} -Fix 'Review git diff on .github/agents and .github/prompts; drift there means something edited a managed file'
+} -Fix 'Review git diff on .github/agents; drift there means something edited a managed file'
 
 Write-Host ''
 Write-Host 'Extensions, presets and workflows'
@@ -211,10 +224,8 @@ Test-Check -Name "every command has a skill wrapper ($($agents.Count) command(s)
     $missingSkills.Count -eq 0
 } -Fix 'pwsh -File tools\spec-kit\sync-command-skills.ps1 -RemoveStale'
 
-$promptRoot = @(Get-ChildItem (Join-Path $Root '.github/prompts') -Filter 'speckit.*.prompt.md' -File)
-Test-Check -Name "prompt selectors exist for the installed commands (found $($promptRoot.Count))" -Condition {
-    $promptRoot.Count -ge 40
-} -Fix 'specify integration upgrade copilot --integration-options="--commands"'
+# Prompt selectors under .github/prompts are retired in this repository; the agent files and their
+# skill wrappers are the command entry points, so no prompt-selector check is made here.
 
 Write-Host ''
 Write-Host 'Companion'
