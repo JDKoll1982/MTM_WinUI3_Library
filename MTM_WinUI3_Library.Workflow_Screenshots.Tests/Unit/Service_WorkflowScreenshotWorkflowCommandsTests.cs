@@ -2007,91 +2007,91 @@ public sealed class Service_WorkflowScreenshotWorkflowCommandsTests
     [Fact]
     public async Task StepEditRecovery_ShouldHandleOrphanJournalMalformedJournalSessionAndNullSteps()
     {
-            using (var orphan = new TempDirectory())
+        using (var orphan = new TempDirectory())
+        {
+            var directory = CreateScreenshotWorkflow(orphan.Path, "Orphan Step Flow", steps: 2);
+            var outputRoot = Path.Combine(orphan.Path, "docs", "Tutorial Screenshots");
+            var commands = CreateCommands();
+            commands.StepEditBoundaryHook = name =>
             {
-                var directory = CreateScreenshotWorkflow(orphan.Path, "Orphan Step Flow", steps: 2);
-                var outputRoot = Path.Combine(orphan.Path, "docs", "Tutorial Screenshots");
-                var commands = CreateCommands();
-                commands.StepEditBoundaryHook = name =>
+                if (name == "after-journal")
                 {
-                    if (name == "after-journal")
-                    {
-                        throw new WorkflowScreenshotStepEditInterruptedException(name);
-                    }
-                };
-                (await commands.EditStepsAsync(
-                    orphan.Path, null, "Orphan Step Flow",
-                    new Model_WorkflowScreenshotStepEditRequest(1, Model_WorkflowScreenshotStepEditRequest.MoveUpOperation),
-                    () => false)).Success.Should().BeFalse();
-                commands.StepEditBoundaryHook = null;
-                File.Exists(Path.Combine(outputRoot, ".mtm-step-edit.journal.json")).Should().BeTrue();
-                Directory.Delete(directory, recursive: true);
+                    throw new WorkflowScreenshotStepEditInterruptedException(name);
+                }
+            };
+            (await commands.EditStepsAsync(
+                orphan.Path, null, "Orphan Step Flow",
+                new Model_WorkflowScreenshotStepEditRequest(1, Model_WorkflowScreenshotStepEditRequest.MoveUpOperation),
+                () => false)).Success.Should().BeFalse();
+            commands.StepEditBoundaryHook = null;
+            File.Exists(Path.Combine(outputRoot, ".mtm-step-edit.journal.json")).Should().BeTrue();
+            Directory.Delete(directory, recursive: true);
 
-                var orphanRecovery = await commands.RecoverPendingStepEditAsync(orphan.Path, null, () => false);
+            var orphanRecovery = await commands.RecoverPendingStepEditAsync(orphan.Path, null, () => false);
 
-                orphanRecovery.Success.Should().BeTrue();
-                orphanRecovery.WorkflowName.Should().BeNull();
-                File.Exists(Path.Combine(outputRoot, ".mtm-step-edit.journal.json")).Should().BeFalse();
-            }
+            orphanRecovery.Success.Should().BeTrue();
+            orphanRecovery.WorkflowName.Should().BeNull();
+            File.Exists(Path.Combine(outputRoot, ".mtm-step-edit.journal.json")).Should().BeFalse();
+        }
 
-            using (var guarded = new TempDirectory())
+        using (var guarded = new TempDirectory())
+        {
+            var directory = CreateScreenshotWorkflow(guarded.Path, "Session Step Flow", steps: 2);
+            var outputRoot = Path.Combine(guarded.Path, "docs", "Tutorial Screenshots");
+            var journalPath = Path.Combine(outputRoot, ".mtm-step-edit.journal.json");
+            var commands = CreateCommands();
+            commands.StepEditBoundaryHook = name =>
             {
-                var directory = CreateScreenshotWorkflow(guarded.Path, "Session Step Flow", steps: 2);
-                var outputRoot = Path.Combine(guarded.Path, "docs", "Tutorial Screenshots");
-                var journalPath = Path.Combine(outputRoot, ".mtm-step-edit.journal.json");
-                var commands = CreateCommands();
-                commands.StepEditBoundaryHook = name =>
+                if (name == "after-journal")
                 {
-                    if (name == "after-journal")
-                    {
-                        throw new WorkflowScreenshotStepEditInterruptedException(name);
-                    }
-                };
-                (await commands.EditStepsAsync(
-                    guarded.Path, null, "Session Step Flow",
-                    new Model_WorkflowScreenshotStepEditRequest(1, Model_WorkflowScreenshotStepEditRequest.MoveUpOperation),
-                    () => false)).Success.Should().BeFalse();
-                commands.StepEditBoundaryHook = null;
-                var before = HashInventory(directory);
+                    throw new WorkflowScreenshotStepEditInterruptedException(name);
+                }
+            };
+            (await commands.EditStepsAsync(
+                guarded.Path, null, "Session Step Flow",
+                new Model_WorkflowScreenshotStepEditRequest(1, Model_WorkflowScreenshotStepEditRequest.MoveUpOperation),
+                () => false)).Success.Should().BeFalse();
+            commands.StepEditBoundaryHook = null;
+            var before = HashInventory(directory);
 
-                var active = await commands.RecoverPendingStepEditAsync(guarded.Path, null, () => true);
+            var active = await commands.RecoverPendingStepEditAsync(guarded.Path, null, () => true);
 
-                active.ErrorCode.Should().Be("SessionActive");
-                File.Exists(journalPath).Should().BeTrue();
-                var recovered = await commands.RecoverPendingStepEditAsync(guarded.Path, null, () => false);
-                recovered.Success.Should().BeTrue();
-                recovered.WorkflowName.Should().Be("Session Step Flow");
-                HashInventory(directory).Should().Equal(before);
-                File.Exists(journalPath).Should().BeFalse();
+            active.ErrorCode.Should().Be("SessionActive");
+            File.Exists(journalPath).Should().BeTrue();
+            var recovered = await commands.RecoverPendingStepEditAsync(guarded.Path, null, () => false);
+            recovered.Success.Should().BeTrue();
+            recovered.WorkflowName.Should().Be("Session Step Flow");
+            HashInventory(directory).Should().Equal(before);
+            File.Exists(journalPath).Should().BeFalse();
 
-                File.WriteAllText(
-                    journalPath,
-                    "{\"schemaVersion\":1,\"operationId\":\"x\",\"workflowName\":\"Session Step Flow\",\"operation\":\"MoveUp\",\"phase\":\"Staged\",\"entries\":null,\"rewrites\":[]}");
-                var malformed = await commands.RecoverPendingStepEditAsync(guarded.Path, null, () => false);
-                malformed.Success.Should().BeFalse();
-                malformed.ErrorCode.Should().Be("StepEditRecoveryRequired");
-                File.Exists(journalPath).Should().BeTrue();
-                File.Delete(journalPath);
-            }
+            File.WriteAllText(
+                journalPath,
+                "{\"schemaVersion\":1,\"operationId\":\"x\",\"workflowName\":\"Session Step Flow\",\"operation\":\"MoveUp\",\"phase\":\"Staged\",\"entries\":null,\"rewrites\":[]}");
+            var malformed = await commands.RecoverPendingStepEditAsync(guarded.Path, null, () => false);
+            malformed.Success.Should().BeFalse();
+            malformed.ErrorCode.Should().Be("StepEditRecoveryRequired");
+            File.Exists(journalPath).Should().BeTrue();
+            File.Delete(journalPath);
+        }
 
-            using (var nullSteps = new TempDirectory())
-            {
-                var directory = CreateScreenshotWorkflow(nullSteps.Path, "Null Steps Flow", steps: 2);
-                var manifestPath = Path.Combine(directory, "Null Steps Flow.json");
-                var node = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(manifestPath))!.AsObject();
-                node["steps"] = null;
-                File.WriteAllText(manifestPath, node.ToJsonString(WorkflowScreenshotJson.Options));
+        using (var nullSteps = new TempDirectory())
+        {
+            var directory = CreateScreenshotWorkflow(nullSteps.Path, "Null Steps Flow", steps: 2);
+            var manifestPath = Path.Combine(directory, "Null Steps Flow.json");
+            var node = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(manifestPath))!.AsObject();
+            node["steps"] = null;
+            File.WriteAllText(manifestPath, node.ToJsonString(WorkflowScreenshotJson.Options));
 
-                var listed = await CreateCommands().ListStepsAsync(nullSteps.Path, null, "Null Steps Flow", () => false);
-                var edited = await CreateCommands().EditStepsAsync(
-                    nullSteps.Path, null, "Null Steps Flow",
-                    new Model_WorkflowScreenshotStepEditRequest(0, Model_WorkflowScreenshotStepEditRequest.RenameOperation, "Name"),
-                    () => false);
+            var listed = await CreateCommands().ListStepsAsync(nullSteps.Path, null, "Null Steps Flow", () => false);
+            var edited = await CreateCommands().EditStepsAsync(
+                nullSteps.Path, null, "Null Steps Flow",
+                new Model_WorkflowScreenshotStepEditRequest(0, Model_WorkflowScreenshotStepEditRequest.RenameOperation, "Name"),
+                () => false);
 
-                listed.Success.Should().BeFalse();
-                listed.ErrorCode.Should().Be("ManifestUnreadable");
-                edited.Success.Should().BeFalse();
-                edited.ErrorCode.Should().Be("ManifestUnreadable");
-            }
+            listed.Success.Should().BeFalse();
+            listed.ErrorCode.Should().Be("ManifestUnreadable");
+            edited.Success.Should().BeFalse();
+            edited.ErrorCode.Should().Be("ManifestUnreadable");
+        }
     }
 }

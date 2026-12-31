@@ -1,4 +1,5 @@
 namespace MTM_WinUI3_Library.Factory_Wayfinding.Core;
+
 public enum Source { Manual, Beacon, Satellite }
 public enum Availability { Unknown, NotInstalled, Denied, ServicesOff, Searching, Ready, Unavailable }
 public sealed record PositionSample(Source Source, string FloorId, double X, double Y,
@@ -26,7 +27,7 @@ public static class PositionPolicy
             && double.IsFinite(s.X) && double.IsFinite(s.Y) && !string.IsNullOrWhiteSpace(s.FloorId))
         .Where(s => s.Source switch
         {
-            Source.Satellite => s.Accuracy is double a && AcceptFix(true,a,maximum)
+            Source.Satellite => s.Accuracy is double a && AcceptFix(true, a, maximum)
                 && now - s.Timestamp <= TimeSpan.FromSeconds(15),
             Source.Beacon => !string.IsNullOrEmpty(s.BeaconId) && now - s.Timestamp <= TimeSpan.FromSeconds(8),
             Source.Manual => !string.IsNullOrEmpty(s.CheckpointId),
