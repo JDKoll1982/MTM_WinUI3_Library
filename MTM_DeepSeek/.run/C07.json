@@ -1,18 +1,34 @@
 {
   "id": "C07",
-  "status": "open",
-  "feature_dir": "",
+  "status": "verified",
+  "feature_dir": "specs/016-toolbar-flyout",
   "results": {
-    "C07.01": "",
-    "C07.02": "",
-    "C07.03": "",
-    "C07.04": ""
+    "C07.01": "WorkflowScreenshotTitleBarButton keeps left click opening the initialize window (live TestHost: clicking WorkflowScreenshotButton opened the Workflow Screenshots window), keeps AutomationId WorkflowScreenshotButton and the red RecordingDot, and attaches a standard MenuFlyout to CaptureButton.ContextFlyout that opens on right-click, the context-menu key (APPS) and Shift+F10 only while IsCapturing is false; UpdateState clears ContextFlyout while a session is active, and the TestHost contains no context-menu code. Live check: with an active capture session, right-click, Shift+F10 and APPS produced no popup (video recording sessions cannot be started from this TestHost because the WinUI service StartSessionAsync has no capture-mode input; the interlock is the mode-independent IsCapturing flag).",
+    "C07.02": "Helper_WorkflowScreenshotToolbarMenu.Build projects Existing workflows with one sorted submenu per workflow (Add container, Print Single Rack Label, Receive material, Record rack) holding Resume capture, Open review, Rename…, Edit steps…, Edit details…, Delete… and Open folder in order, plus the separate Manage workflows… command, exact labels and automation names, a disabled No workflows found message for an empty folder, list and workflow diagnostics as disabled messages, and video workflows disabling exactly Resume capture, Open review and Edit steps. 12 Helper_WorkflowScreenshotToolbarMenuTests pass (including the Delete confirmation identity) and the live TestHost snapshot and find_elements confirmed the entries, order and disabled items.",
+    "C07.03": "Service_WorkflowScreenshotManagementCommands dispatches each command once to the matching IService_WorkflowScreenshotService operation with the exact workflow name (ResumeWorkflowAsync, OpenReviewAsync, RenameWorkflowAsync, ListWorkflowStepsAsync then EditWorkflowStepsAsync, EditWorkflowDetailsAsync, DeleteWorkflowAsync with the confirmed request, OpenWorkflowFolderAsync, OpenManagementWindow), refuses video workflows for screenshot-only commands with VideoResumeUnsupported, VideoReviewUnsupported and VideoStepsUnsupported and a missing workflow with TargetMissing without calling the service, and returns service refusals unchanged. Service_WorkflowScreenshots.OpenWorkflowFolderAsync verifies the owned folder under the output-root lock and calls the injectable Explorer delegate only then; 6 OpenWorkflowFolderAsync and management-entry tests and the command-layer tests pass.",
+    "C07.04": "Every menu item carries an explicit AutomationName (Existing workflows, Actions for <workflow>, Resume capture, <workflow>, Manage workflows, message text). The live keyboard run confirmed Tab to the button, context-menu key and Shift+F10 opening the menu, RIGHT and DOWN moving into the workflow submenus, ESCAPE restoring focus to the parent entry and then to WorkflowScreenshotButton, Enter activation of Manage workflows and Resume capture (local keybd_event fallback after winapp-press_key RETURN and SPACE proved inert on the focused Button too), and focus returning to the button after a cancelled Rename dialog. The command layer rechecks IsCapturing immediately before every dispatch and returns SessionActive with zero service calls (3 interlock tests)."
   },
   "views": {
-    "03-toolbar-menu": "",
-    "04-manager": ""
+    "03-toolbar-menu": "Observed live on the built TestHost at normal 1240x820 and narrow 620x760 widths: the icon-only toolbar button keeps id WorkflowScreenshotButton (name Workflow screenshots, Workflow screenshots, capturing <workflow> while capturing) and the red RecordingDot; right-click, APPS and Shift+F10 open the menu with Existing workflows and Manage workflows…; the submenu lists Actions for Add container, Actions for Print Single Rack Label, Actions for Receive material and Actions for Record rack in sorted order; the workflow submenu lists the seven commands in order with names Resume capture, <workflow> … Open folder, <workflow> and Record rack shows Resume capture, Open review and Edit steps disabled. Matches the 03-toolbar-menu picture structure and command order; differences recorded: icon-only real button versus the labelled concept pill, picture-only hover highlight, and the TestHost page instead of the fictional Receiving tools host.",
+    "04-manager": "Contract result for the management window owned by card C08 (no live management window claimed): entry point IService_WorkflowScreenshotService.OpenManagementWindow() currently returns Fail(\"NotAvailable\", \"Workflow management is not available yet.\"), and the live Manage workflows… command opened the ContentDialog Workflow management with NotAvailable: Workflow management is not available yet. instead of failing silently; the window reuses Service_WorkflowScreenshotManagementCommands registered by AddWorkflowScreenshots; workflow identity is the exact name from a fresh ListWorkflows() (ordinal, case-sensitive, TargetMissing when gone); the same per-mode enable rules apply (video disables Resume capture, Open review and Edit steps…, which the layer refuses with VideoResumeUnsupported, VideoReviewUnsupported and VideoStepsUnsupported); errors show ErrorCode and ErrorMessage without closing the surface; IsCapturing is rechecked before every dispatch and returns SessionActive with no service call."
   },
-  "evidence_files": [],
-  "verification": "",
-  "reason": ""
+  "evidence_files": [
+    "MTM_WinUI3_Library.Workflow_Screenshots/Controls/WorkflowScreenshotTitleBarButton.xaml.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Models/Model_WorkflowScreenshotToolbarMenu.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Helpers/Helper_WorkflowScreenshotToolbarMenu.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Helpers/Helper_WorkflowScreenshotExplorer.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotService.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshotManagementCommands.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Infrastructure/ServiceCollectionExtensions.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Helper_WorkflowScreenshotToolbarMenuTests.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshotManagementCommandsTests.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshots_OpenWorkflowFolderAsyncTests.cs",
+    "Workflow_Screenshots_Spec.md",
+    "specs/016-toolbar-flyout/mtm-verification.md",
+    "specs/016-toolbar-flyout/mtm-mcp.json"
+  ],
+  "verification": "Windows 11, .NET 10, Windows App SDK 2.7.0, x64. dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -c Release -p:Platform=x64 --nologo: Build succeeded, 0 Warning(s), 0 Error(s), exit 0. dotnet test MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests -c Release -p:Platform=x64 --no-build: 36 passed, 0 failed, exit 0 (2 baseline plus 34 new; focused new tests 34 passed). dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests -c Release -p:Platform=x64 --no-build: 335 passed, 0 failed, exit 0. python -B eng/check-layout.py .: Layout checks passed, exit 0. pwsh -NoProfile -File eng/verify-ci.ps1: Local CI passed in 65.9s, exit 0 (Release x64 build 0 warnings, Wayfinding 89, Screenshots 335, WinUI 36, format verify pass, Spec Kit setup 33/33). WinApp live inspection on the built TestHost with synthetic workflows only.",
+  "reason": "",
+  "passed_at": "2026-12-31T21:37:55.738894+00:00"
 }
