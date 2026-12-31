@@ -8,15 +8,19 @@ public enum Enum_WorkflowScreenshotActivityCategory
     Mouse,
     Keyboard,
     App,
+    Interaction,
 }
 
 /// <summary>
-/// Chronological sidecar for one capture session: mouse actions, keyboard actions and host app
-/// events recorded between session start and stop.
+/// Chronological sidecar for one capture session: lifecycle events, sanitized host log events and
+/// interaction records referencing descriptors in the companion controls file.
 /// </summary>
 public sealed class Model_WorkflowScreenshotActivityLog
 {
-    public int SchemaVersion { get; set; } = 1;
+    public const int LegacySchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
+
+    public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 
     public string WorkflowName { get; set; } = string.Empty;
 
@@ -43,6 +47,14 @@ public sealed class Model_WorkflowScreenshotActivityEvent
     public Enum_WorkflowScreenshotActivityCategory Category { get; set; }
 
     public string Action { get; set; } = string.Empty;
+
+    public string? ControlId { get; set; }
+
+    public bool? Redacted { get; set; }
+
+    public string? Value { get; set; }
+
+    public bool? DoubleClick { get; set; }
 
     public string? WindowTitle { get; set; }
 

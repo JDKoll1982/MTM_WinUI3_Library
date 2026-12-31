@@ -1,15 +1,26 @@
 {
   "id": "D01",
-  "status": "open",
-  "feature_dir": "",
+  "status": "verified",
+  "feature_dir": "specs/004-semantic-events",
   "results": {
-    "D01.01": "",
-    "D01.02": "",
-    "D01.03": "",
-    "D01.04": ""
+    "D01.01": "Activity log now defaults to SchemaVersion 2 (CurrentSchemaVersion=2, LegacySchemaVersion=1) and keeps the {WorkflowName}.activity.json filename; manifest ActivityFileName stays 'Training Flow.activity.json'. Every event carries sequence, UTC timestamp, elapsedMs, category and action. Start writes sessionStarted; captureSaved/workflowCompleted/workflowIncomplete/sessionStopped remain lifecycle events. Added Interaction category plus optional ControlId/Redacted fields. RecordAppLogEvent remains active and now sanitizes severity, message (control chars collapsed, 300-char limit, secret assignments redacted), context, exception type (exception body replaced by [redacted]) and property keys/values (sensitive keys and non-primitive objects become [redacted]).",
+    "D01.02": "New Model_WorkflowScreenshotControlsFile (schemaVersion 2) and Model_WorkflowScreenshotControlDescriptor serialize short keys t, n, id, c, r, w; Service_WorkflowScreenshotControlRegistry assigns c1..cN short IDs, deduplicates identical descriptors, keeps the ID for a repeated type+automationId+window identity while updating bounds, and seeds from an existing controls file so identities continue after resume (c1 preserved, next new ID c4/c2). Service_WorkflowScreenshotControlsStore round-trips and rejects unsupported schemaVersion 3.",
+    "D01.03": "Session Start writes manifest first, then controls companion atomically, then activity log atomically; manifest, controls-read/controls-write and activity failures return distinct 'Could not write the workflow manifest/controls file/activity log' errors and Start rollback deletes manifest/controls/activity files so no in-progress manifest remains. SaveActivityLog snapshots under _activitySync with an incrementing generation, then writes controls before activity under a single write lock, skipping any snapshot older than the newest written generation. Observed failures surface via separate LastActivityError and LastControlsError properties; an unregistered ControlId in AddActivityEvent throws and is not appended.",
+    "D01.04": "Added 13 focused tests in Service_WorkflowScreenshotSemanticLogTests: schema v2 + empty controls companion at Start, lifecycle event ordering/elapsed, v2 activity fixture and controls fixture comparison (JsonNode equality for c1/c2 short-key descriptors), registry repeated IDs/duplicate window titles/resume identity, controls store round-trip and future-version rejection, missing control rejection with no dangling reference, controls-before-activity ordering with blocked controls path, separate manifest/activity failures plus rollback, blocked activity path surfaced via LastActivityError, late callbacks after Stop ignored, simultaneous Parallel events + SaveActivityLog + Stop with contiguous sequences and sessionStopped last, legacy v1 activity deserialization without controls companion, and sanitizer redaction/truncation cases."
   },
   "views": {},
-  "evidence_files": [],
-  "verification": "",
-  "reason": ""
+  "evidence_files": [
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotActivityLog.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotControls.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Helpers/Helper_WorkflowScreenshotEventSanitizer.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotControlRegistry.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotControlsStore.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSemanticLogTests.cs",
+    "specs/004-semantic-events/mtm-verification.md"
+  ],
+  "verification": "Filtered dotnet test Service_WorkflowScreenshotSemanticLogTests: 13 passed, 0 failed. Full Screenshots suite: 141 passed, 0 failed. dotnet build slnx -c Release -p:Platform=x64: 0 warnings, 0 errors. python -B MTM_DeepSeek/tools/check-removal.py . exit 0. AC11 remains PARTIAL.",
+  "reason": "",
+  "passed_at": "2026-12-31T00:28:18.853658+00:00"
 }

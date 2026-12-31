@@ -31,6 +31,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     private readonly Service_WorkflowScreenshotInputHooks _inputHooks = new();
     private readonly Model_WorkflowScreenshotLibraryOptions _options;
     private readonly Service_WorkflowScreenshotWindowTracker _windowTracker;
+    private Service_WorkflowScreenshotSemanticCapture? _semanticCapture;
     private readonly SemaphoreSlim _captureGate = new(1, 1);
     private readonly object _debounceSync = new();
     private readonly HashSet<IntPtr> _pendingAutoCaptureWindows = new();
@@ -228,6 +229,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         }
 
         _windowTracker.Reset(_hwnd);
+        _semanticCapture = new Service_WorkflowScreenshotSemanticCapture(_session);
         _inputHooks.Start();
         LastError = null;
         _lastStepOutcome = null;
@@ -250,6 +252,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         _suppressObserver = true;
         _hasPendingWorkflowCompletion = false;
         _pendingWorkflowCompletionStepName = null;
+        _semanticCapture = null;
         _session.Stop();
         _windowTracker.Reset();
         _suppressObserver = _initializeWindow is not null;
@@ -448,13 +451,13 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             "log",
             configure: activityEvent =>
             {
-                activityEvent.Severity = severity;
-                activityEvent.Message = message;
-                activityEvent.Context = context;
+                activityEvent.Severity = Helper_WorkflowScreenshotEventSanitizer.SanitizeSeverity(severity);
+                activityEvent.Message = Helper_WorkflowScreenshotEventSanitizer.SanitizeText(message);
+                activityEvent.Context = Helper_WorkflowScreenshotEventSanitizer.SanitizeLabel(context);
                 if (exception is not null)
                 {
-                    activityEvent.ExceptionType = exception.GetType().FullName;
-                    activityEvent.ExceptionMessage = exception.Message;
+                    activityEvent.ExceptionType = Helper_WorkflowScreenshotEventSanitizer.SanitizeExceptionType(exception);
+                    activityEvent.ExceptionMessage = Helper_WorkflowScreenshotEventSanitizer.SanitizeExceptionMessage(exception);
                 }
 
                 if (properties is { Count: > 0 })
@@ -462,58 +465,67 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
                     var copy = new Dictionary<string, object?>(StringComparer.Ordinal);
                     foreach (var property in properties)
                     {
-                        copy[property.Key] = NormalizePropertyValue(property.Value);
+                        var key = Helper_WorkflowScreenshotEventSanitizer.SanitizePropertyKey(property.Key);
+                        if (key is not null)
+                        {
+                            copy[key] = Helper_WorkflowScreenshotEventSanitizer.SanitizePropertyValue(key, property.Value);
+                        }
                     }
 
-                    activityEvent.Properties = copy;
+                    if (copy.Count > 0)
+                    {
+                        activityEvent.Properties = copy;
+                    }
                 }
             });
     }
 
     private void RecordMouseInput(Model_WorkflowScreenshotMouseInputEventArgs input)
     {
-        _session.AddActivityEvent(
-            Enum_WorkflowScreenshotActivityCategory.Mouse,
-            input.Action,
-            input.TimestampUtc,
-            activityEvent =>
+        var semanticCapture = _semanticCapture;
+        if (semanticCapture is null)
+        {
+            return;
+        }
+
+        if (input.Action is "wheel" or "horizontalWheel")
+        {
+            if (input.WheelDelta is { } delta)
             {
-                activityEvent.WindowTitle = input.WindowTitle;
-                activityEvent.ScreenX = input.ScreenX;
-                activityEvent.ScreenY = input.ScreenY;
-                activityEvent.ClientX = input.ClientX;
-                activityEvent.ClientY = input.ClientY;
-                activityEvent.Button = input.Button;
-                activityEvent.WheelDelta = input.WheelDelta;
-            });
+                semanticCapture.ObserveMouseWheel(delta, target: null, focused: null, input.WindowTitle);
+            }
+
+            return;
+        }
+
+        var button = input.Action switch
+        {
+            "leftButtonDown" or "leftDoubleClick" => "left",
+            "rightButtonDown" or "rightDoubleClick" => "right",
+            "middleButtonDown" or "middleDoubleClick" => "middle",
+            _ => null,
+        };
+        if (button is null)
+        {
+            return;
+        }
+
+        semanticCapture.ObserveMouseClick(
+            button,
+            input.Action.EndsWith("DoubleClick", StringComparison.Ordinal),
+            target: null,
+            focused: null,
+            input.WindowTitle);
     }
 
     private void RecordKeyboardInput(Model_WorkflowScreenshotKeyboardInputEventArgs input)
     {
-        _session.AddActivityEvent(
-            Enum_WorkflowScreenshotActivityCategory.Keyboard,
-            input.Action,
-            input.TimestampUtc,
-            activityEvent =>
-            {
-                activityEvent.WindowTitle = input.WindowTitle;
-                activityEvent.VirtualKey = input.VirtualKey;
-                activityEvent.Key = input.Key;
-                activityEvent.Modifiers = string.IsNullOrEmpty(input.Modifiers)
-                    ? null
-                    : input.Modifiers;
-            });
+        _semanticCapture?.ObserveKeyPress(
+            input.Key,
+            string.IsNullOrEmpty(input.Modifiers) ? null : input.Modifiers,
+            focused: null,
+            input.WindowTitle);
     }
-
-    private static object? NormalizePropertyValue(object? value) =>
-        value switch
-        {
-            null => null,
-            string or bool or byte or sbyte or short or ushort or int or uint or long or ulong
-                or float or double or decimal or DateTime or DateTimeOffset or Guid => value,
-            Enum enumValue => enumValue.ToString(),
-            _ => value.ToString(),
-        };
 
     public void ApplySettings()
     {

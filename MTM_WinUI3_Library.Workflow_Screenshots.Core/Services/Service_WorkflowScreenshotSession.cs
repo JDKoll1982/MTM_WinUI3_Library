@@ -6,7 +6,8 @@ using MTM_WinUI3_Library.Workflow_Screenshots.Core.Serialization;
 namespace MTM_WinUI3_Library.Workflow_Screenshots.Core.Services;
 
 /// <summary>
-/// Owns one screenshot capture session: folder creation, numbered PNG files, manifest and activity log.
+/// Owns one screenshot capture session: folder creation, numbered PNG files, manifest, activity log
+/// and the controls companion referenced by semantic interaction events.
 /// </summary>
 public sealed class Service_WorkflowScreenshotSession
 {
@@ -16,6 +17,9 @@ public sealed class Service_WorkflowScreenshotSession
     private readonly object _activitySync = new();
     private int _stepPadding = Model_WorkflowScreenshotSettings.DefaultStepNumberPadding;
     private Model_WorkflowScreenshotActivityLog? _activityLog;
+    private Service_WorkflowScreenshotControlRegistry? _controlRegistry;
+    private Service_WorkflowScreenshotActivityWriter? _activityWriter;
+    private long _activityGeneration;
 
     public Service_WorkflowScreenshotSession(
         Service_WorkflowScreenshotWorkspace workspace,
@@ -42,11 +46,25 @@ public sealed class Service_WorkflowScreenshotSession
         }
     }
 
+    /// <summary>The most recent activity-log write failure, kept separate from manifest diagnostics.</summary>
+    public string? LastActivityError { get; private set; }
+
+    /// <summary>The most recent controls companion write failure.</summary>
+    public string? LastControlsError { get; private set; }
+
     public bool IsActive => Manifest is not null && Paths is not null;
 
     public string? WorkflowName => Manifest?.WorkflowName;
 
     public int StepCount => Manifest?.Steps.Count ?? 0;
+
+    /// <summary>
+    /// Test-only fault hook invoked with the target path and bytes before each atomic session write.
+    /// </summary>
+    internal Action<string, byte[]>? WriteFaultInjector { get; set; }
+
+    /// <summary>The ordered activity writer for the active session generation, used by measurement tests.</summary>
+    internal Service_WorkflowScreenshotActivityWriter? ActivityWriterForTests => _activityWriter;
 
     public Model_WorkflowScreenshotSessionStartResult Start(
         string repoRoot,
@@ -116,45 +134,87 @@ public sealed class Service_WorkflowScreenshotSession
             OutputFolderRelativePath = Service_WorkflowScreenshotWorkspace.NormalizeRelativeOutputPath(outputFolderRelativePath),
             ActivityFileName = Path.GetFileName(paths.ActivityLogFilePath),
         };
+        LastActivityError = null;
+        LastControlsError = null;
 
         try
         {
             SaveManifest();
-            lock (_activitySync)
-            {
-                _activityLog = new Model_WorkflowScreenshotActivityLog
-                {
-                    WorkflowName = workflowName,
-                    AppName = appName ?? string.Empty,
-                    StartedAtUtc = startedAtUtc,
-                    Events =
-                    [
-                        new Model_WorkflowScreenshotActivityEvent
-                        {
-                            Sequence = 1,
-                            TimestampUtc = startedAtUtc,
-                            ElapsedMs = 0,
-                            Category = Enum_WorkflowScreenshotActivityCategory.App,
-                            Action = "sessionStarted",
-                        },
-                    ],
-                };
-                SaveActivityLogCore();
-            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Manifest = null;
-            Paths = null;
-            lock (_activitySync)
-            {
-                _activityLog = null;
-            }
-
+            ResetSessionState();
             return Model_WorkflowScreenshotSessionStartResult.Failed(
                 $"Could not write the workflow manifest: {ex.Message}");
         }
 
+        Service_WorkflowScreenshotControlRegistry registry;
+        try
+        {
+            var existingControls = new Service_WorkflowScreenshotControlsStore().Load(paths.ControlsFilePath);
+            registry = new Service_WorkflowScreenshotControlRegistry(existingControls);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or WorkflowScreenshotControlsException)
+        {
+            RollbackStart(paths);
+            return Model_WorkflowScreenshotSessionStartResult.Failed(
+                $"Could not read the workflow controls file: {ex.Message}");
+        }
+
+        try
+        {
+            WriteFileAtomically(
+                paths.ControlsFilePath,
+                SerializeControls(registry.ToFile()));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LastControlsError = ex.Message;
+            RollbackStart(paths);
+            return Model_WorkflowScreenshotSessionStartResult.Failed(
+                $"Could not write the workflow controls file: {ex.Message}");
+        }
+
+        lock (_activitySync)
+        {
+            _controlRegistry = registry;
+            _activityLog = new Model_WorkflowScreenshotActivityLog
+            {
+                SchemaVersion = Model_WorkflowScreenshotActivityLog.CurrentSchemaVersion,
+                WorkflowName = workflowName,
+                AppName = appName ?? string.Empty,
+                StartedAtUtc = startedAtUtc,
+                Events =
+                [
+                    new Model_WorkflowScreenshotActivityEvent
+                    {
+                        Sequence = 1,
+                        TimestampUtc = startedAtUtc,
+                        ElapsedMs = 0,
+                        Category = Enum_WorkflowScreenshotActivityCategory.App,
+                        Action = "sessionStarted",
+                    },
+                ],
+            };
+            _activityGeneration = 1;
+        }
+
+        try
+        {
+            WriteFileAtomically(
+                paths.ActivityLogFilePath,
+                SerializeActivityLog(SnapshotActivityLogStartingAt(startedAtUtc, workflowName, appName ?? string.Empty)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LastActivityError = ex.Message;
+            RollbackStart(paths);
+            return Model_WorkflowScreenshotSessionStartResult.Failed(
+                $"Could not write the workflow activity log: {ex.Message}");
+        }
+
+        _activityWriter = new Service_WorkflowScreenshotActivityWriter(
+            (path, bytes) => WriteFaultInjector?.Invoke(path, bytes));
         return Model_WorkflowScreenshotSessionStartResult.Succeeded(paths, workflowName);
     }
 
@@ -210,7 +270,27 @@ public sealed class Service_WorkflowScreenshotSession
     }
 
     /// <summary>
-    /// Adds one mouse, keyboard or application event to the active session activity log.
+    /// Registers a UI Automation control descriptor and returns its short stable ID, or null while
+    /// no session is active. Identical descriptors and repeated automation identities keep their ID.
+    /// </summary>
+    public string? RegisterControl(Model_WorkflowScreenshotControlDescriptor descriptor)
+    {
+        ArgumentNullException.ThrowIfNull(descriptor);
+        lock (_activitySync)
+        {
+            if (_activityLog is null || _controlRegistry is null)
+            {
+                return null;
+            }
+
+            return _controlRegistry.Register(descriptor);
+        }
+    }
+
+    /// <summary>
+    /// Adds one event to the active session activity log. An event that references a control ID
+    /// must reference a registered control; otherwise the event is rejected so the log never holds
+    /// a dangling control reference.
     /// </summary>
     public Model_WorkflowScreenshotActivityEvent? AddActivityEvent(
         Enum_WorkflowScreenshotActivityCategory category,
@@ -237,6 +317,23 @@ public sealed class Service_WorkflowScreenshotSession
                 Action = action,
             };
             configure?.Invoke(activityEvent);
+            if (!string.IsNullOrWhiteSpace(activityEvent.ControlId))
+            {
+                var controlId = activityEvent.ControlId.Trim();
+                if (_controlRegistry is null || !_controlRegistry.Contains(controlId))
+                {
+                    throw new InvalidOperationException(
+                        $"Control '{controlId}' has not been published; register it before referencing it in the activity log.");
+                }
+
+                activityEvent.ControlId = controlId;
+            }
+
+            if (activityEvent.Redacted == false)
+            {
+                activityEvent.Redacted = null;
+            }
+
             _activityLog.Events.Add(activityEvent);
             return activityEvent;
         }
@@ -244,8 +341,11 @@ public sealed class Service_WorkflowScreenshotSession
 
     public void SaveActivityLog()
     {
-        string? filePath;
         Model_WorkflowScreenshotActivityLog? snapshot;
+        Model_WorkflowScreenshotControlsFile? controlsSnapshot;
+        string activityPath;
+        string controlsPath;
+        long generation;
         lock (_activitySync)
         {
             if (_activityLog is null || Paths is null)
@@ -253,33 +353,14 @@ public sealed class Service_WorkflowScreenshotSession
                 return;
             }
 
-            filePath = Paths.ActivityLogFilePath;
-            snapshot = new Model_WorkflowScreenshotActivityLog
-            {
-                SchemaVersion = _activityLog.SchemaVersion,
-                WorkflowName = _activityLog.WorkflowName,
-                AppName = _activityLog.AppName,
-                StartedAtUtc = _activityLog.StartedAtUtc,
-                EndedAtUtc = _activityLog.EndedAtUtc,
-                Completion = _activityLog.Completion,
-                Events = [.. _activityLog.Events],
-            };
+            generation = ++_activityGeneration;
+            snapshot = CloneActivityLog(_activityLog);
+            controlsSnapshot = _controlRegistry?.ToFile();
+            activityPath = Paths.ActivityLogFilePath;
+            controlsPath = Paths.ControlsFilePath;
         }
 
-        if (filePath is null || snapshot is null)
-        {
-            return;
-        }
-
-        try
-        {
-            var json = JsonSerializer.Serialize(snapshot, WorkflowScreenshotJson.Options);
-            WriteFileAtomically(filePath, System.Text.Encoding.UTF8.GetBytes(json));
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // Activity logging must never break capture or the host application.
-        }
+        PersistActivitySnapshot(generation, snapshot, controlsSnapshot, activityPath, controlsPath, terminal: false);
     }
 
     /// <summary>
@@ -351,40 +432,165 @@ public sealed class Service_WorkflowScreenshotSession
             // A failed final manifest write must not crash the host application.
         }
 
+        Model_WorkflowScreenshotActivityLog? finalSnapshot = null;
+        Model_WorkflowScreenshotControlsFile? controlsSnapshot = null;
+        string? activityPath = null;
+        string? controlsPath = null;
+        long generation = 0;
         lock (_activitySync)
         {
-            if (_activityLog is not null)
+            if (_activityLog is not null && Paths is not null)
             {
                 _activityLog.Completion = Manifest.Completion;
                 _activityLog.EndedAtUtc = endedAtUtc;
-                var stopEvent = new Model_WorkflowScreenshotActivityEvent
+                _activityLog.Events.Add(new Model_WorkflowScreenshotActivityEvent
                 {
                     Sequence = _activityLog.Events.Count + 1,
                     TimestampUtc = endedAtUtc,
                     ElapsedMs = Math.Max(0, (endedAtUtc - _activityLog.StartedAtUtc).TotalMilliseconds),
                     Category = Enum_WorkflowScreenshotActivityCategory.App,
                     Action = "sessionStopped",
-                };
-                _activityLog.Events.Add(stopEvent);
-                try
-                {
-                    SaveActivityLogCore();
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    // Activity logging must never break capture or the host application.
-                }
+                });
+                generation = ++_activityGeneration;
+                finalSnapshot = CloneActivityLog(_activityLog);
+                controlsSnapshot = _controlRegistry?.ToFile();
+                activityPath = Paths.ActivityLogFilePath;
+                controlsPath = Paths.ControlsFilePath;
             }
 
             _activityLog = null;
+            _controlRegistry = null;
+            Manifest = null;
+            Paths = null;
         }
 
-        Manifest = null;
-        Paths = null;
+        if (finalSnapshot is not null)
+        {
+            PersistActivitySnapshot(generation, finalSnapshot, controlsSnapshot, activityPath!, controlsPath!, terminal: true);
+        }
+
+        var writer = _activityWriter;
+        _activityWriter = null;
+        writer?.Dispose();
     }
 
-    private static void WriteFileAtomically(string filePath, byte[] bytes)
+    private void PersistActivitySnapshot(
+        long generation,
+        Model_WorkflowScreenshotActivityLog snapshot,
+        Model_WorkflowScreenshotControlsFile? controlsSnapshot,
+        string activityPath,
+        string controlsPath,
+        bool terminal)
     {
+        var writer = _activityWriter;
+        if (writer is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var write = writer.EnqueueAsync(snapshot, controlsSnapshot, activityPath, controlsPath, generation, terminal);
+            write.GetAwaiter().GetResult();
+            LastActivityError = null;
+            LastControlsError = null;
+        }
+        catch (Exception ex) when (ex is Service_WorkflowScreenshotActivityWriter.ActivityWriteException failure)
+        {
+            // Activity logging must never break capture or the host application; surface the
+            // failing file kind through dedicated properties instead of recursive logging.
+            if (string.Equals(failure.Stage, "controls", StringComparison.Ordinal))
+            {
+                LastControlsError = failure.Message;
+            }
+            else
+            {
+                LastActivityError = failure.Message;
+            }
+        }
+    }
+
+    private void RollbackStart(Model_WorkflowScreenshotWorkflowPaths paths)
+    {
+        ResetSessionState();
+        TryDeleteFile(paths.ManifestFilePath);
+        TryDeleteFile(paths.ControlsFilePath);
+        TryDeleteFile(paths.ActivityLogFilePath);
+    }
+
+    private void ResetSessionState()
+    {
+        Service_WorkflowScreenshotActivityWriter? writer;
+        lock (_activitySync)
+        {
+            _activityLog = null;
+            _controlRegistry = null;
+            writer = _activityWriter;
+            _activityWriter = null;
+            Manifest = null;
+            Paths = null;
+        }
+
+        writer?.Dispose();
+    }
+
+    private static void TryDeleteFile(string filePath)
+    {
+        try
+        {
+            if (File.Exists(filePath))
+            {
+                File.Delete(filePath);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Best-effort rollback of a partially started session.
+        }
+    }
+
+    private static Model_WorkflowScreenshotActivityLog CloneActivityLog(Model_WorkflowScreenshotActivityLog source) => new()
+    {
+        SchemaVersion = source.SchemaVersion,
+        WorkflowName = source.WorkflowName,
+        AppName = source.AppName,
+        StartedAtUtc = source.StartedAtUtc,
+        EndedAtUtc = source.EndedAtUtc,
+        Completion = source.Completion,
+        Events = [.. source.Events],
+    };
+
+    private static Model_WorkflowScreenshotActivityLog SnapshotActivityLogStartingAt(
+        DateTimeOffset startedAtUtc,
+        string workflowName,
+        string appName) => new()
+        {
+            SchemaVersion = Model_WorkflowScreenshotActivityLog.CurrentSchemaVersion,
+            WorkflowName = workflowName,
+            AppName = appName,
+            StartedAtUtc = startedAtUtc,
+            Events =
+            [
+                new Model_WorkflowScreenshotActivityEvent
+                {
+                    Sequence = 1,
+                    TimestampUtc = startedAtUtc,
+                    ElapsedMs = 0,
+                    Category = Enum_WorkflowScreenshotActivityCategory.App,
+                    Action = "sessionStarted",
+                },
+            ],
+        };
+
+    private static byte[] SerializeActivityLog(Model_WorkflowScreenshotActivityLog snapshot) =>
+        System.Text.Encoding.UTF8.GetBytes(JsonSerializer.Serialize(snapshot, WorkflowScreenshotJson.Options));
+
+    private static byte[] SerializeControls(Model_WorkflowScreenshotControlsFile snapshot) =>
+        System.Text.Encoding.UTF8.GetBytes(JsonSerializer.Serialize(snapshot, WorkflowScreenshotJson.Options));
+
+    private void WriteFileAtomically(string filePath, byte[] bytes)
+    {
+        WriteFaultInjector?.Invoke(filePath, bytes);
         var directory = Path.GetDirectoryName(filePath);
         if (!string.IsNullOrEmpty(directory))
         {
@@ -418,15 +624,6 @@ public sealed class Service_WorkflowScreenshotSession
         if (Manifest is not null && Paths is not null)
         {
             _manifestStore.Save(Paths.ManifestFilePath, Manifest);
-        }
-    }
-
-    private void SaveActivityLogCore()
-    {
-        if (_activityLog is not null && Paths is not null)
-        {
-            var json = JsonSerializer.Serialize(_activityLog, WorkflowScreenshotJson.Options);
-            WriteFileAtomically(Paths.ActivityLogFilePath, System.Text.Encoding.UTF8.GetBytes(json));
         }
     }
 }

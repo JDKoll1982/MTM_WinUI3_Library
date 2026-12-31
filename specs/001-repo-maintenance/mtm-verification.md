@@ -38,3 +38,12 @@ tdd.verify: PASS not applicable to this documentation and infrastructure slice; 
 - Fix: the workflow step now runs `tools/spec-kit/verify-setup.ps1` when `specify` is on PATH and otherwise emits an explicit notice to run it on a developer machine; no check is simulated. Layout contract and combined Release x64 build remain mandatory. YAML re-validated with PyYAML; skip branch exercised locally with `specify` removed from PATH.
 
 - Follow-up run 52868462454 (commit "fix: Update Spec Kit setup verification to handle missing CLI gracefully"): Workflow Screenshots both jobs passed — `verify` (1m45s) and `shared-infrastructure` (Repository layout contract, Spec Kit setup verification with explicit skip notice, Combined solution build x64).
+
+## Local-only CI change
+
+- Per repository owner decision, deleted `.github/workflows/factory-wayfinding.yml` and `.github/workflows/workflow-screenshots.yml` (and the empty `.github/workflows` folder); GitHub Actions no longer runs automatically.
+- Added `eng/verify-ci.ps1` as the single local CI entry point: repository layout contract (`eng/check-layout.py`), Spec Kit setup verification when the `specify` CLI is installed (explicit SKIP message otherwise), then `eng/verify-libraries.ps1 -Library Both` (combined build, Wayfinding guard, 70/70 Wayfinding tests, TestHost build, CLI validate/walk, 128/128 Screenshots tests, publisher fixture tests).
+- `eng/check-layout.py` contract updated: requires `eng/verify-ci.ps1`, requires `eng/verify-libraries.ps1` to run `eng/wayfinding/guard.py`, requires `eng/verify-ci.ps1` to invoke `eng/verify-libraries.ps1`, and rejects remote workflow YAML files under `.github/workflows`.
+- Instructions and guides updated to point at `eng/verify-ci.ps1`.
+- Observed: `pwsh -NoProfile -File eng/verify-ci.ps1` exit 0 — Layout checks passed, 34/34 setup checks, build succeeded, guard passed, 70/70 and 128/128 tests, publisher fixtures OK, "Local CI passed.".
+- Kit receipt note: A02 and R02 evidence lists referenced the deleted workflow files, so `python -B MTM_DeepSeek/tools/flow.py audit` now stops at "Missing repository evidence .github/workflows/factory-wayfinding.yml". Those cards require reopen/rebind to that new state.

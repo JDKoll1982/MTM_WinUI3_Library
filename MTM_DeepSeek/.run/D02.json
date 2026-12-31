@@ -1,0 +1,26 @@
+{
+  "id": "D02",
+  "status": "verified",
+  "feature_dir": "specs/004-semantic-events",
+  "results": {
+    "D02.01": "Service_WorkflowScreenshotSemanticCapture limits recording to the active session (returns null and resets state when inactive). ObserveMouseClick records left/right/middle clicks and double-clicks as Interaction 'invoke' events with Button, DoubleClick and safe window label; ObserveMouseWheel records 'wheel' with WheelDelta. The pointer target descriptor wins over the focused control, with focused as fallback; unsupported buttons are ignored. Service_WorkflowScreenshots now translates input-hook mouse actions through this semantic capture instead of persisting raw coordinates.",
+    "D02.02": "ObserveKeyPress maps Tab, Enter, Left, Right, Up and Down (including Arrow-prefixed/suffixed forms) to exactly one click-equivalent Interaction 'invoke' event carrying the canonical key name, sanitized modifiers (e.g. Shift, Ctrl+Shift) and the focused control descriptor; each key call produces one event only. Non-navigation/printable keys such as A, 7 and Space return null and are never persisted, so no unrestricted typing stream is recorded; the input-hook keyboard path forwards only through this filter.",
+    "D02.03": "ObserveTextChanged stores drafts only in memory and never emits an event while typing in the same field. Commits emit at focus loss (ObserveFocusChanged to another control/null), Enter or Tab on the active textbox, or ObserveUiChange(isInsideActiveTextBox:false); inside-textbox UI changes emit nothing and repeated notifications are coalesced because the pending-edit flag clears after one commit. Only non-sensitive fields marked IsDeclaredSyntheticData record a Value; PasswordBox/secret fields and undeclared free text emit Redacted=true with no value, no length or hash metadata.",
+    "D02.04": "8 semantic capture test cases passed: mouse target/focus resolution and wheel, navigation mapping with ignored keys, commit triggers/coalescing, private marker absent from activity and controls JSON in both Screenshots and Video capture modes, auto PasswordBox sensitivity, forwarded exception/property sanitization, and inactive/late callbacks. Full Screenshots suite 149/149 passed; Release x64 build 0 warnings/0 errors; check-removal scan passed. Deviations recorded: literal every-key logging and arbitrary TextBox content capture are intentionally not implemented per AC11 privacy boundary; AC11 remains PARTIAL."
+  },
+  "views": {
+    "08-test-host": "Documented D02 Core integration contract for the capture lab: the host must pass Model_WorkflowScreenshotControlObservation with Descriptor (t/n/id/c/r/w), IsTextInput, IsSensitive (PasswordBox) and IsDeclaredSyntheticData (fictional rack only). Existing TestHost already exposes the fictional rack TextBox, protected PasswordBox, dropdown/flyout and preview controls; no visual change was needed for this Core slice. Live UIA observation wiring and manual interaction checks remain for H03."
+  },
+  "evidence_files": [
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSemanticCapture.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotSemanticObservations.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotActivityLog.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Helpers/Helper_WorkflowScreenshotEventSanitizer.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSemanticCaptureTests.cs",
+    "specs/004-semantic-events/mtm-verification.md"
+  ],
+  "verification": "Filtered dotnet test Service_WorkflowScreenshotSemanticCaptureTests: 8 passed (6 facts + 2-mode theory), 0 failed. Full Screenshots suite: 149 passed, 0 failed. dotnet build slnx -c Release -p:Platform=x64: 0 warnings, 0 errors. check-removal.py exit 0. AC11 PARTIAL.",
+  "reason": "",
+  "passed_at": "2026-12-31T00:31:55.779536+00:00"
+}
