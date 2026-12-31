@@ -44,6 +44,7 @@ Audited on Windows x64, 2026-12-31. Related routing rules: [`../AGENTS.md`](../A
 - **Do not use when:** the change is Core-only and has no visible UI effect (record `out-of-scope`); never use it against production data, real employee screens, or non-synthetic fixtures. Do not use screenshots or simulated positions as hardware evidence. Do not use it as a substitute for unit tests.
 - **Fallback if unavailable:** run the TestHost, record the manual observation (window, control, action, result) or mark the UI check blocked. Never claim a WinUI surface works without native/manual evidence.
 - **Evidence to record:** executable, PID/window title, automation id/control name, action taken, observed state, screenshot path/dimensions and theme/scale; or explicit blocked/out-of-scope reason.
+- **Timing:** John's PC is fast. Avoid fixed multi-second pauses between winapp steps; poll with short bounded waits (roughly 100–250 ms) only while the UI state is settling, and continue immediately once the expected element or state is verified.
 
 ### `sonarqube` (user-level MCP + SonarQube for IDE)
 
