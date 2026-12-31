@@ -1,0 +1,73 @@
+{
+  "workflow": "speckit",
+  "specName": "005-workflow-files",
+  "branch": "005-workflow-files",
+  "selectedAt": "2026-12-31T03:44:18.325Z",
+  "currentStep": "implement",
+  "status": "completed",
+  "history": [
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.534Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.583Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.583Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.583Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.583Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.583Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.583Z"
+    }
+  ],
+  "telemetryInstanceId": "e63db41f-e87b-4198-9619-e235393bf7cf",
+  "currentTask": null,
+  "verified": [
+    {
+      "what": "Workflow command tests, full Screenshots suite and removal scan (recorded)",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests",
+      "result": "14 workflow command tests, full suite 168/168, Release build 0 warnings, removal scan passed (mtm-verification.md)"
+    }
+  ]
+}

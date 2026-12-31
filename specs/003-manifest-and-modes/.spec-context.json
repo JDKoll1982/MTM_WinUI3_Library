@@ -3,8 +3,143 @@
   "specName": "003-manifest-and-modes",
   "branch": "003-manifest-and-modes",
   "selectedAt": "2026-12-31T00:14:31.219Z",
-  "currentStep": "specify",
-  "status": "draft",
-  "history": [],
-  "telemetryInstanceId": "b5aeec94-0d5e-4efc-a49f-ad916ae960a3"
+  "currentStep": "implement",
+  "status": "completed",
+  "history": [
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.259Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.318Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.318Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.318Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.318Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.318Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.318Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.318Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.318Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.318Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.318Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.318Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.318Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.318Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.318Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.318Z"
+    }
+  ],
+  "telemetryInstanceId": "b5aeec94-0d5e-4efc-a49f-ad916ae960a3",
+  "currentTask": null,
+  "verified": [
+    {
+      "what": "Manifest tests, full Screenshots suite and removal scan (recorded)",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests",
+      "result": "focused manifest tests 6/6, full suite 122/122 then 128/128, Release build 0 warnings, check-removal scan passed (mtm-verification.md)"
+    }
+  ]
 }

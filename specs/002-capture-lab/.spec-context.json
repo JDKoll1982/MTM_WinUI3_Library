@@ -3,8 +3,71 @@
   "specName": "002-capture-lab",
   "branch": "002-capture-lab",
   "selectedAt": "2026-12-31T00:14:34.484Z",
-  "currentStep": "specify",
-  "status": "draft",
-  "history": [],
-  "telemetryInstanceId": "33104d75-e072-4e32-bc5f-9909c515e880"
+  "currentStep": "implement",
+  "status": "completed",
+  "history": [
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.094Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.145Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.145Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.145Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.145Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.145Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "derive",
+      "at": "2026-12-31T03:50:48.145Z"
+    }
+  ],
+  "telemetryInstanceId": "33104d75-e072-4e32-bc5f-9909c515e880",
+  "currentTask": null,
+  "verified": [
+    {
+      "what": "TestHost Release x64 build, launch and fixture tests (recorded)",
+      "command": "dotnet build MTM_WinUI3_Library.Workflow_Screenshots.TestHost -c Release -p:Platform=x64",
+      "result": "0 warnings 0 errors; process alive after 6 seconds with no startup error log; 4 fixture tests, 140 Screenshots tests (mtm-verification.md)"
+    }
+  ]
 }
