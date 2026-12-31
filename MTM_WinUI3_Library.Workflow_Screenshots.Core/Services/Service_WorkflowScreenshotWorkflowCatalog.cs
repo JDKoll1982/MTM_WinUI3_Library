@@ -63,6 +63,15 @@ public sealed class Service_WorkflowScreenshotWorkflowCatalog
         foreach (var directory in directories)
         {
             var folderName = Path.GetFileName(directory);
+            if (string.Equals(
+                folderName,
+                Service_WorkflowScreenshotWorkflowDeletion.StagingFolderName,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                // The private holding folder is library data, never a workflow or a diagnostic.
+                continue;
+            }
+
             if (!Helper_WorkflowScreenshotName.TryNormalize(folderName, out var normalized, out var nameError))
             {
                 diagnostics.Add($"Skipped folder \"{folderName}\": {nameError}");

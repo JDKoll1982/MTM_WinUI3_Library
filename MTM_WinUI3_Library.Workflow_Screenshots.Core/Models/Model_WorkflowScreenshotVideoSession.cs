@@ -31,8 +31,20 @@ public sealed record Model_WorkflowScreenshotVideoArmResult(
     Model_WorkflowScreenshotWorkflowPaths? Paths,
     long Generation)
 {
+    /// <summary>Failure or cleanup code; empty when the arm succeeded cleanly.</summary>
+    public string ErrorCode { get; init; } = string.Empty;
+
+    /// <summary>Honest cleanup notice when the held previous take could not be removed.</summary>
+    public string CleanupNotice { get; init; } = string.Empty;
+
+    /// <summary>Location of held data that remains on disk; empty when nothing is left behind.</summary>
+    public string LeftoverPath { get; init; } = string.Empty;
+
     public static Model_WorkflowScreenshotVideoArmResult Rejected(string error) =>
         new(false, error, null, null, 0);
+
+    public static Model_WorkflowScreenshotVideoArmResult Rejected(string errorCode, string error) =>
+        new(false, error, null, null, 0) { ErrorCode = errorCode };
 
     public static Model_WorkflowScreenshotVideoArmResult Armed(
         string workflowName,

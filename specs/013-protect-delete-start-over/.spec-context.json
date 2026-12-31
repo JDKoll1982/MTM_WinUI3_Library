@@ -1,0 +1,1008 @@
+{
+  "workflow": "companion",
+  "specName": "Protect Delete and Start Over",
+  "branch": "main",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T17:00:00.736Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-31T17:01:45.941Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T17:02:14.655Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:07:59.876Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T17:08:33.936Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:12:50.224Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T17:13:22.784Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:16:16.608Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:16:16.608Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:18:12.337Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:18:12.337Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:18:12.338Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:20:14.945Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:20:14.945Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:20:14.946Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:20:56.769Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:20:56.770Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:20:56.770Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:22:50.982Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:22:50.982Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:22:50.982Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:42:58.733Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:42:58.734Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:42:58.734Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:42:58.735Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:42:58.953Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:42:58.953Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:42:58.954Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T17:43:19.586Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T17:43:51.175Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-31T17:45:35.785Z"
+    }
+  ],
+  "telemetryInstanceId": "3f80654d-dae1-48d9-a4d3-981484c189b9",
+  "request": "C04 only — Protect Delete and Start Over. Follow #file:MTM_DeepSeek/00-START-HERE.md and #file:MTM_DeepSeek/tasks/C04.md . Follow #file:MTM_DeepSeek/MCP.md and use applicable MCP tools. Keep CI local. Stop if this card already has a feature.",
+  "unattended": true,
+  "expectations": [
+    "Build the workflow management window and its Delete confirmation dialog; this card records that contract for the management UI card",
+    "Change stored schema versions, file formats, or rename anything outside the target workflow",
+    "Rewrite, edit or re-encode raw screenshots, annotated output or video bytes",
+    "Add a background cleanup service or scheduled sweeper",
+    "Change the workflow list, rename, edit steps or edit details behaviour",
+    "Any commit, push or hosted CI"
+  ],
+  "context": [
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkspace.cs (DeleteWorkflow deletes the workflow folder recursively in place)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs (Start deletes the existing workflow folder before creating folders and manifest)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotVideoSession.cs (video Arm deletes the existing folder before writing the manifest)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs (DeleteAsync guards name, session active, output lock, owned target, then recursive delete)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Initialize.xaml.cs (Start Over ContentDialog names only the workflow, no folder path, no re-entry guard)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs (StartSessionAsync stops an active session and proceeds when startOver is true)",
+    "constraint: constitution Core platform-neutral, raw captures immutable, focused xUnit tests with FluentAssertions, no new package",
+    "constraint: card C04 requires one distinct Spec Kit task per check C04.01..C04.04 and local CI only"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Both destructive actions require an explicit confirmation naming the exact workflow name and full folder path",
+      "tasks": [
+        "T001",
+        "T003",
+        "T004",
+        "T005"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowDeletionTests::Delete_ShouldRefuseMissingAndUnconfirmedRequests_WithoutTouchingTheWorkflow; Service_WorkflowScreenshotSessionTests::StartOver_ShouldRefuseMissingMismatchedAndLiveSessionConfirmation_WithoutTouchingThePreviousTake; Service_WorkflowScreenshotVideoSessionTests::Arm_ShouldRequireConfirmedStartOverRequest_AndRefuseMismatchOrLiveSession"
+      ]
+    },
+    "FR-002": {
+      "title": "A confirmed request whose expected name or folder no longer matches the resolved folder is refused with nothing changed",
+      "tasks": [
+        "T003",
+        "T004"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowDeletionTests::Delete_ShouldRefuseMismatchedNameFolderAndAction_AndReportVanishedTarget"
+      ]
+    },
+    "FR-003": {
+      "title": "Cancelling or dismissing either confirmation is side-effect free",
+      "tasks": [
+        "T003",
+        "T005"
+      ],
+      "assumes": "Cancel path is the WinUI ContentDialog CloseButton; live inspection confirmed Cancel leaves files unchanged; service-level unconfirmed request covered by refusal tests"
+    },
+    "FR-004": {
+      "title": "Both destructive actions are refused while a session is active, checked live and after the lock even when the UI is stale",
+      "tasks": [
+        "T003",
+        "T005"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowDeletionTests::Delete_ShouldRefuseActiveSession_EvenWhenTheWindowReportsIdle_AndAfterTheLock; Service_WorkflowScreenshotSessionTests::StartOver_ShouldRefuseMissingMismatchedAndLiveSessionConfirmation_WithoutTouchingThePreviousTake; Service_WorkflowScreenshotVideoSessionTests::Arm_ShouldRequireConfirmedStartOverRequest_AndRefuseMismatchOrLiveSession"
+      ]
+    },
+    "FR-005": {
+      "title": "Both actions use one shared scoped deletion primitive with ownership check, linked-path refusal and output-root writer lock",
+      "tasks": [
+        "T004",
+        "T010",
+        "T011"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowDeletionTests::Delete_ShouldRefuseUnownedLinkedNestedEscapingAndBusyTargets_WithoutMovingAnything; Service_WorkflowScreenshotVideoSessionTests::Arm_StartOver_ShouldRefuseWhileTheOutputRootLockIsHeld_AndRestoreWhenTheCommitCannotBeRecorded"
+      ]
+    },
+    "FR-006": {
+      "title": "The primitive moves owned data to a private recoverable holding location before any removal and never deletes the visible folder in place",
+      "tasks": [
+        "T007",
+        "T008",
+        "T010"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowDeletionTests::Stage_ShouldMoveTheOwnedFolderToPrivateHolding_AndCommitShouldRetireItOnlyAfterTheReplacementExists; Service_WorkflowScreenshotWorkflowDeletionTests::Delete_ShouldRunThroughTheStagedPrimitive_BeforeRemovingTheHeldCopy"
+      ]
+    },
+    "FR-007": {
+      "title": "Start Over prepares and validates the replacement take before the held previous take is removed",
+      "tasks": [
+        "T006",
+        "T007",
+        "T008"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotSessionTests::StartOver_ShouldStageThePreviousTakeBeforeWritingTheReplacement_AndCommitAfterValidation; Service_WorkflowScreenshotVideoSessionTests::Arm_StartOver_ShouldStageThePreviousTake_AndCommitAfterManifestWrite"
+      ]
+    },
+    "FR-008": {
+      "title": "A failed stage move or failed replacement preparation restores the previous take intact and removes all partial work",
+      "tasks": [
+        "T007",
+        "T008",
+        "T012"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotSessionTests::StartOver_ShouldRestoreTheByteIdenticalPreviousTake_WhenPreparationFailsAtEachStep; Service_WorkflowScreenshotVideoSessionTests::Arm_StartOver_ShouldRefuseWhileTheOutputRootLockIsHeld_AndRestoreWhenTheCommitCannotBeRecorded; Service_WorkflowScreenshotWorkflowDeletionTests::Stage_ShouldKeepTheJournalAndReportRecoveryRequired_WhenTheStagedFolderCannotBePutBack"
+      ]
+    },
+    "FR-009": {
+      "title": "A failed removal of the held copy is reported honestly with its leftover location and leaves a coherent visible state",
+      "tasks": [
+        "T010",
+        "T012",
+        "T013"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowDeletionTests::Delete_ShouldRestoreTheOriginalAndReportCleanupFailed_WhenTheHeldCopyCannotBeRemoved; Service_WorkflowScreenshotWorkflowDeletionTests::Delete_ShouldReportDeleteRecoveryRequired_WhenTheRestoreCannotFinish; Service_WorkflowScreenshotSessionTests::StartOver_ShouldKeepTheReadyNewTake_AndReportCleanup_WhenTheHeldCopyCannotBeRemoved"
+      ]
+    },
+    "FR-010": {
+      "title": "An unfinished operation is journaled before the first change and recovered idempotently by the next management action",
+      "tasks": [
+        "T012",
+        "T013",
+        "T014"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowDeletionTests::Recovery_ShouldRestoreThePreviousTakeOrFinishRemoval_AfterAnInterruptionAtEveryBoundary; Service_WorkflowScreenshotSessionTests::StartOver_ShouldFinishHeldCopyRemovalOnRecovery_AfterInterruptionOnceReplacementWasReady; Service_WorkflowScreenshotSessionTests::Start_ShouldRecoverAPendingDeleteBeforeStarting_SoThePreviousTakeIsRestored; Service_WorkflowScreenshotWorkflowDeletionTests::Recovery_ShouldClearStaleJournals_AndKeepInvalidJournalsReported"
+      ]
+    },
+    "FR-011": {
+      "title": "Only the target workflow changes; sibling workflows, unowned folders and other files stay byte-identical",
+      "tasks": [
+        "T009",
+        "T010"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowDeletionTests::Delete_ShouldLeaveSimilarSiblingUnownedFolderAndRootFilesByteIdentical; Service_WorkflowScreenshotSessionTests::StartOver_ShouldStageThePreviousTakeBeforeWritingTheReplacement_AndCommitAfterValidation; Service_WorkflowScreenshotVideoSessionTests::Arm_StartOver_ShouldStageThePreviousTake_AndCommitAfterManifestWrite"
+      ]
+    },
+    "FR-012": {
+      "title": "The Initialize Start Over dialog shows exact name and wrapped folder path, defaults to Cancel, blocks re-entry and reports failure with the previous state intact",
+      "tasks": [
+        "T015",
+        "T016",
+        "T017"
+      ],
+      "assumes": "Start Over dialog live observation in the TestHost with winapp MCP; no automated UI test project exists for the WinUI project"
+    },
+    "FR-013": {
+      "title": "The Delete confirmation contract for the management window is documented for the management UI card",
+      "tasks": [
+        "T018"
+      ],
+      "assumes": "Delete confirmation contract recorded in specs/013-protect-delete-start-over/mtm-verification.md for the management UI card"
+    },
+    "FR-014": {
+      "title": "A successful delete removes the workflow from output root and list; a successful Start Over begins a new take at step 1",
+      "tasks": [
+        "T006",
+        "T009",
+        "T011"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowDeletionTests::Delete_ShouldRemoveTheWorkflowFromTheOutputRootAndList_AndLeaveNoHeldCopy; Service_WorkflowScreenshotSessionTests::Start_ShouldDeleteExistingFolder_WhenStartingOver"
+      ]
+    },
+    "FR-015": {
+      "title": "New tests use only an owned temporary root and prove a sibling workflow and unowned folder are unchanged",
+      "tasks": [
+        "T009",
+        "T012"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotWorkflowDeletionTests::Delete_ShouldLeaveSimilarSiblingUnownedFolderAndRootFilesByteIdentical; Service_WorkflowScreenshotSessionTests::StartOver_ShouldStageThePreviousTakeBeforeWritingTheReplacement_AndCommitAfterValidation; Service_WorkflowScreenshotVideoSessionTests::Arm_StartOver_ShouldStageThePreviousTake_AndCommitAfterManifestWrite"
+      ]
+    },
+    "FR-016": {
+      "title": "Existing delete, start, Start Over and video arming behaviour and tests keep passing with confirmations supplied",
+      "tasks": [
+        "T008",
+        "T011",
+        "T020"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotSessionTests::Start_ShouldDeleteExistingFolder_WhenStartingOver; Service_WorkflowScreenshotVideoSessionTests::Arm_ShouldRejectAnExistingTake_AndReplaceItWithStartOver; Service_WorkflowScreenshotWorkflowCommandsTests::Delete_ShouldRemoveOwnedWorkflow_AndRefuseUnownedOrEscapingTargets; Service_WorkflowScreenshotSessionTests::StartOver_ShouldRefuseAManifestlessFolder_AsUnownedWithoutChangingIt"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 9,
+    "projectedTasks": 12,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Protect Delete workflow and Start Over with exact-identity confirmation, a shared staged recoverable deletion primitive, honest cleanup reporting and recovery under one output root",
+  "size": "normal",
+  "workflow_name": "Default",
+  "planBlocks": [
+    "calls",
+    "code",
+    "states",
+    "screens"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "code",
+    "states",
+    "screens"
+  ],
+  "verified": [
+    {
+      "what": "The plan's diagrams and code references",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/013-protect-delete-start-over --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "[plan-check] plan.md: 3 call paths, 18 lines, 1 screen, 8 parts, 3 code blocks, 1 state block (8 states). Every cited file and line checks out."
+    },
+    {
+      "what": "Start Over confirmation dialog in the initialize window (view 12-overwrite) inspected live in the Screenshots TestHost with the winapp MCP",
+      "result": "Dialog titled Start over? shows Workflow: 12 Overwrite Probe, the wrapped absolute folder path and the consequence text; focus starts on Cancel (CloseButton); Cancel changed nothing; Delete and start over replaced the take with no .mtm-staging or journal left"
+    },
+    {
+      "what": "Focused C04 tests",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj -p:Platform=x64 --nologo -v q --filter \"FullyQualifiedName~Service_WorkflowScreenshotWorkflowDeletionTests|FullyQualifiedName~StartOver_|FullyQualifiedName~Arm_StartOver|FullyQualifiedName~Arm_ShouldRejectAnExistingTake|FullyQualifiedName~Arm_ShouldRequireConfirmedStartOver|FullyQualifiedName~Delete_Should|FullyQualifiedName~Management_ShouldRefuseWrites|FullyQualifiedName~Start_ShouldRecover\"",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.8,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Workflow_Screenshots.Tests\\bin\\x64\\Debug\\net10.0\\MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:    33, Skipped:     0, Total:    33, Duration: 598 ms - MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (net10.0)",
+      "commit": "380381c",
+      "tree": "d0c4ec39d03404a3473584829930e7dfe5900746"
+    },
+    {
+      "what": "Full Screenshots test suite",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj -p:Platform=x64 --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 11.5,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Workflow_Screenshots.Tests\\bin\\x64\\Debug\\net10.0\\MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:   296, Skipped:     0, Total:   296, Duration: 9 s - MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (net10.0)",
+      "commit": "380381c",
+      "tree": "d0c4ec39d03404a3473584829930e7dfe5900746"
+    },
+    {
+      "what": "Release x64 build",
+      "command": "dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -c Release -p:Platform=x64 --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 10.9,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:10.67",
+      "commit": "380381c",
+      "tree": "d0c4ec39d03404a3473584829930e7dfe5900746"
+    },
+    {
+      "what": "Repository layout check",
+      "command": "python -B eng/check-layout.py .",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "Layout checks passed",
+      "commit": "380381c",
+      "tree": "d0c4ec39d03404a3473584829930e7dfe5900746"
+    },
+    {
+      "what": "Local CI Screenshots gate",
+      "command": "pwsh -NoProfile -File eng/verify-ci.ps1 -Library Screenshots",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 36.3,
+      "result": "All 33 checks passed. · PASS  Spec Kit setup verification (3.5s) · Local CI passed in 36.0s.",
+      "commit": "380381c",
+      "tree": "ad0a80c5c901ffb1e4fa4e4b09459a759c5fb1a6"
+    },
+    {
+      "what": "Code formatting check",
+      "command": "dotnet format MTM_WinUI3_Library.Workflow_Screenshots.slnx --verify-no-changes --verbosity minimal",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 14.1,
+      "result": "Warnings were encountered while loading the workspace. Set the verbosity option to the 'diagnostic' level to log warnings.",
+      "commit": "380381c",
+      "tree": "ad0a80c5c901ffb1e4fa4e4b09459a759c5fb1a6"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "One shared Core deletion service owns staged delete and staged replacement, synchronous under the caller-held output-root writer lock",
+      "why": "Matches the C02 rename and C03 step editor pattern; the lock is a non-reentrant SemaphoreSlim and StartSessionAsync already holds it across the whole session start, so a self-locking primitive would deadlock",
+      "rejected": "Primitive acquiring the lock itself; putting the logic in the command layer and duplicating it in the session and video paths",
+      "by": "agent",
+      "at": "2026-12-31T17:07:52.869Z"
+    },
+    {
+      "decision": "Holding root .mtm-staging with one GUID child per operation and journal .mtm-delete.journal.json under the output root",
+      "why": "Same-volume Directory.Move is atomic and moves bytes rather than rewriting them; the spec proposes these names and the journal sits beside the folders recovery scans",
+      "rejected": "Staging in the temp folder across volumes; Recycle Bin shell interop; sibling backup copies",
+      "by": "agent",
+      "at": "2026-12-31T17:07:52.869Z"
+    },
+    {
+      "decision": "Confirmation carried in a Core request and enforced by the primitive",
+      "why": "A stale dialog or a direct command-layer caller must still be refused; a Core check is testable without a window, and the full folder path is what catches a changed output folder setting",
+      "rejected": "Checking only in the WinUI dialog; passing only the workflow name",
+      "by": "agent",
+      "at": "2026-12-31T17:07:52.869Z"
+    },
+    {
+      "decision": "Delete stages, removes the held copy, restores the original when removal fails and keeps the journal when restore fails",
+      "why": "FR-009 requires the original restored with the failure reported honestly; a kept journal lets the next action finish the restore",
+      "rejected": "Returning success with a warning; deleting in place",
+      "by": "agent",
+      "at": "2026-12-31T17:07:52.869Z"
+    },
+    {
+      "decision": "Start Over stages, writes and validates the replacement, then commits or restores, and keeps the ready new take when the held copy cannot be removed",
+      "why": "FR-007 and FR-008 put the replacement ahead of the removal; rolling back a valid new take is worse than reporting the leftover location",
+      "rejected": "Building the replacement in a temporary folder and swapping names; deleting the previous take first",
+      "by": "agent",
+      "at": "2026-12-31T17:07:52.869Z"
+    },
+    {
+      "decision": "Phase-aware journal with recovery derived from the filesystem and idempotent second pass",
+      "why": "Journal phase can lag a crash between a move and the journal update, so the file system is the tiebreaker, and recovery mirrors the shipped rename and step edit recovery",
+      "rejected": "Trusting the journal phase alone; leaving the journal for manual cleanup",
+      "by": "agent",
+      "at": "2026-12-31T17:07:52.869Z"
+    },
+    {
+      "decision": "Recovery runs on every management action; list recovery is best-effort under a zero-wait lock",
+      "why": "The spec asks for recovery on list too, but list is synchronous and read-only and must not block the UI on a lock another process holds",
+      "rejected": "Making list async; recovering without the lock",
+      "by": "agent",
+      "at": "2026-12-31T17:07:52.869Z"
+    },
+    {
+      "decision": "The workflow catalog skips the private staging folder",
+      "why": "The staging folder name passes TryNormalize, so without the skip a held take would list as a workflow or as a diagnostic",
+      "rejected": "Naming the staging folder so it fails name validation",
+      "by": "agent",
+      "at": "2026-12-31T17:07:52.869Z"
+    },
+    {
+      "decision": "Live session state checked through a delegate before and after the lock; Start Over still stops its own capture session first",
+      "why": "FR-004 needs a live check even with a stale window, while FR-016 keeps the existing Start Over-while-capturing behaviour",
+      "rejected": "Refusing whenever the capturing session is active; trusting the window state",
+      "by": "agent",
+      "at": "2026-12-31T17:07:52.869Z"
+    },
+    {
+      "decision": "The initialize window keeps its code-behind ContentDialog and resolves the identity once before opening it",
+      "why": "The Close button is documented as the safe action that Escape returns, DefaultButton stays Close, and resolving the folder before the dialog makes the stale check meaningful",
+      "rejected": "A XAML ContentDialog with bindings; reading the name after the dialog closes",
+      "by": "agent",
+      "at": "2026-12-31T17:07:52.869Z"
+    },
+    {
+      "decision": "Additive CleanupNotice, LeftoverPath and ErrorCode fields on the existing results; remove the in-place workspace DeleteWorkflow",
+      "why": "Keeps existing factories, callers and error codes, lets the UI show the leftover location, and closes the in-place delete bypass FR-006 forbids",
+      "rejected": "A new result type per call path; keeping DeleteWorkflow obsolete",
+      "by": "agent",
+      "at": "2026-12-31T17:07:52.869Z"
+    },
+    {
+      "decision": "CommitReplacement refuses to retire the held copy until the replacement folder and manifest exist and keeps a ReplacementPrepared journal when the held copy cannot be removed",
+      "why": "FR-007 and FR-010 put the replacement ahead of removal and the journal lets the next management action retry the removal",
+      "rejected": "Removing the held copy without checking the replacement; deleting the journal on a failed removal",
+      "by": "agent",
+      "at": "2026-12-31T17:32:39.014Z"
+    },
+    {
+      "decision": "Video ArmAsync takes the output-root writer lock itself and recovers a pending delete before checking whether the folder exists, as the screenshot session Start does",
+      "why": "FR-005 requires the writer lock and a busy refusal for both destructive actions and FR-010 recovers on Start Over",
+      "rejected": "Leaving the video arm lock to an unknown future caller; recovering only in the command layer",
+      "by": "agent",
+      "at": "2026-12-31T17:32:39.014Z"
+    },
+    {
+      "decision": "Stage keeps the journal and reports DeleteRecoveryRequired with the leftover path when the staged copy cannot be moved back",
+      "why": "A journal deleted while held data is stranded would lose the previous take",
+      "rejected": "Deleting the journal unconditionally and reporting nothing changed",
+      "by": "agent",
+      "at": "2026-12-31T17:32:39.014Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Plan for C04: one shared staged deletion primitive with exact-identity confirmation, journaled recovery and honest cleanup reporting across Delete, Start Over and video arm, plus the initialize window Start Over dialog and the documented Delete dialog contract.",
+      "key_finding": "StartSessionAsync already holds the output-root lock across _session.Start, so the shared primitive must run under a caller-held lock like the rename and step editor engines; and the initialize window Start Over deliberately stops its own capture session first, so the live session check reports the remaining sessions."
+    },
+    "tasks": {
+      "summary": "21 tasks in 8 phases: foundational models, then US1 to US5 with tests first and single-task engine, command-layer and UI waves, then polish; C04.01 is T003, C04.02 T006, C04.03 T012, C04.04 T009."
+    },
+    "specify": {
+      "summary": "Confirmed Delete and Start Over with one shared staged deletion primitive, journaled recovery on every management action, honest cleanup reporting, and the initialize window Start Over dialog with the exact name and wrapped folder path."
+    }
+  },
+  "approach": "Add Service_WorkflowScreenshotWorkflowDeletion in Core: confirmation and identity checks from a destructive request, a schema-versioned journal, a same-volume move into .mtm-staging, phase-aware idempotent recovery, and commit or restore. The command layer, the screenshot session and the video session delegate to it under the writer lock; the initialize window Start Over dialog shows the exact name and wrapped folder path with Cancel as the default and a re-entry guard.",
+  "hookRuns": [
+    {
+      "step": "tasks",
+      "when": "before",
+      "anchor": "before_tasks",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.companion.before-step",
+      "outcome": "skipped",
+      "reason": "companion lifecycle is recorded by the tasks command writer",
+      "by": "ai",
+      "at": "2026-12-31T17:12:50.105Z"
+    },
+    {
+      "step": "tasks",
+      "when": "before",
+      "anchor": "before_tasks",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.git.commit",
+      "outcome": "skipped",
+      "reason": "the kit prohibits staging commit and push",
+      "by": "ai",
+      "at": "2026-12-31T17:12:50.105Z"
+    },
+    {
+      "step": "tasks",
+      "when": "after",
+      "anchor": "after_tasks",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.security-review.tasks",
+      "outcome": "skipped",
+      "reason": "optional hook not dispatched in this unattended tasks step and no code changed",
+      "by": "ai",
+      "at": "2026-12-31T17:12:50.105Z"
+    },
+    {
+      "step": "tasks",
+      "when": "after",
+      "anchor": "after_tasks",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.companion.after-tasks",
+      "outcome": "skipped",
+      "reason": "companion lifecycle is recorded by the tasks command writer",
+      "by": "ai",
+      "at": "2026-12-31T17:12:50.105Z"
+    },
+    {
+      "step": "tasks",
+      "when": "after",
+      "anchor": "after_tasks",
+      "index": 2,
+      "type": "command",
+      "ref": "speckit.tdd.plan",
+      "outcome": "skipped",
+      "reason": "optional hook not dispatched in this unattended tasks step",
+      "by": "ai",
+      "at": "2026-12-31T17:12:50.105Z"
+    },
+    {
+      "step": "tasks",
+      "when": "after",
+      "anchor": "after_tasks",
+      "index": 3,
+      "type": "command",
+      "ref": "speckit.git.commit",
+      "outcome": "skipped",
+      "reason": "the kit prohibits staging commit and push",
+      "by": "ai",
+      "at": "2026-12-31T17:12:50.105Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "after_implement",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.verify-tasks.run",
+      "outcome": "skipped",
+      "reason": "optional hook held until the spec is completed",
+      "by": "ai",
+      "at": "2026-12-31T17:43:19.446Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "after_implement",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.security-review.branch",
+      "outcome": "skipped",
+      "reason": "optional hook held until the spec is completed",
+      "by": "ai",
+      "at": "2026-12-31T17:43:19.446Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "after_implement",
+      "index": 2,
+      "type": "command",
+      "ref": "speckit.cleanup.run",
+      "outcome": "skipped",
+      "reason": "optional hook held until the spec is completed",
+      "by": "ai",
+      "at": "2026-12-31T17:43:19.446Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "after_implement",
+      "index": 3,
+      "type": "command",
+      "ref": "speckit.verify.run",
+      "outcome": "skipped",
+      "reason": "optional hook held until the spec is completed",
+      "by": "ai",
+      "at": "2026-12-31T17:43:19.446Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "after_implement",
+      "index": 4,
+      "type": "command",
+      "ref": "speckit.review.run",
+      "outcome": "skipped",
+      "reason": "optional hook held until the spec is completed",
+      "by": "ai",
+      "at": "2026-12-31T17:43:19.446Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "after_implement",
+      "index": 5,
+      "type": "command",
+      "ref": "speckit.companion.after-implement",
+      "outcome": "skipped",
+      "reason": "companion lifecycle is recorded by the implement command writer",
+      "by": "ai",
+      "at": "2026-12-31T17:43:19.446Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "after_implement",
+      "index": 6,
+      "type": "command",
+      "ref": "speckit.tdd.verify",
+      "outcome": "skipped",
+      "reason": "optional hook held until the spec is completed",
+      "by": "ai",
+      "at": "2026-12-31T17:43:19.446Z"
+    }
+  ],
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Added the destructive request, deletion journal, stage and result models and the additive result fields",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotWorkflowDeletion.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotWorkflowManagement.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotPaths.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotVideoSession.cs"
+      ],
+      "wave": "T001-T002"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Added the destructive request, deletion journal, stage and result models and the additive result fields",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotWorkflowDeletion.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotWorkflowManagement.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotPaths.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotVideoSession.cs"
+      ],
+      "wave": "T001-T002"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Confirmed delete and start over refuse missing, mismatched and live-session requests with the shared deletion service validation",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowDeletion.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotVideoSession.cs;MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotService.cs;MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowDeletionTests.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSessionTests.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotVideoSessionTests.cs"
+      ],
+      "wave": "T003-T005"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Confirmed delete and start over refuse missing, mismatched and live-session requests with the shared deletion service validation",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowDeletion.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotVideoSession.cs;MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotService.cs;MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowDeletionTests.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSessionTests.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotVideoSessionTests.cs"
+      ],
+      "wave": "T003-T005"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Confirmed delete and start over refuse missing, mismatched and live-session requests with the shared deletion service validation",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowDeletion.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotVideoSession.cs;MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotService.cs;MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowDeletionTests.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSessionTests.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotVideoSessionTests.cs"
+      ],
+      "wave": "T003-T005"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Start Over stages the previous take into .mtm-staging, writes and validates the replacement, then commits or restores; video arm follows the same order; in-place DeleteWorkflow removed; catalog skips staging",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowDeletion.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotVideoSession.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkspace.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCatalog.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowDeletionTests.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSessionTests.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotVideoSessionTests.cs"
+      ],
+      "wave": "T006-T008"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Start Over stages the previous take into .mtm-staging, writes and validates the replacement, then commits or restores; video arm follows the same order; in-place DeleteWorkflow removed; catalog skips staging",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowDeletion.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotVideoSession.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkspace.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCatalog.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowDeletionTests.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSessionTests.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotVideoSessionTests.cs"
+      ],
+      "wave": "T006-T008"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Start Over stages the previous take into .mtm-staging, writes and validates the replacement, then commits or restores; video arm follows the same order; in-place DeleteWorkflow removed; catalog skips staging",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowDeletion.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotVideoSession.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkspace.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCatalog.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowDeletionTests.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSessionTests.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotVideoSessionTests.cs"
+      ],
+      "wave": "T006-T008"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Delete delegates to the shared staged primitive under the writer lock, refuses unowned, linked, nested, escaping and busy targets, and leaves siblings byte-identical",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowDeletion.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowDeletionTests.cs"
+      ],
+      "wave": "T009-T011"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Delete delegates to the shared staged primitive under the writer lock, refuses unowned, linked, nested, escaping and busy targets, and leaves siblings byte-identical",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowDeletion.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowDeletionTests.cs"
+      ],
+      "wave": "T009-T011"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Delete delegates to the shared staged primitive under the writer lock, refuses unowned, linked, nested, escaping and busy targets, and leaves siblings byte-identical",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowDeletion.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowDeletionTests.cs"
+      ],
+      "wave": "T009-T011"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Phase-aware journaled recovery runs on every management action and best-effort on list with a non-blocking TryAcquire; injected failures restore the previous take or report cleanup honestly",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowDeletion.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotOutputLock.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotVideoSession.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowDeletionTests.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSessionTests.cs"
+      ],
+      "wave": "T012-T014"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Phase-aware journaled recovery runs on every management action and best-effort on list with a non-blocking TryAcquire; injected failures restore the previous take or report cleanup honestly",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowDeletion.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotOutputLock.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotVideoSession.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowDeletionTests.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSessionTests.cs"
+      ],
+      "wave": "T012-T014"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Phase-aware journaled recovery runs on every management action and best-effort on list with a non-blocking TryAcquire; injected failures restore the previous take or report cleanup honestly",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowDeletion.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotOutputLock.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs;MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotVideoSession.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowDeletionTests.cs;MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSessionTests.cs"
+      ],
+      "wave": "T012-T014"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Initialize window Start Over dialog shows the exact name and wrapped folder path with Cancel default and re-entry guard; Delete dialog contract recorded for the management card",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/ViewModels/ViewModel_WorkflowScreenshots_Initialize.cs;MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Initialize.xaml.cs;specs/013-protect-delete-start-over/mtm-verification.md"
+      ],
+      "wave": "T015-T018"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Initialize window Start Over dialog shows the exact name and wrapped folder path with Cancel default and re-entry guard; Delete dialog contract recorded for the management card",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/ViewModels/ViewModel_WorkflowScreenshots_Initialize.cs;MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Initialize.xaml.cs;specs/013-protect-delete-start-over/mtm-verification.md"
+      ],
+      "wave": "T015-T018"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Initialize window Start Over dialog shows the exact name and wrapped folder path with Cancel default and re-entry guard; Delete dialog contract recorded for the management card",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/ViewModels/ViewModel_WorkflowScreenshots_Initialize.cs;MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Initialize.xaml.cs;specs/013-protect-delete-start-over/mtm-verification.md"
+      ],
+      "wave": "T015-T018"
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Initialize window Start Over dialog shows the exact name and wrapped folder path with Cancel default and re-entry guard; Delete dialog contract recorded for the management card",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/ViewModels/ViewModel_WorkflowScreenshots_Initialize.cs;MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Initialize.xaml.cs;specs/013-protect-delete-start-over/mtm-verification.md"
+      ],
+      "wave": "T015-T018"
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Narrative spec Delete and Start Over bullets updated; full validation recorded and the feature report with MCP dispositions written",
+      "files": [
+        "Workflow_Screenshots_Spec.md;specs/013-protect-delete-start-over/mtm-verification.md;specs/013-protect-delete-start-over/mtm-mcp.json"
+      ],
+      "wave": "T019-T021"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Narrative spec Delete and Start Over bullets updated; full validation recorded and the feature report with MCP dispositions written",
+      "files": [
+        "Workflow_Screenshots_Spec.md;specs/013-protect-delete-start-over/mtm-verification.md;specs/013-protect-delete-start-over/mtm-mcp.json"
+      ],
+      "wave": "T019-T021"
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "Narrative spec Delete and Start Over bullets updated; full validation recorded and the feature report with MCP dispositions written",
+      "files": [
+        "Workflow_Screenshots_Spec.md;specs/013-protect-delete-start-over/mtm-verification.md;specs/013-protect-delete-start-over/mtm-mcp.json"
+      ],
+      "wave": "T019-T021"
+    }
+  },
+  "concerns": [
+    {
+      "note": "Start Over from the initialize window stops its own capture session before staging, so FR-004 live-session refusal applies to other live sessions; FR-016 keeps Start Over while capturing",
+      "step": "implement"
+    },
+    {
+      "note": "winapp press_key could not deliver Escape to the ContentDialog popup; cancel was verified through the Cancel button and DefaultButton=Close",
+      "step": "implement"
+    },
+    {
+      "note": "The linked-path refusal test is skipped when cmd.exe mklink /J is blocked on the host",
+      "step": "implement"
+    }
+  ],
+  "last_action": "Requirements worker returned FOUND: 7; at-risk items closed with tests and code (video lock, recovery on Start, stranded stage, sibling assertions, Delete contract)",
+  "requirements_check": {
+    "ran": "worker",
+    "found": 7
+  },
+  "least_sure": "The WinUI Start Over dialog code-behind re-entry guard and hide-after-processing flow were observed once in the TestHost but have no automated test because the WinUI project has no test project.",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "24 files changed"
+    ]
+  },
+  "convergeStartedAt": "2026-12-31T17:43:51.273Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-31T17:43:51.397Z",
+      "by": "extension",
+      "finishedAt": "2026-12-31T17:45:36.006Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

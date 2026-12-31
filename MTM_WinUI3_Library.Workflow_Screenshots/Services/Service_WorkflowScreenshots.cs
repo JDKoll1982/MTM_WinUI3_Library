@@ -201,8 +201,13 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             _workflowCommands.RenameAsync(repoRoot, output, workflowName, newName, () => IsManagementBusy));
 
     public Task<Model_WorkflowScreenshotManagementResult> DeleteWorkflowAsync(string workflowName) =>
+        DeleteWorkflowAsync(workflowName, confirmation: null);
+
+    public Task<Model_WorkflowScreenshotManagementResult> DeleteWorkflowAsync(
+        string workflowName,
+        Model_WorkflowScreenshotDestructiveRequest? confirmation) =>
         RunWorkflowCommandAsync((repoRoot, output) =>
-            _workflowCommands.DeleteAsync(repoRoot, output, workflowName, () => IsManagementBusy));
+            _workflowCommands.DeleteAsync(repoRoot, output, workflowName, confirmation, () => IsManagementBusy));
 
     public Task<Model_WorkflowScreenshotManagementResult> EditWorkflowDetailsAsync(
         string workflowName,
@@ -385,7 +390,8 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
 
     public async Task<Model_WorkflowScreenshotSessionStartResult> StartSessionAsync(
         string workflowName,
-        bool startOver = false)
+        bool startOver = false,
+        Model_WorkflowScreenshotDestructiveRequest? confirmation = null)
     {
         if (_hostWindow is null || _hwnd == IntPtr.Zero)
         {
@@ -426,7 +432,9 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
                 workflowName,
                 _settings.OutputFolderRelativePath,
                 _settings.StepNumberPadding,
-                startOver);
+                startOver,
+                confirmation,
+                () => _session.IsActive);
         }
         catch (WorkflowScreenshotOutputLockedException ex)
         {

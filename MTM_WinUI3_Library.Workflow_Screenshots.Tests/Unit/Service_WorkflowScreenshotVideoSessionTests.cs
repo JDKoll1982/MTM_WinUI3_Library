@@ -124,11 +124,191 @@ public sealed class Service_WorkflowScreenshotVideoSessionTests
         session.State.Should().Be(Enum_WorkflowScreenshotVideoSessionState.Idle);
         File.Exists(marker).Should().BeTrue();
 
-        var replaced = await session.ArmAsync(temp.Path, WorkflowName, "Training host", startOver: true);
+        var replaced = await session.ArmAsync(
+            temp.Path,
+            WorkflowName,
+            "Training host",
+            startOver: true,
+            confirmation: new Model_WorkflowScreenshotDestructiveRequest(
+                Model_WorkflowScreenshotDestructiveRequest.StartOverAction,
+                WorkflowName,
+                first.Paths!.WorkflowDirectory,
+                Confirmed: true));
         replaced.Success.Should().BeTrue();
         replaced.Generation.Should().BeGreaterThan(first.Generation);
         File.Exists(marker).Should().BeFalse("Start Over replaces the existing take folder");
         session.State.Should().Be(Enum_WorkflowScreenshotVideoSessionState.Armed);
+    }
+
+    [Fact]
+    public async Task Arm_ShouldRequireConfirmedStartOverRequest_AndRefuseMismatchOrLiveSession()
+    {
+        using var temp = new TempDirectory();
+        var session = new Service_WorkflowScreenshotVideoSession(FakeVideoEncoder.Succeeding(1280, 720), new FakeVideoClock());
+        var first = await session.ArmAsync(temp.Path, WorkflowName, "Training host");
+        await session.StopAsync(Enum_WorkflowScreenshotVideoStopReason.ManualStop);
+        var marker = Path.Combine(first.Paths!.WorkflowDirectory, "marker.txt");
+        await File.WriteAllTextAsync(marker, "old take");
+
+        var missing = await session.ArmAsync(temp.Path, WorkflowName, "Training host", startOver: true);
+        var unconfirmed = await session.ArmAsync(
+            temp.Path,
+            WorkflowName,
+            "Training host",
+            startOver: true,
+            confirmation: new Model_WorkflowScreenshotDestructiveRequest(
+                Model_WorkflowScreenshotDestructiveRequest.StartOverAction,
+                WorkflowName,
+                first.Paths.WorkflowDirectory));
+        var wrongPath = await session.ArmAsync(
+            temp.Path,
+            WorkflowName,
+            "Training host",
+            startOver: true,
+            confirmation: new Model_WorkflowScreenshotDestructiveRequest(
+                Model_WorkflowScreenshotDestructiveRequest.StartOverAction,
+                WorkflowName,
+                Path.Combine(temp.Path, "other"),
+                Confirmed: true));
+        var wrongAction = await session.ArmAsync(
+            temp.Path,
+            WorkflowName,
+            "Training host",
+            startOver: true,
+            confirmation: new Model_WorkflowScreenshotDestructiveRequest(
+                Model_WorkflowScreenshotDestructiveRequest.DeleteAction,
+                WorkflowName,
+                first.Paths.WorkflowDirectory,
+                Confirmed: true));
+        var liveSession = await session.ArmAsync(
+            temp.Path,
+            WorkflowName,
+            "Training host",
+            startOver: true,
+            confirmation: new Model_WorkflowScreenshotDestructiveRequest(
+                Model_WorkflowScreenshotDestructiveRequest.StartOverAction,
+                WorkflowName,
+                first.Paths.WorkflowDirectory,
+                Confirmed: true),
+            isSessionActive: () => true);
+
+        missing.ErrorCode.Should().Be("ConfirmationRequired");
+        unconfirmed.ErrorCode.Should().Be("ConfirmationRequired");
+        wrongPath.ErrorCode.Should().Be("ConfirmationMismatch");
+        wrongAction.ErrorCode.Should().Be("ConfirmationMismatch");
+        liveSession.ErrorCode.Should().Be("SessionActive");
+        session.State.Should().Be(Enum_WorkflowScreenshotVideoSessionState.Idle);
+        File.Exists(marker).Should().BeTrue();
+        Directory.Exists(Path.Combine(temp.Path, "docs", "Tutorial Screenshots", ".mtm-staging")).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Arm_StartOver_ShouldStageThePreviousTake_AndCommitAfterManifestWrite()
+    {
+        using var temp = new TempDirectory();
+        var clock = new FakeVideoClock();
+        var deletion = new Service_WorkflowScreenshotWorkflowDeletion(clock);
+        var session = new Service_WorkflowScreenshotVideoSession(FakeVideoEncoder.Succeeding(1280, 720), clock, deletion);
+        var first = await session.ArmAsync(temp.Path, WorkflowName, "Training host");
+        await session.StopAsync(Enum_WorkflowScreenshotVideoStopReason.ManualStop);
+        var marker = Path.Combine(first.Paths!.WorkflowDirectory, "marker.txt");
+        await File.WriteAllTextAsync(marker, "old take");
+        var outputRoot = Path.Combine(temp.Path, "docs", "Tutorial Screenshots");
+        var sibling = Path.Combine(outputRoot, "Sibling Take");
+        Directory.CreateDirectory(sibling);
+        await File.WriteAllTextAsync(Path.Combine(sibling, "sibling.txt"), "untouched sibling");
+        var unowned = Path.Combine(outputRoot, "Unowned Notes");
+        Directory.CreateDirectory(unowned);
+        await File.WriteAllTextAsync(Path.Combine(unowned, "notes.txt"), "untouched notes");
+        var siblingBytes = await File.ReadAllBytesAsync(Path.Combine(sibling, "sibling.txt"));
+        var unownedBytes = await File.ReadAllBytesAsync(Path.Combine(unowned, "notes.txt"));
+        var observations = new List<string>();
+        deletion.BoundaryHook = name =>
+        {
+            observations.Add(name);
+            if (name == "after-stage")
+            {
+                Directory.Exists(first.Paths.WorkflowDirectory).Should().BeFalse("the previous take is held before a new folder exists");
+                File.Exists(first.Paths.ManifestFilePath).Should().BeFalse("the previous take is held before a new manifest exists");
+            }
+
+            if (name == "before-remove-held")
+            {
+                var manifest = new Service_WorkflowScreenshotManifestStore().Load(first.Paths.ManifestFilePath)!;
+                manifest.WorkflowName.Should().Be(WorkflowName);
+                manifest.CaptureMode.Should().Be(Enum_WorkflowScreenshotCaptureMode.Video);
+            }
+        };
+
+        var replaced = await session.ArmAsync(
+            temp.Path,
+            WorkflowName,
+            "Training host",
+            startOver: true,
+            confirmation: new Model_WorkflowScreenshotDestructiveRequest(
+                Model_WorkflowScreenshotDestructiveRequest.StartOverAction,
+                WorkflowName,
+                first.Paths.WorkflowDirectory,
+                Confirmed: true));
+
+        replaced.Success.Should().BeTrue();
+        observations.Should().ContainInOrder("after-stage", "before-commit", "before-remove-held", "after-cleanup");
+        File.Exists(marker).Should().BeFalse();
+        (await File.ReadAllBytesAsync(Path.Combine(sibling, "sibling.txt"))).Should().Equal(siblingBytes);
+        (await File.ReadAllBytesAsync(Path.Combine(unowned, "notes.txt"))).Should().Equal(unownedBytes);
+        Directory.EnumerateDirectories(outputRoot).Select(Path.GetFileName)
+            .Should().BeEquivalentTo([WorkflowName, "Sibling Take", "Unowned Notes"]);
+        Directory.EnumerateFiles(outputRoot).Should().BeEmpty();
+        session.State.Should().Be(Enum_WorkflowScreenshotVideoSessionState.Armed);
+    }
+
+    [Fact]
+    public async Task Arm_StartOver_ShouldRefuseWhileTheOutputRootLockIsHeld_AndRestoreWhenTheCommitCannotBeRecorded()
+    {
+        using var temp = new TempDirectory();
+        var clock = new FakeVideoClock();
+        var deletion = new Service_WorkflowScreenshotWorkflowDeletion(clock);
+        var session = new Service_WorkflowScreenshotVideoSession(FakeVideoEncoder.Succeeding(1280, 720), clock, deletion);
+        var first = await session.ArmAsync(temp.Path, WorkflowName, "Training host");
+        await session.StopAsync(Enum_WorkflowScreenshotVideoStopReason.ManualStop);
+        var marker = Path.Combine(first.Paths!.WorkflowDirectory, "marker.txt");
+        await File.WriteAllTextAsync(marker, "old take");
+        var outputRoot = Path.Combine(temp.Path, "docs", "Tutorial Screenshots");
+        var request = new Model_WorkflowScreenshotDestructiveRequest(
+            Model_WorkflowScreenshotDestructiveRequest.StartOverAction,
+            WorkflowName,
+            first.Paths.WorkflowDirectory,
+            Confirmed: true);
+
+        var lockFilePath = Service_WorkflowScreenshotOutputLock.GetLockFilePath(temp.Path, null);
+        Directory.CreateDirectory(Path.GetDirectoryName(lockFilePath)!);
+        using (new FileStream(lockFilePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+        {
+            var busy = await session.ArmAsync(
+                temp.Path, WorkflowName, "Training host", startOver: true, confirmation: request);
+
+            busy.Success.Should().BeFalse();
+            busy.ErrorCode.Should().Be("Busy");
+        }
+
+        File.Exists(marker).Should().BeTrue("a busy lock changes nothing");
+        session.State.Should().Be(Enum_WorkflowScreenshotVideoSessionState.Idle);
+
+        deletion.BoundaryHook = name =>
+        {
+            if (name == "before-commit")
+            {
+                throw new IOException("Injected commit failure.");
+            }
+        };
+        var failed = await session.ArmAsync(
+            temp.Path, WorkflowName, "Training host", startOver: true, confirmation: request);
+
+        failed.Success.Should().BeFalse();
+        failed.ErrorCode.Should().Be("DeleteFailed");
+        File.Exists(marker).Should().BeTrue("the previous take is restored when the commit cannot be recorded");
+        session.State.Should().Be(Enum_WorkflowScreenshotVideoSessionState.Idle);
+        Directory.EnumerateFileSystemEntries(outputRoot).Select(Path.GetFileName).Should().Equal(WorkflowName);
     }
 
     [Fact]

@@ -1,0 +1,33 @@
+{
+  "card": "C04",
+  "servers": {
+    "serena": {
+      "status": "unavailable",
+      "reason": "Serena connected with the MTM_WinUI3_Library project active but the active project reports no language servers, and lsp.find_symbol for Service_WorkflowScreenshotWorkflowDeletion returned an empty list.",
+      "fallback": "Repository search with ripgrep and targeted file reads over Core services, models and tests, followed by local dotnet build and focused dotnet test runs to confirm callers and behaviour.",
+      "result": "Located Service_WorkflowScreenshotWorkflowCommands, Service_WorkflowScreenshotSession, Service_WorkflowScreenshotVideoSession, Service_WorkflowScreenshotWorkspace and the initialize window by search and views, then verified the new deletion call graph through 33 focused and 296 full Screenshots tests."
+    },
+    "microsoft-learn": {
+      "status": "used",
+      "tool": "microsoft-learn-microsoft_docs_search",
+      "target": "WinUI 3 ContentDialog PrimaryButtonClick and args.Cancel pattern (https://learn.microsoft.com/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.controls.contentdialog?view=windows-app-sdk-2.0)",
+      "result": "The official ContentDialog page shows setting args.Cancel = true inside PrimaryButtonClick to keep the dialog open while work runs; the Start Over dialog uses that pattern with IsPrimaryButtonEnabled disabled during the replacement and hides itself before the window closes."
+    },
+    "context7": {
+      "status": "out-of-scope",
+      "reason": "No third-party library API is added or changed; the change uses only existing .NET and WinUI APIs already pinned in the project."
+    },
+    "winapp": {
+      "status": "used",
+      "tool": "winapp-attach_to_app, winapp-click_element, winapp-get_snapshot, winapp-get_focused_element, winapp-take_screenshot, winapp-type_text, winapp-list_desktop_windows, winapp-close_app",
+      "target": "Screenshots TestHost initialize window Start Over ContentDialog (view 12-overwrite, synthetic capture 12 Overwrite Probe)",
+      "result": "Observed title Start over?, Workflow: 12 Overwrite Probe, the wrapped absolute folder path and the consequence text with focus on Cancel; Cancel left the workflow folder byte-identical and Delete and start over replaced the take with no .mtm-staging or journal left."
+    },
+    "sonarqube": {
+      "status": "unavailable",
+      "reason": "The SonarQube MCP client failed to initialize: Docker is installed but not reachable on npipe dockerDesktopLinuxEngine and no SonarQube project key is configured for this repository.",
+      "fallback": "Local analyzers and tests: Release x64 build with 0 warnings and 0 errors, 33 focused and 296 full Screenshots tests, two independent read-only reviews and the local CI Screenshots gate.",
+      "result": "No SonarQube rule findings could be read for the touched files; no clean scan is claimed and the local build, tests, reviews and gate stand in its place."
+    }
+  }
+}

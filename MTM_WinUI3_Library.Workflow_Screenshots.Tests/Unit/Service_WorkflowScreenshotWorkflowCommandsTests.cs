@@ -17,6 +17,16 @@ public sealed class Service_WorkflowScreenshotWorkflowCommandsTests
     private static Service_WorkflowScreenshotWorkflowCommands CreateCommands() =>
         new(new Service_WorkflowScreenshotWorkspace(), new Service_WorkflowScreenshotManifestStore());
 
+    private static Model_WorkflowScreenshotDestructiveRequest ConfirmedDelete(
+        string repoRoot,
+        string name,
+        string action = Model_WorkflowScreenshotDestructiveRequest.DeleteAction) =>
+        new(
+            action,
+            name,
+            new Service_WorkflowScreenshotWorkspace().GetPaths(repoRoot, name).WorkflowDirectory,
+            Confirmed: true);
+
     private static string CreateScreenshotWorkflow(
         string repoRoot,
         string name,
@@ -230,19 +240,30 @@ public sealed class Service_WorkflowScreenshotWorkflowCommandsTests
         CreateScreenshotWorkflow(temp.Path, "Delete Me");
         var commands = CreateCommands();
 
-        var deleted = await commands.DeleteAsync(temp.Path, null, "Delete Me", () => false);
+        var deleted = await commands.DeleteAsync(
+            temp.Path, null, "Delete Me", ConfirmedDelete(temp.Path, "Delete Me"), () => false);
 
         deleted.Success.Should().BeTrue();
         Directory.Exists(Path.Combine(temp.Path, "docs", "Tutorial Screenshots", "Delete Me")).Should().BeFalse();
 
         var noManifest = Path.Combine(temp.Path, "docs", "Tutorial Screenshots", "Unowned Flow");
         Directory.CreateDirectory(noManifest);
-        var unowned = await commands.DeleteAsync(temp.Path, null, "Unowned Flow", () => false);
+        var unowned = await commands.DeleteAsync(
+            temp.Path, null, "Unowned Flow", ConfirmedDelete(temp.Path, "Unowned Flow"), () => false);
         unowned.Success.Should().BeFalse();
         unowned.ErrorCode.Should().Be("UnownedTarget");
         Directory.Exists(noManifest).Should().BeTrue();
 
-        var escape = await commands.DeleteAsync(temp.Path, null, "../outside", () => false);
+        var escape = await commands.DeleteAsync(
+            temp.Path,
+            null,
+            "../outside",
+            new Model_WorkflowScreenshotDestructiveRequest(
+                Model_WorkflowScreenshotDestructiveRequest.DeleteAction,
+                "../outside",
+                "../outside",
+                Confirmed: true),
+            () => false);
         escape.Success.Should().BeFalse();
         escape.ErrorCode.Should().Be("InvalidName");
     }
@@ -257,7 +278,8 @@ public sealed class Service_WorkflowScreenshotWorkflowCommandsTests
         manifest.WorkflowName = "Different Flow";
         new Service_WorkflowScreenshotManifestStore().Save(manifestPath, manifest);
 
-        var result = await CreateCommands().DeleteAsync(temp.Path, null, "Owner Flow", () => false);
+        var result = await CreateCommands().DeleteAsync(
+            temp.Path, null, "Owner Flow", ConfirmedDelete(temp.Path, "Owner Flow"), () => false);
 
         result.Success.Should().BeFalse();
         result.ErrorCode.Should().Be("UnownedTarget");
@@ -273,7 +295,8 @@ public sealed class Service_WorkflowScreenshotWorkflowCommandsTests
         var commands = CreateCommands();
 
         var rename = await commands.RenameAsync(temp.Path, null, "Active Flow", "Renamed Flow", () => true);
-        var delete = await commands.DeleteAsync(temp.Path, null, "Active Flow", () => true);
+        var delete = await commands.DeleteAsync(
+            temp.Path, null, "Active Flow", ConfirmedDelete(temp.Path, "Active Flow"), () => true);
         var details = await commands.EditDetailsAsync(
             temp.Path,
             null,

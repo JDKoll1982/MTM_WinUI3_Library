@@ -96,9 +96,45 @@ except where a change below says otherwise.
   rolls the workflow back to its original folder and names; a rollback that cannot finish keeps the
   journal and reports `RenameRecoveryRequired`. A later rename or `RecoverPendingRenameAsync`
   recovers an interrupted journal idempotently.
-- **Delete:** asks for confirmation naming the workflow and its folder, then deletes the workflow
-  folder recursively (the same operation as **Start Over**). Delete is refused while a session is
-  active.
+- **Delete:** requires an explicit confirmation that names the exact workflow and the exact full
+  folder path the operator saw; a request without confirmation is refused with
+  `ConfirmationRequired`, and a confirmed request whose name or folder no longer matches the folder
+  resolved under the output-root writer lock is refused with `ConfirmationMismatch` or
+  `TargetMissing` and changes nothing. Delete is refused while a capture or recording session is
+  active, checked from live session state before and after the lock, and while another management
+  action holds the lock (`Busy`). Delete runs through the shared scoped deletion primitive: the
+  target must be an owned workflow folder inside the output root with no linked path
+  (`UnownedTarget`), the operation is journaled to `.mtm-delete.journal.json` before the first
+  change, the owned folder is moved on the same volume to a private holding folder
+  `.mtm-staging/<operationId>` (the visible folder is never deleted in place and no file inside it
+  is rewritten), the held copy is then removed and the journal cleared. A failed move changes
+  nothing (`DeleteFailed`); a held copy that cannot be removed is moved back to its original
+  folder and reported with `CleanupFailed` and a cleanup notice; a restore that cannot finish keeps
+  the journal and reports `DeleteRecoveryRequired` with the leftover holding path. Sibling
+  workflows, unowned folders and other files in the output root stay byte-identical.
+- **Start Over:** replaces an existing workflow folder through the same shared staged deletion
+  primitive. The initialize window resolves the exact workflow name and absolute folder path once
+  before opening the confirmation dialog, which shows that name, the wrapped folder path and the
+  consequence text, keeps **Cancel** as the default so Escape cannot delete, and disables the
+  destructive button while the replacement runs. A cancelled or dismissed dialog changes nothing:
+  no folder moves, no session starts and no journal is written. A confirmed Start Over first moves
+  the previous take to the private holding folder, then writes and validates the replacement
+  folders, manifest, controls file and activity log at the workflow folder, and only then removes
+  the held copy; the previous take is therefore never deleted before the new take exists. A failed
+  move or a failed replacement preparation restores the byte-identical previous take and leaves no
+  journal or holding copy; a held copy that cannot be removed after the replacement is ready keeps
+  the new take visible and reports `CleanupNotice` and `LeftoverPath`. Starting over a name with
+  no existing folder simply starts a new take without staging or a confirmation, and video Start
+  Over follows the same order.
+- **Recovery:** an unfinished delete or start over is recovered by the next management action for
+  the same output root (list, delete, rename, list steps, edit steps, edit details or Start Over)
+  and by `RecoverPendingDeleteAsync`. Recovery is derived from both the journal phase and the file
+  system: a `Planned` or `Held` journal restores the previous take, a `ReplacementPrepared` journal
+  removes the held copy and clears the journal, and a stale journal for an already-restored or
+  already-removed folder is cleared without touching anything else. A second recovery pass changes
+  nothing, an invalid journal (wrong schema version, name, original folder or holding path) is kept
+  and reported as `DeleteRecoveryRequired`, and the workflow list recovers best-effort without
+  blocking on a held lock.
 - **Edit steps:** for screenshot workflows, lists the steps with number, file name, step name,
   trigger, and timestamp in manifest order. The operator can:
     - Rename a step (`stepName` in the manifest) alone; no file, number, order or reference changes.
@@ -364,8 +400,10 @@ element.
   narrow windows.
 - The video transport controls on the toolbar show visible recording state and remain reachable
   while the host window has focus; once recording stops the camera button returns.
-- Delete asks for confirmation; rename and edit details validate inline; errors appear in an
-  `InfoBar`.
+- Delete asks for a confirmation naming the exact workflow and full destination folder with Cancel
+  as the safe default; the initialize window **Start Over** confirmation shows the exact workflow
+  name, the wrapped absolute folder path and the consequence text with Cancel as the default
+  button; rename and edit details validate inline; errors appear in an `InfoBar`.
 - Settings copy no longer mentions auto-detect; the settle delay description explains that
   automatic captures repeat until the screen stops changing.
 

@@ -69,11 +69,31 @@ public sealed class Model_WorkflowScreenshotManagementResult
 
     public string? WorkflowName { get; init; }
 
+    /// <summary>Honest cleanup notice when a staged copy could not be removed; empty otherwise.</summary>
+    public string CleanupNotice { get; init; } = string.Empty;
+
+    /// <summary>Location of held data that remains on disk; empty when nothing is left behind.</summary>
+    public string LeftoverPath { get; init; } = string.Empty;
+
     public static Model_WorkflowScreenshotManagementResult Ok(string? workflowName = null) =>
         new() { Success = true, WorkflowName = workflowName };
 
     public static Model_WorkflowScreenshotManagementResult Fail(string errorCode, string errorMessage) =>
         new() { Success = false, ErrorCode = errorCode, ErrorMessage = errorMessage };
+
+    public static Model_WorkflowScreenshotManagementResult Fail(
+        string errorCode,
+        string errorMessage,
+        string cleanupNotice,
+        string leftoverPath) =>
+        new()
+        {
+            Success = false,
+            ErrorCode = errorCode,
+            ErrorMessage = errorMessage,
+            CleanupNotice = cleanupNotice,
+            LeftoverPath = leftoverPath,
+        };
 }
 
 /// <summary>

@@ -18,6 +18,7 @@ public sealed class Service_WorkflowScreenshotWorkflowCommands
     private readonly Service_WorkflowScreenshotWorkflowCatalog _catalog;
     private readonly Service_WorkflowScreenshotWorkflowRename _rename;
     private readonly Service_WorkflowScreenshotWorkflowStepEditor _stepEditor;
+    private readonly Service_WorkflowScreenshotWorkflowDeletion _deletion;
     private readonly TimeProvider _timeProvider;
 
     public Service_WorkflowScreenshotWorkflowCommands(
@@ -32,6 +33,7 @@ public sealed class Service_WorkflowScreenshotWorkflowCommands
         _timeProvider = timeProvider ?? TimeProvider.System;
         _rename = new Service_WorkflowScreenshotWorkflowRename(_timeProvider);
         _stepEditor = new Service_WorkflowScreenshotWorkflowStepEditor(_timeProvider);
+        _deletion = new Service_WorkflowScreenshotWorkflowDeletion(_timeProvider);
     }
 
     internal Action<string>? RenameBoundaryHook
@@ -46,13 +48,97 @@ public sealed class Service_WorkflowScreenshotWorkflowCommands
         set => _stepEditor.BoundaryHook = value;
     }
 
-    public Model_WorkflowScreenshotWorkflowListResult List(string repoRoot, string? outputFolderRelativePath = null) =>
-        _catalog.List(repoRoot, outputFolderRelativePath);
+    internal Action<string>? DeletionBoundaryHook
+    {
+        get => _deletion.BoundaryHook;
+        set => _deletion.BoundaryHook = value;
+    }
+
+    public Model_WorkflowScreenshotWorkflowListResult List(string repoRoot, string? outputFolderRelativePath = null)
+    {
+        RecoverPendingDeleteBestEffort(repoRoot, outputFolderRelativePath);
+        return _catalog.List(repoRoot, outputFolderRelativePath);
+    }
+
+    /// <summary>
+    /// Rolls back or finishes a pending delete journal left behind by an interrupted operation on
+    /// this output folder, under the same writer lock and session check as every other command.
+    /// </summary>
+    public async Task<Model_WorkflowScreenshotManagementResult> RecoverPendingDeleteAsync(
+        string repoRoot,
+        string? outputFolderRelativePath,
+        Func<bool>? isSessionActive,
+        CancellationToken cancellationToken = default)
+    {
+        if (!TryGetOutputRoot(repoRoot, outputFolderRelativePath, out var outputRoot, out var error))
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail("InvalidOutputRoot", error);
+        }
+
+        if (isSessionActive?.Invoke() == true)
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail(
+                "SessionActive",
+                "A capture or recording session is active. Stop it before managing workflows.");
+        }
+
+        IDisposable gate;
+        try
+        {
+            gate = await Service_WorkflowScreenshotOutputLock.AcquireAsync(
+                repoRoot,
+                outputFolderRelativePath,
+                cancellationToken: cancellationToken);
+        }
+        catch (WorkflowScreenshotOutputLockedException ex)
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail("Busy", ex.Message);
+        }
+
+        using (gate)
+        {
+            if (isSessionActive?.Invoke() == true)
+            {
+                return Model_WorkflowScreenshotManagementResult.Fail(
+                    "SessionActive",
+                    "A capture or recording session is active. Stop it before managing workflows.");
+            }
+
+            var recovered = _deletion.Recover(outputRoot);
+            return recovered.Success
+                ? Model_WorkflowScreenshotManagementResult.Ok()
+                : MapDeletionResult(recovered);
+        }
+    }
+
+    private void RecoverPendingDeleteBestEffort(string repoRoot, string? outputFolderRelativePath)
+    {
+        if (!TryGetOutputRoot(repoRoot, outputFolderRelativePath, out var outputRoot, out _))
+        {
+            return;
+        }
+
+        if (!_deletion.HasPendingJournal(outputRoot))
+        {
+            return;
+        }
+
+        if (!Service_WorkflowScreenshotOutputLock.TryAcquire(repoRoot, outputFolderRelativePath, out var gate))
+        {
+            return;
+        }
+
+        using (gate)
+        {
+            _deletion.Recover(outputRoot);
+        }
+    }
 
     public async Task<Model_WorkflowScreenshotManagementResult> DeleteAsync(
         string repoRoot,
         string? outputFolderRelativePath,
         string workflowName,
+        Model_WorkflowScreenshotDestructiveRequest? confirmation,
         Func<bool>? isSessionActive,
         CancellationToken cancellationToken = default)
     {
@@ -96,22 +182,26 @@ public sealed class Service_WorkflowScreenshotWorkflowCommands
                     "A capture or recording session is active. Stop it before managing workflows.");
             }
 
-            if (!TryResolveOwnedTarget(outputRoot, normalized, forDestructiveWrite: true, out var directory, out var targetError))
+            var recovery = _deletion.Recover(outputRoot);
+            if (!recovery.Success)
             {
-                return Model_WorkflowScreenshotManagementResult.Fail("UnownedTarget", targetError);
+                return MapDeletionResult(recovery);
             }
 
-            try
-            {
-                Directory.Delete(directory, recursive: true);
-                return Model_WorkflowScreenshotManagementResult.Ok(normalized);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                return Model_WorkflowScreenshotManagementResult.Fail("DeleteFailed", ex.Message);
-            }
+            var deleted = _deletion.Delete(outputRoot, normalized, confirmation);
+            return deleted.Success
+                ? Model_WorkflowScreenshotManagementResult.Ok(normalized)
+                : MapDeletionResult(deleted);
         }
     }
+
+    private static Model_WorkflowScreenshotManagementResult MapDeletionResult(
+        Model_WorkflowScreenshotDeletionResult result) =>
+        Model_WorkflowScreenshotManagementResult.Fail(
+            result.ErrorCode,
+            result.ErrorMessage,
+            result.CleanupNotice,
+            result.LeftoverPath);
 
     public async Task<Model_WorkflowScreenshotManagementResult> RenameAsync(
         string repoRoot,
@@ -168,6 +258,12 @@ public sealed class Service_WorkflowScreenshotWorkflowCommands
                 return Model_WorkflowScreenshotManagementResult.Fail(
                     "SessionActive",
                     "A capture or recording session is active. Stop it before managing workflows.");
+            }
+
+            var deletionRecovery = _deletion.Recover(outputRoot);
+            if (!deletionRecovery.Success)
+            {
+                return MapDeletionResult(deletionRecovery);
             }
 
             var recovery = _rename.Recover(outputRoot);
@@ -366,6 +462,12 @@ public sealed class Service_WorkflowScreenshotWorkflowCommands
                     "A capture or recording session is active. Stop it before managing workflows.");
             }
 
+            var deleteRecovery = _deletion.Recover(outputRoot);
+            if (!deleteRecovery.Success)
+            {
+                return MapDeletionResult(deleteRecovery);
+            }
+
             var renameRecovery = _rename.Recover(outputRoot);
             if (!renameRecovery.Success)
             {
@@ -448,6 +550,12 @@ public sealed class Service_WorkflowScreenshotWorkflowCommands
 
         using (gate)
         {
+            var deletionRecovery = _deletion.Recover(outputRoot);
+            if (!deletionRecovery.Success)
+            {
+                return MapDeletionResult(deletionRecovery);
+            }
+
             if (!TryResolveOwnedTarget(outputRoot, effectiveName, forDestructiveWrite: false, out var directory, out var targetError))
             {
                 return Model_WorkflowScreenshotManagementResult.Fail("UnownedTarget", targetError);
@@ -584,6 +692,12 @@ public sealed class Service_WorkflowScreenshotWorkflowCommands
 
         using (gate)
         {
+            var recovery = _deletion.Recover(outputRoot);
+            if (!recovery.Success)
+            {
+                return (MapDeletionResult(recovery), null);
+            }
+
             if (!TryResolveOwnedTarget(outputRoot, normalized, forDestructiveWrite: false, out var directory, out var targetError))
             {
                 return (Model_WorkflowScreenshotManagementResult.Fail("UnownedTarget", targetError), null);

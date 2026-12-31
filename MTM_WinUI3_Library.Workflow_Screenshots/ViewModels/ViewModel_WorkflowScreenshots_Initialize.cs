@@ -151,15 +151,42 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
         return true;
     }
 
-    public async Task<bool> StartOverAsync()
+    /// <summary>The absolute folder path Start Over would replace for the current target workflow.</summary>
+    public string StartOverTargetFolderPath { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// Resolves the Start Over target name and folder once, before the confirmation dialog opens.
+    /// The returned request stays unconfirmed until the operator presses the destructive button.
+    /// </summary>
+    public Model_WorkflowScreenshotDestructiveRequest CreateStartOverRequest()
     {
         var targetName = GetStartOverTargetName();
-        var result = await _service.StartSessionAsync(targetName, startOver: true);
+        var state = _service.GetWorkspaceState(targetName);
+        StartOverTargetFolderPath = state.WorkflowDirectory ?? string.Empty;
+        OnPropertyChanged(nameof(StartOverTargetFolderPath));
+        return new Model_WorkflowScreenshotDestructiveRequest(
+            Model_WorkflowScreenshotDestructiveRequest.StartOverAction,
+            targetName,
+            StartOverTargetFolderPath,
+            Confirmed: false);
+    }
+
+    public async Task<bool> StartOverAsync(Model_WorkflowScreenshotDestructiveRequest confirmation)
+    {
+        ArgumentNullException.ThrowIfNull(confirmation);
+        var result = await _service.StartSessionAsync(confirmation.WorkflowName, startOver: true, confirmation);
         if (!result.Success)
         {
-            NameErrorMessage = result.Error;
+            NameErrorMessage = string.IsNullOrWhiteSpace(result.CleanupNotice)
+                ? result.Error
+                : $"{result.Error} {result.CleanupNotice}";
             OnPropertyChanged(nameof(NameErrorVisibility));
             return false;
+        }
+
+        if (!string.IsNullOrWhiteSpace(result.CleanupNotice))
+        {
+            StatusMessage = result.CleanupNotice;
         }
 
         PersistSelectedMode();

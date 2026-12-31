@@ -13,6 +13,7 @@ public sealed class Service_WorkflowScreenshotSession
 {
     private readonly Service_WorkflowScreenshotWorkspace _workspace;
     private readonly IService_WorkflowScreenshotManifestStore _manifestStore;
+    private readonly Service_WorkflowScreenshotWorkflowDeletion _deletion;
     private readonly TimeProvider _timeProvider;
     private readonly object _activitySync = new();
     private int _stepPadding = Model_WorkflowScreenshotSettings.DefaultStepNumberPadding;
@@ -24,11 +25,13 @@ public sealed class Service_WorkflowScreenshotSession
     public Service_WorkflowScreenshotSession(
         Service_WorkflowScreenshotWorkspace workspace,
         IService_WorkflowScreenshotManifestStore manifestStore,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        Service_WorkflowScreenshotWorkflowDeletion? deletion = null)
     {
         _workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
         _manifestStore = manifestStore ?? throw new ArgumentNullException(nameof(manifestStore));
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _deletion = deletion ?? new Service_WorkflowScreenshotWorkflowDeletion(_timeProvider);
     }
 
     public Model_WorkflowScreenshotManifest? Manifest { get; private set; }
@@ -72,7 +75,9 @@ public sealed class Service_WorkflowScreenshotSession
         string? requestedWorkflowName,
         string? outputFolderRelativePath = null,
         int stepNumberPadding = Model_WorkflowScreenshotSettings.DefaultStepNumberPadding,
-        bool startOver = false)
+        bool startOver = false,
+        Model_WorkflowScreenshotDestructiveRequest? confirmation = null,
+        Func<bool>? isSessionActive = null)
     {
         if (IsActive)
         {
@@ -92,6 +97,18 @@ public sealed class Service_WorkflowScreenshotSession
         }
 
         var paths = _workspace.GetPaths(repoRoot, workflowName, outputFolderRelativePath);
+        var outputRoot = Path.GetDirectoryName(paths.WorkflowDirectory)!;
+        var recovery = _deletion.Recover(outputRoot);
+        if (!recovery.Success)
+        {
+            return Model_WorkflowScreenshotSessionStartResult.Failed(recovery.ErrorCode, recovery.ErrorMessage) with
+            {
+                CleanupNotice = recovery.CleanupNotice,
+                LeftoverPath = recovery.LeftoverPath,
+            };
+        }
+
+        Model_WorkflowScreenshotDeletionStage? stage = null;
         if (Directory.Exists(paths.WorkflowDirectory))
         {
             if (!startOver)
@@ -100,25 +117,61 @@ public sealed class Service_WorkflowScreenshotSession
                     $"A workflow named \"{workflowName}\" already exists. Choose a different name or use Start Over.");
             }
 
-            try
-            {
-                _workspace.DeleteWorkflow(repoRoot, workflowName, outputFolderRelativePath);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            if (isSessionActive?.Invoke() == true)
             {
                 return Model_WorkflowScreenshotSessionStartResult.Failed(
-                    $"Could not delete the existing workflow folder: {ex.Message}");
+                    "SessionActive",
+                    "A capture or recording session is active. Stop it before starting over.");
             }
+
+            var staged = _deletion.Stage(
+                outputRoot,
+                Model_WorkflowScreenshotDestructiveRequest.StartOverAction,
+                workflowName,
+                confirmation);
+            if (!staged.Success)
+            {
+                return Model_WorkflowScreenshotSessionStartResult.Failed(staged.ErrorCode, staged.ErrorMessage);
+            }
+
+            stage = staged.Stage;
+        }
+
+        Model_WorkflowScreenshotSessionStartResult FailStart(string errorCode, string message)
+        {
+            if (stage is null)
+            {
+                RollbackStart(paths);
+                return Model_WorkflowScreenshotSessionStartResult.Failed(errorCode, message);
+            }
+
+            ResetSessionState();
+            var restored = _deletion.Restore(stage);
+            if (restored.Success)
+            {
+                return Model_WorkflowScreenshotSessionStartResult.Failed(errorCode, message);
+            }
+
+            return Model_WorkflowScreenshotSessionStartResult.Failed(
+                Model_WorkflowScreenshotDeletionResult.DeleteRecoveryRequiredCode,
+                $"{message} The previous take could not be restored ({restored.ErrorMessage}).") with
+            {
+                CleanupNotice = restored.CleanupNotice,
+                LeftoverPath = restored.LeftoverPath,
+            };
         }
 
         try
         {
+            FolderFaultInjector?.Invoke(paths.RawDirectory);
             Directory.CreateDirectory(paths.RawDirectory);
+            FolderFaultInjector?.Invoke(paths.AnnotatedDirectory);
             Directory.CreateDirectory(paths.AnnotatedDirectory);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return Model_WorkflowScreenshotSessionStartResult.Failed(
+            return FailStart(
+                Model_WorkflowScreenshotDeletionResult.DeleteFailedCode,
                 $"Could not create the workflow folders: {ex.Message}");
         }
 
@@ -143,8 +196,8 @@ public sealed class Service_WorkflowScreenshotSession
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            ResetSessionState();
-            return Model_WorkflowScreenshotSessionStartResult.Failed(
+            return FailStart(
+                Model_WorkflowScreenshotDeletionResult.DeleteFailedCode,
                 $"Could not write the workflow manifest: {ex.Message}");
         }
 
@@ -156,8 +209,8 @@ public sealed class Service_WorkflowScreenshotSession
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or WorkflowScreenshotControlsException)
         {
-            RollbackStart(paths);
-            return Model_WorkflowScreenshotSessionStartResult.Failed(
+            return FailStart(
+                Model_WorkflowScreenshotDeletionResult.DeleteFailedCode,
                 $"Could not read the workflow controls file: {ex.Message}");
         }
 
@@ -170,8 +223,8 @@ public sealed class Service_WorkflowScreenshotSession
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             LastControlsError = ex.Message;
-            RollbackStart(paths);
-            return Model_WorkflowScreenshotSessionStartResult.Failed(
+            return FailStart(
+                Model_WorkflowScreenshotDeletionResult.DeleteFailedCode,
                 $"Could not write the workflow controls file: {ex.Message}");
         }
 
@@ -208,14 +261,96 @@ public sealed class Service_WorkflowScreenshotSession
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             LastActivityError = ex.Message;
-            RollbackStart(paths);
-            return Model_WorkflowScreenshotSessionStartResult.Failed(
+            return FailStart(
+                Model_WorkflowScreenshotDeletionResult.DeleteFailedCode,
                 $"Could not write the workflow activity log: {ex.Message}");
+        }
+
+        try
+        {
+            if (!ValidateReplacement(paths, workflowName))
+            {
+                return FailStart(
+                    Model_WorkflowScreenshotDeletionResult.DeleteFailedCode,
+                    "Could not validate the new workflow take.");
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or WorkflowScreenshotManifestException)
+        {
+            return FailStart(
+                Model_WorkflowScreenshotDeletionResult.DeleteFailedCode,
+                $"Could not validate the new workflow take: {ex.Message}");
+        }
+
+        Model_WorkflowScreenshotDeletionResult? committed = null;
+        if (stage is not null)
+        {
+            committed = _deletion.CommitReplacement(stage);
+            if (!committed.Success)
+            {
+                var commitMessage = $"Could not commit the new workflow take: {committed.ErrorMessage}";
+                ResetSessionState();
+                if (string.Equals(
+                    committed.ErrorCode,
+                    Model_WorkflowScreenshotDeletionResult.DeleteRecoveryRequiredCode,
+                    StringComparison.Ordinal))
+                {
+                    return Model_WorkflowScreenshotSessionStartResult.Failed(
+                        Model_WorkflowScreenshotDeletionResult.DeleteRecoveryRequiredCode,
+                        commitMessage) with
+                    {
+                        CleanupNotice = $"The held previous \"{stage.WorkflowName}\" take is left at \"{stage.HoldingPath}\" for the next management action.",
+                        LeftoverPath = stage.HoldingPath,
+                    };
+                }
+
+                var restored = _deletion.Restore(stage);
+                if (restored.Success)
+                {
+                    return Model_WorkflowScreenshotSessionStartResult.Failed(
+                        Model_WorkflowScreenshotDeletionResult.DeleteFailedCode,
+                        $"{commitMessage} The previous take was restored.");
+                }
+
+                return Model_WorkflowScreenshotSessionStartResult.Failed(
+                    Model_WorkflowScreenshotDeletionResult.DeleteRecoveryRequiredCode,
+                    $"{commitMessage} The previous take could not be restored ({restored.ErrorMessage}).") with
+                {
+                    CleanupNotice = restored.CleanupNotice,
+                    LeftoverPath = restored.LeftoverPath,
+                };
+            }
         }
 
         _activityWriter = new Service_WorkflowScreenshotActivityWriter(
             (path, bytes) => WriteFaultInjector?.Invoke(path, bytes));
-        return Model_WorkflowScreenshotSessionStartResult.Succeeded(paths, workflowName);
+        var started = Model_WorkflowScreenshotSessionStartResult.Succeeded(paths, workflowName);
+        return committed is not null && committed.CleanupNotice.Length > 0
+            ? started with
+            {
+                ErrorCode = Model_WorkflowScreenshotDeletionResult.CleanupFailedCode,
+                CleanupNotice = committed.CleanupNotice,
+                LeftoverPath = committed.LeftoverPath,
+            }
+            : started;
+    }
+
+    /// <summary>
+    /// Test-only fault hook invoked with a folder path before the session creates it, so a failed
+    /// preparation can be injected without touching real files.
+    /// </summary>
+    internal Action<string>? FolderFaultInjector { get; set; }
+
+    private static bool ValidateReplacement(Model_WorkflowScreenshotWorkflowPaths paths, string workflowName)
+    {
+        if (!Directory.Exists(paths.WorkflowDirectory) || !File.Exists(paths.ManifestFilePath))
+        {
+            return false;
+        }
+
+        var manifest = new Service_WorkflowScreenshotManifestStore().Load(paths.ManifestFilePath);
+        return manifest is not null
+            && string.Equals(manifest.WorkflowName, workflowName, StringComparison.Ordinal);
     }
 
     public Model_WorkflowScreenshotCaptureResult? SaveCapture(

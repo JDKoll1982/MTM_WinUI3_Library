@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using MTM_WinUI3_Library.Workflow_Screenshots.Core.Models;
 using MTM_WinUI3_Library.Workflow_Screenshots.Core.Services;
 using MTM_WinUI3_Library.Workflow_Screenshots.Services;
 using MTM_WinUI3_Library.Workflow_Screenshots.ViewModels;
@@ -25,6 +26,8 @@ public sealed partial class Window_WorkflowScreenshots_Initialize : Window
 
     private void OnSessionStarted(object? sender, EventArgs e)
     {
+        // Close the confirmation dialog before the window it is rooted on goes away.
+        _startOverDialog?.Hide();
         Close();
     }
 
@@ -86,10 +89,18 @@ public sealed partial class Window_WorkflowScreenshots_Initialize : Window
         ViewModel.OpenPreviousRun();
     }
 
+    private ContentDialog? _startOverDialog;
+    private bool _startOverInProgress;
+
     private async void OnStartOverClick(object sender, RoutedEventArgs e)
     {
-        var name = ViewModel.GetStartOverTargetName();
-        if (Content?.XamlRoot is null)
+        if (_startOverInProgress || Content?.XamlRoot is null)
+        {
+            return;
+        }
+
+        var request = ViewModel.CreateStartOverRequest();
+        if (string.IsNullOrWhiteSpace(request.WorkflowName) || string.IsNullOrWhiteSpace(request.ExpectedFolderPath))
         {
             return;
         }
@@ -98,16 +109,65 @@ public sealed partial class Window_WorkflowScreenshots_Initialize : Window
         {
             XamlRoot = Content.XamlRoot,
             Title = "Start over?",
-            Content = $"This permanently deletes the existing \"{name}\" workflow folder (raw and annotated screenshots) and starts again at step 1.",
+            Content = BuildStartOverContent(request),
             PrimaryButtonText = "Delete and start over",
             CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Close,
         };
-
-        if (await confirm.ShowAsync() == ContentDialogResult.Primary)
+        var closed = false;
+        confirm.Closed += (_, _) =>
         {
-            await ViewModel.StartOverAsync();
-        }
+            closed = true;
+            _startOverDialog = null;
+        };
+        confirm.PrimaryButtonClick += async (_, args) =>
+        {
+            args.Cancel = true;
+            if (_startOverInProgress)
+            {
+                return;
+            }
+
+            _startOverInProgress = true;
+            confirm.IsPrimaryButtonEnabled = false;
+            try
+            {
+                await ViewModel.StartOverAsync(request with { Confirmed = true });
+            }
+            finally
+            {
+                _startOverInProgress = false;
+            }
+
+            if (!closed)
+            {
+                confirm.Hide();
+            }
+        };
+        _startOverDialog = confirm;
+        await confirm.ShowAsync();
+    }
+
+    private static StackPanel BuildStartOverContent(Model_WorkflowScreenshotDestructiveRequest request)
+    {
+        var panel = new StackPanel { Spacing = 8 };
+        panel.Children.Add(new TextBlock
+        {
+            Text = $"Workflow: {request.WorkflowName}",
+            TextWrapping = TextWrapping.Wrap,
+        });
+        panel.Children.Add(new TextBlock
+        {
+            Text = request.ExpectedFolderPath,
+            TextWrapping = TextWrapping.Wrap,
+            IsTextSelectionEnabled = true,
+        });
+        panel.Children.Add(new TextBlock
+        {
+            Text = "The folder, its raw and annotated screenshots and its manifest are replaced, and the capture restarts at step 1.",
+            TextWrapping = TextWrapping.Wrap,
+        });
+        return panel;
     }
 
     private void OnCloseClick(object sender, RoutedEventArgs e)

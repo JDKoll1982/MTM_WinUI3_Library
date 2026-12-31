@@ -62,18 +62,6 @@ public sealed class Service_WorkflowScreenshotWorkspace
         return Directory.Exists(paths.WorkflowDirectory);
     }
 
-    public void DeleteWorkflow(
-        string repoRoot,
-        string workflowName,
-        string? outputFolderRelativePath = null)
-    {
-        var paths = GetPaths(repoRoot, workflowName, outputFolderRelativePath);
-        if (Directory.Exists(paths.WorkflowDirectory))
-        {
-            Directory.Delete(paths.WorkflowDirectory, recursive: true);
-        }
-    }
-
     public static string NormalizeRelativeOutputPath(string? outputFolderRelativePath)
     {
         var value = (outputFolderRelativePath ?? Model_WorkflowScreenshotSettings.DefaultOutputFolderRelativePath)

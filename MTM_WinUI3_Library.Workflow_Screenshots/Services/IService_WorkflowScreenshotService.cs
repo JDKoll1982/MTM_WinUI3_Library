@@ -39,9 +39,14 @@ public interface IService_WorkflowScreenshotService
     /// <summary>Reloads saved settings and re-registers global hotkeys.</summary>
     void ApplySettings();
 
+    /// <summary>
+    /// Starts a capture session; Start Over of an existing folder needs the confirmed request that
+    /// names the exact workflow and folder the operator saw.
+    /// </summary>
     Task<Model_WorkflowScreenshotSessionStartResult> StartSessionAsync(
         string workflowName,
-        bool startOver = false);
+        bool startOver = false,
+        Model_WorkflowScreenshotDestructiveRequest? confirmation = null);
 
     Task StopSessionAsync();
 
@@ -86,8 +91,20 @@ public interface IService_WorkflowScreenshotService
     /// <summary>Renames a workflow folder and its embedded file names after validation.</summary>
     Task<Model_WorkflowScreenshotManagementResult> RenameWorkflowAsync(string workflowName, string newName);
 
-    /// <summary>Deletes a workflow folder recursively after confirmation and ownership checks.</summary>
+    /// <summary>
+    /// Deletes a workflow folder through the shared staged deletion primitive. The request must be
+    /// the confirmed identity of the workflow name and folder the operator saw; an unconfirmed
+    /// call is refused with ConfirmationRequired and changes nothing.
+    /// </summary>
     Task<Model_WorkflowScreenshotManagementResult> DeleteWorkflowAsync(string workflowName);
+
+    /// <summary>
+    /// Deletes a workflow through the shared staged deletion primitive. The request must be the
+    /// confirmed identity of the workflow name and folder the operator saw.
+    /// </summary>
+    Task<Model_WorkflowScreenshotManagementResult> DeleteWorkflowAsync(
+        string workflowName,
+        Model_WorkflowScreenshotDestructiveRequest? confirmation);
 
     /// <summary>Renames, deletes or reorders one screenshot step and keeps files and references consistent.</summary>
     Task<Model_WorkflowScreenshotManagementResult> EditWorkflowStepsAsync(

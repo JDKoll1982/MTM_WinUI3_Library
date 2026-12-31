@@ -17,6 +17,7 @@ public sealed class Service_WorkflowScreenshotVideoSession
 
     private readonly IService_WorkflowScreenshotVideoEncoder _encoder;
     private readonly TimeProvider _timeProvider;
+    private readonly Service_WorkflowScreenshotWorkflowDeletion _deletion;
     private readonly Service_WorkflowScreenshotWorkspace _workspace = new();
     private readonly Service_WorkflowScreenshotManifestStore _manifestStore = new();
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -37,11 +38,13 @@ public sealed class Service_WorkflowScreenshotVideoSession
 
     public Service_WorkflowScreenshotVideoSession(
         IService_WorkflowScreenshotVideoEncoder encoder,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        Service_WorkflowScreenshotWorkflowDeletion? deletion = null)
     {
         ArgumentNullException.ThrowIfNull(encoder);
         _encoder = encoder;
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _deletion = deletion ?? new Service_WorkflowScreenshotWorkflowDeletion(_timeProvider);
     }
 
     public Enum_WorkflowScreenshotVideoSessionState State
@@ -118,6 +121,8 @@ public sealed class Service_WorkflowScreenshotVideoSession
         string appName = "",
         string? outputFolderRelativePath = null,
         bool startOver = false,
+        Model_WorkflowScreenshotDestructiveRequest? confirmation = null,
+        Func<bool>? isSessionActive = null,
         CancellationToken cancellationToken = default)
     {
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -140,11 +145,37 @@ public sealed class Service_WorkflowScreenshotVideoSession
                 return Model_WorkflowScreenshotVideoArmResult.Rejected(nameError);
             }
 
+            IDisposable outputLease;
+            try
+            {
+                outputLease = await Service_WorkflowScreenshotOutputLock.AcquireAsync(
+                    repoRoot,
+                    outputFolderRelativePath,
+                    cancellationToken: cancellationToken).ConfigureAwait(false);
+            }
+            catch (WorkflowScreenshotOutputLockedException ex)
+            {
+                return Model_WorkflowScreenshotVideoArmResult.Rejected("Busy", ex.Message);
+            }
+
+            using var outputGate = outputLease;
             var paths = _workspace.GetPathsForMode(
                 repoRoot,
                 workflowName,
                 Enum_WorkflowScreenshotCaptureMode.Video,
                 outputFolderRelativePath);
+            var outputRoot = Path.GetDirectoryName(paths.WorkflowDirectory)!;
+            var recovery = _deletion.Recover(outputRoot);
+            if (!recovery.Success)
+            {
+                return Model_WorkflowScreenshotVideoArmResult.Rejected(recovery.ErrorCode, recovery.ErrorMessage) with
+                {
+                    CleanupNotice = recovery.CleanupNotice,
+                    LeftoverPath = recovery.LeftoverPath,
+                };
+            }
+
+            Model_WorkflowScreenshotDeletionStage? stage = null;
             if (Directory.Exists(paths.WorkflowDirectory))
             {
                 if (!startOver)
@@ -153,15 +184,47 @@ public sealed class Service_WorkflowScreenshotVideoSession
                         $"A workflow named \"{workflowName}\" already exists. Choose a different name or use Start Over.");
                 }
 
-                try
-                {
-                    _workspace.DeleteWorkflow(repoRoot, workflowName, outputFolderRelativePath);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                if (isSessionActive?.Invoke() == true)
                 {
                     return Model_WorkflowScreenshotVideoArmResult.Rejected(
-                        $"Could not delete the existing workflow folder: {ex.Message}");
+                        "SessionActive",
+                        "A capture or recording session is active. Stop it before starting over.");
                 }
+
+                var staged = _deletion.Stage(
+                    outputRoot,
+                    Model_WorkflowScreenshotDestructiveRequest.StartOverAction,
+                    workflowName,
+                    confirmation);
+                if (!staged.Success)
+                {
+                    return Model_WorkflowScreenshotVideoArmResult.Rejected(staged.ErrorCode, staged.ErrorMessage);
+                }
+
+                stage = staged.Stage;
+            }
+
+            Model_WorkflowScreenshotVideoArmResult FailPreparation(string errorCode, string message)
+            {
+                if (stage is null)
+                {
+                    TryDeleteFolder(paths.WorkflowDirectory);
+                    return Model_WorkflowScreenshotVideoArmResult.Rejected(errorCode, message);
+                }
+
+                var restored = _deletion.Restore(stage);
+                if (restored.Success)
+                {
+                    return Model_WorkflowScreenshotVideoArmResult.Rejected(errorCode, message);
+                }
+
+                return Model_WorkflowScreenshotVideoArmResult.Rejected(
+                    Model_WorkflowScreenshotDeletionResult.DeleteRecoveryRequiredCode,
+                    $"{message} The previous take could not be restored ({restored.ErrorMessage}).") with
+                {
+                    CleanupNotice = restored.CleanupNotice,
+                    LeftoverPath = restored.LeftoverPath,
+                };
             }
 
             try
@@ -170,7 +233,8 @@ public sealed class Service_WorkflowScreenshotVideoSession
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                return Model_WorkflowScreenshotVideoArmResult.Rejected(
+                return FailPreparation(
+                    Model_WorkflowScreenshotDeletionResult.DeleteFailedCode,
                     $"Could not create the workflow folder: {ex.Message}");
             }
 
@@ -190,9 +254,67 @@ public sealed class Service_WorkflowScreenshotVideoSession
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or WorkflowScreenshotManifestException)
             {
-                TryDeleteFolder(paths.WorkflowDirectory);
-                return Model_WorkflowScreenshotVideoArmResult.Rejected(
+                return FailPreparation(
+                    Model_WorkflowScreenshotDeletionResult.DeleteFailedCode,
                     $"Could not write the workflow manifest: {ex.Message}");
+            }
+
+            try
+            {
+                var written = _manifestStore.Load(paths.ManifestFilePath);
+                if (written is null
+                    || !string.Equals(written.WorkflowName, workflowName, StringComparison.Ordinal)
+                    || written.CaptureMode != Enum_WorkflowScreenshotCaptureMode.Video)
+                {
+                    return FailPreparation(
+                        Model_WorkflowScreenshotDeletionResult.DeleteFailedCode,
+                        "Could not validate the new video take: the manifest does not describe the new video take.");
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or WorkflowScreenshotManifestException)
+            {
+                return FailPreparation(
+                    Model_WorkflowScreenshotDeletionResult.DeleteFailedCode,
+                    $"Could not validate the new video take: {ex.Message}");
+            }
+
+            Model_WorkflowScreenshotDeletionResult? committed = null;
+            if (stage is not null)
+            {
+                committed = _deletion.CommitReplacement(stage);
+                if (!committed.Success)
+                {
+                    var commitMessage = $"Could not commit the new video take: {committed.ErrorMessage}";
+                    if (string.Equals(
+                        committed.ErrorCode,
+                        Model_WorkflowScreenshotDeletionResult.DeleteRecoveryRequiredCode,
+                        StringComparison.Ordinal))
+                    {
+                        return Model_WorkflowScreenshotVideoArmResult.Rejected(
+                            Model_WorkflowScreenshotDeletionResult.DeleteRecoveryRequiredCode,
+                            commitMessage) with
+                        {
+                            CleanupNotice = $"The held previous \"{stage.WorkflowName}\" take is left at \"{stage.HoldingPath}\" for the next management action.",
+                            LeftoverPath = stage.HoldingPath,
+                        };
+                    }
+
+                    var restored = _deletion.Restore(stage);
+                    if (restored.Success)
+                    {
+                        return Model_WorkflowScreenshotVideoArmResult.Rejected(
+                            Model_WorkflowScreenshotDeletionResult.DeleteFailedCode,
+                            $"{commitMessage} The previous take was restored.");
+                    }
+
+                    return Model_WorkflowScreenshotVideoArmResult.Rejected(
+                        Model_WorkflowScreenshotDeletionResult.DeleteRecoveryRequiredCode,
+                        $"{commitMessage} The previous take could not be restored ({restored.ErrorMessage}).") with
+                    {
+                        CleanupNotice = restored.CleanupNotice,
+                        LeftoverPath = restored.LeftoverPath,
+                    };
+                }
             }
 
             lock (_sync)
@@ -204,7 +326,15 @@ public sealed class Service_WorkflowScreenshotVideoSession
                 ResetRecordingStateLocked();
                 _lastFinalizeResult = null;
                 _state = Enum_WorkflowScreenshotVideoSessionState.Armed;
-                return Model_WorkflowScreenshotVideoArmResult.Armed(workflowName, paths, _generation);
+                var armed = Model_WorkflowScreenshotVideoArmResult.Armed(workflowName, paths, _generation);
+                return committed is not null && committed.CleanupNotice.Length > 0
+                    ? armed with
+                    {
+                        ErrorCode = Model_WorkflowScreenshotDeletionResult.CleanupFailedCode,
+                        CleanupNotice = committed.CleanupNotice,
+                        LeftoverPath = committed.LeftoverPath,
+                    }
+                    : armed;
             }
         }
         finally

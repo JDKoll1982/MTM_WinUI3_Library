@@ -76,6 +76,52 @@ public static class Service_WorkflowScreenshotOutputLock
         }
     }
 
+    /// <summary>
+    /// Takes the output-root writer lock without waiting. Returns false when another operation
+    /// already holds the lock in this process or in another process.
+    /// </summary>
+    public static bool TryAcquire(string repoRoot, string? outputFolderRelativePath, out IDisposable? gate)
+    {
+        gate = null;
+        var key = GetOutputRootKey(repoRoot, outputFolderRelativePath);
+        var semaphore = s_gates.GetOrAdd(key, _ => new SemaphoreSlim(1, 1));
+        if (!semaphore.Wait(0))
+        {
+            return false;
+        }
+
+        FileStream? lockStream = null;
+        try
+        {
+            var lockFilePath = GetLockFilePath(repoRoot, outputFolderRelativePath);
+            Directory.CreateDirectory(Path.GetDirectoryName(lockFilePath)!);
+            try
+            {
+                lockStream = new FileStream(
+                    lockFilePath,
+                    FileMode.OpenOrCreate,
+                    FileAccess.ReadWrite,
+                    FileShare.None,
+                    1,
+                    FileOptions.DeleteOnClose);
+            }
+            catch (IOException)
+            {
+                semaphore.Release();
+                return false;
+            }
+
+            gate = new Releaser(semaphore, lockStream);
+            return true;
+        }
+        catch
+        {
+            lockStream?.Dispose();
+            semaphore.Release();
+            return false;
+        }
+    }
+
     private sealed class Releaser : IDisposable
     {
         private readonly SemaphoreSlim _gate;
