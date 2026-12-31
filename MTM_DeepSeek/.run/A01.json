@@ -1,16 +1,27 @@
 {
   "id": "A01",
-  "status": "open",
+  "status": "verified",
   "feature_dir": "",
   "results": {
-    "A01.01": "",
-    "A01.02": "",
-    "A01.03": "",
-    "A01.04": "",
-    "A01.05": ""
+    "A01.01": "Read SpecKit_Setup.md, .specify/memory/constitution.md (v1.0.0, 7 principles), .specify/extensions.yml and .vscode/settings.json. verify-setup.ps1 passed all 34 checks (exit 0). Hooks .github/hooks/speckit.json wire userPromptSubmitted and agentStop to .specify/events.py; no specs/ folder or active feature exists; working tree differs only by relocating the untracked-kit into MTM_DeepSeek/ at the repository root as flow.py requires.",
+    "A01.02": "HEAD is 05bc51ab543065318794136964cea2e00597adff. git diff 5284b5400dbcec44cf884892ec2b8786ee971b6d..HEAD adds 180 files, all under docs/MTM_DeepSeek (the workflow kit only); no project, test or build files changed since the checked revision. Dirty paths after relocation: 180 deleted docs/MTM_DeepSeek/* entries plus untracked MTM_DeepSeek/; no project sources are dirty.",
+    "A01.03": "The slnx lists nine x64 projects: Workflow_Screenshots, .Core, .Cli, .Tests and Factory_Wayfinding, .Core, .Cli, .Tests, .TestHost. dotnet SDK 10.0.405 is the only installed SDK. Active CI is .github/workflows/factory-wayfinding.yml. Kit payload under MTM_DeepSeek/payload (eng/, docs/, .github/) is historical, uncompiled material, not new project paths.",
+    "A01.04": "dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -c Release -p:Platform=x64 succeeded with 0 warnings and 0 errors (exit 0). Workflow_Screenshots.Tests: 136 passed, 0 failed, 0 skipped. Factory_Wayfinding.Tests: 70 passed, 0 failed, 0 skipped. Both test runs exited 0 using --no-build against the Release x64 build.",
+    "A01.05": "Compared all six Workflow_Screenshots_Spec target areas with source: (1) toolbar right-click workflow management not present (no ContextFlyout or RenameWorkflow; only existing DeleteWorkflow); (2) video mode not present (no MediaFoundation/SinkWriter/.mp4/captureMode); (3) auto mode still present (AutoDetectWorkflowsByRepo, AutoDetectStatusMessage, TriggerConfigStore in 3 files); (4) settled-frame capture not present (no consecutive-match logic); (5) popup transparency fix not evidenced (no GetWindowRgn; DWM attributes only in 3 files); (6) semantic interaction log not present (activity SchemaVersion = 1, no AutomationElement or controls.json)."
   },
   "views": {},
-  "evidence_files": [],
-  "verification": "",
-  "reason": ""
+  "evidence_files": [
+    "SpecKit_Setup.md",
+    ".specify/memory/constitution.md",
+    ".specify/extensions.yml",
+    ".vscode/settings.json",
+    "MTM_WinUI3_Library.Workflow_Screenshots.slnx",
+    "Workflow_Screenshots_Spec.md",
+    "Directory.Build.props",
+    ".github/workflows/factory-wayfinding.yml",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotActivityLog.cs"
+  ],
+  "verification": "pwsh -NoProfile -File tools/spec-kit/verify-setup.ps1: 34/34 passed (exit 0). dotnet build slnx -c Release -p:Platform=x64: 0 warnings, 0 errors (exit 0). Workflow_Screenshots.Tests 136 passed; Factory_Wayfinding.Tests 70 passed. SDK 10.0.405; HEAD 05bc51ab; no project source dirty.",
+  "reason": "",
+  "passed_at": "2026-12-30T23:51:28.152230+00:00"
 }

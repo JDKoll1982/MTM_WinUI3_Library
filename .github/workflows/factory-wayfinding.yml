@@ -5,6 +5,7 @@ on:
     paths:
       - 'MTM_WinUI3_Library.Factory_Wayfinding*/**'
       - 'maps/**'
+      - 'eng/wayfinding/**'
       - 'Directory.Build.props'
       - 'MTM_WinUI3_Library.Workflow_Screenshots.slnx'
       - '.github/workflows/factory-wayfinding.yml'
@@ -12,6 +13,7 @@ on:
     paths:
       - 'MTM_WinUI3_Library.Factory_Wayfinding*/**'
       - 'maps/**'
+      - 'eng/wayfinding/**'
       - 'Directory.Build.props'
       - 'MTM_WinUI3_Library.Workflow_Screenshots.slnx'
       - '.github/workflows/factory-wayfinding.yml'
@@ -31,7 +33,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Source tripwire
-        run: python docs/MTM_Wayfinding_Starter/scripts/guard.py .
+        run: python eng/wayfinding/guard.py .
       - name: Factory Wayfinding tests (x64)
         run: dotnet test MTM_WinUI3_Library.Factory_Wayfinding.Tests/MTM_WinUI3_Library.Factory_Wayfinding.Tests.csproj -p:Platform=x64 -c Release --nologo
       - name: Factory WinUI build (x64)

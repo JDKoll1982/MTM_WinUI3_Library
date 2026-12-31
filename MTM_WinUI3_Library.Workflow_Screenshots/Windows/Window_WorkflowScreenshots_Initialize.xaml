@@ -57,7 +57,8 @@
                     <Border Style="{StaticResource Surface}">
                         <StackPanel Spacing="10">
                             <TextBox MinHeight="38" PlaceholderText="e.g. Receiving by receiver"
-                                     IsReadOnly="{x:Bind ViewModel.IsWorkflowNameReadOnly, Mode=OneWay}"
+                                     AutomationProperties.AutomationId="Initialize.WorkflowName"
+                                     AutomationProperties.Name="Workflow name"
                                      Text="{x:Bind ViewModel.WorkflowName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                                 <TextBox.Header>
                                     <TextBlock Style="{StaticResource Label}" Text="Workflow name" />
@@ -67,22 +68,26 @@
                                        AutomationProperties.LiveSetting="Polite"
                                        Text="{x:Bind ViewModel.NameErrorMessage, Mode=OneWay}"
                                        Visibility="{x:Bind ViewModel.NameErrorVisibility, Mode=OneWay}" />
-                            <Border Height="1" Margin="0,4" Background="{ThemeResource CardStrokeColorDefaultBrush}" />
-                            <Grid ColumnSpacing="12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Spacing="4" VerticalAlignment="Center">
-                                    <TextBlock Text="Auto-detect workflow" Style="{StaticResource Label}" />
-                                    <TextBlock Style="{StaticResource Hint}" AutomationProperties.LiveSetting="Polite"
-                                               Text="{x:Bind ViewModel.NamingHint, Mode=OneWay}" />
-                                </StackPanel>
-                                <ToggleSwitch Grid.Column="1" MinWidth="0" VerticalAlignment="Center"
-                                              AutomationProperties.Name="Auto-detect workflow"
-                                              OnContent="On" OffContent="Off"
-                                              IsOn="{x:Bind ViewModel.AutoDetectEnabled, Mode=TwoWay}" />
-                            </Grid>
+                            <TextBlock Style="{StaticResource Hint}" AutomationProperties.LiveSetting="Polite"
+                                       Text="{x:Bind ViewModel.NamingHint, Mode=OneWay}" />
+                            <RadioButtons
+                                AutomationProperties.AutomationId="Initialize.CaptureMode"
+                                AutomationProperties.Name="Capture mode"
+                                Header="Capture mode"
+                                SelectedIndex="{x:Bind ViewModel.SelectedModeIndex, Mode=TwoWay}">
+                                <RadioButton
+                                    AutomationProperties.AutomationId="Initialize.CaptureMode.Screenshots"
+                                    AutomationProperties.Name="Screenshots mode"
+                                    Content="Screenshots" />
+                                <RadioButton
+                                    AutomationProperties.AutomationId="Initialize.CaptureMode.Video"
+                                    AutomationProperties.Name="Video mode"
+                                    Content="Video" />
+                            </RadioButtons>
+                            <TextBlock
+                                AutomationProperties.LiveSetting="Polite"
+                                Style="{StaticResource Hint}"
+                                Text="{x:Bind ViewModel.ModeDescription, Mode=OneWay}" />
                         </StackPanel>
                     </Border>
 
@@ -115,15 +120,6 @@
                         </StackPanel>
                     </Border>
 
-                    <StackPanel Spacing="6" Visibility="{x:Bind ViewModel.BroaderMatchVisibility, Mode=OneWay}">
-                        <TextBlock Style="{StaticResource Hint}" Text="{x:Bind ViewModel.BroaderMatchText, Mode=OneWay}" />
-                        <Button Click="OnUseBroaderMatchClick" Content="Use wildcard match" />
-                    </StackPanel>
-                    <Expander Header="Capture details" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                              Visibility="{x:Bind ViewModel.DetailsVisibility, Mode=OneWay}">
-                        <TextBlock Style="{StaticResource Hint}" Text="{x:Bind ViewModel.CaptureDetails, Mode=OneWay}"
-                                   IsTextSelectionEnabled="True" />
-                    </Expander>
                 </StackPanel>
 
                 <Border Style="{StaticResource Surface}" Visibility="{x:Bind ViewModel.ActiveVisibility, Mode=OneWay}">

@@ -30,11 +30,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     private readonly Service_WorkflowScreenshotUiObserver _uiObserver;
     private readonly Service_WorkflowScreenshotInputHooks _inputHooks = new();
     private readonly Model_WorkflowScreenshotLibraryOptions _options;
-    private readonly Service_WorkflowScreenshotTriggerSignalHistory _triggerSignalHistory = new();
-    private readonly Service_WorkflowScreenshotTriggerConfigStore _triggerConfigStore = new();
-    private readonly Service_WorkflowScreenshotTriggerDetector _triggerDetector;
     private readonly Service_WorkflowScreenshotWindowTracker _windowTracker;
-    private const int ContextSignalPriority = 3;
     private readonly SemaphoreSlim _captureGate = new(1, 1);
     private readonly object _debounceSync = new();
     private readonly HashSet<IntPtr> _pendingAutoCaptureWindows = new();
@@ -52,13 +48,10 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     private bool _initialCapturePending;
     private int _sessionGeneration;
     private bool _rootHandlersAttached;
-    private string? _lastSignaledWindowTitle;
     private Enum_WorkflowScreenshotCaptureOutcome? _lastStepOutcome;
     private bool _hasPendingWorkflowCompletion;
     private string? _pendingWorkflowCompletionStepName;
     private Model_WorkflowScreenshotCaptureResult? _lastSavedCapture;
-    private string? _autoDetectedWorkflowName;
-    private int _autoDetectedSignalPriority;
 
     public Service_WorkflowScreenshots(
         IService_WorkflowScreenshotSettingsStore settingsStore,
@@ -78,7 +71,6 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         _hooks = hooks ?? throw new ArgumentNullException(nameof(hooks));
         _uiObserver = uiObserver ?? throw new ArgumentNullException(nameof(uiObserver));
         _options = options ?? throw new ArgumentNullException(nameof(options));
-        _triggerDetector = new Service_WorkflowScreenshotTriggerDetector(_workspace);
         _windowTracker = new Service_WorkflowScreenshotWindowTracker(_imageDiff);
 
         _settings = _settingsStore.Load();
@@ -99,17 +91,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
 
     public event EventHandler? StateChanged;
 
-    public event EventHandler<Model_WorkflowScreenshotTriggerSignal>? WorkflowTriggerSignal;
-
     public bool IsCapturing => _session.IsActive;
-
-    public bool IsAutoDetectEnabled { get; private set; }
-
-    public string? AutoDetectedWorkflowName => _autoDetectedWorkflowName;
-
-    public bool IsAutoWorkflowActive =>
-        IsAutoDetectEnabled
-        && (_session.IsActive || !string.IsNullOrWhiteSpace(_autoDetectedWorkflowName));
 
     public string? ActiveWorkflowName => _session.WorkflowName;
 
@@ -162,7 +144,6 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             _rootHandlersAttached = true;
         }
 
-        UpdateAutoWorkflowState();
         RaiseStateChanged();
     }
 
@@ -254,7 +235,6 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         _hasPendingWorkflowCompletion = false;
         _pendingWorkflowCompletionStepName = null;
         _initialCapturePending = true;
-        UpdateAutoWorkflowState();
         RaiseStateChanged();
         _ = RunInitialCaptureAsync(generation);
         await Task.CompletedTask;
@@ -273,7 +253,6 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         _session.Stop();
         _windowTracker.Reset();
         _suppressObserver = _initializeWindow is not null;
-        UpdateAutoWorkflowState();
         RaiseStateChanged();
         return Task.CompletedTask;
     }
@@ -298,7 +277,6 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
 
     public async Task NotifyWorkflowStepAsync(string stepName, bool isWorkflowComplete = false)
     {
-        NotifyWorkflowTrigger(Enum_WorkflowScreenshotTriggerKind.HostCall, stepName);
         if (!_session.IsActive)
         {
             return;
@@ -453,33 +431,6 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         return outcome;
     }
 
-    public void NotifyWorkflowTrigger(Enum_WorkflowScreenshotTriggerKind kind, string? value = null)
-    {
-        var signal = new Model_WorkflowScreenshotTriggerSignal(kind, value);
-        _triggerSignalHistory.Record(signal);
-        if (_session.IsActive)
-        {
-            _session.AddActivityEvent(
-                Enum_WorkflowScreenshotActivityCategory.App,
-                "workflowTrigger",
-                configure: activityEvent =>
-                {
-                    activityEvent.Properties = new Dictionary<string, object?>
-                    {
-                        ["kind"] = kind.ToString(),
-                        ["value"] = value,
-                    };
-                });
-        }
-
-        var autoStateChanged = UpdateAutoWorkflowState(signal);
-        RaiseWorkflowTriggerSignal(signal);
-        if (autoStateChanged)
-        {
-            RaiseStateChanged();
-        }
-    }
-
     public void RecordAppLogEvent(
         string severity,
         string message,
@@ -564,9 +515,6 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             _ => value.ToString(),
         };
 
-    public IReadOnlyList<Model_WorkflowScreenshotTriggerSignal> GetRecentWorkflowTriggerSignals() =>
-        _triggerSignalHistory.Snapshot();
-
     public void ApplySettings()
     {
         _settings = _settingsStore.Load();
@@ -577,7 +525,6 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             RegisterHotkeys();
         }
 
-        UpdateAutoWorkflowState();
         RaiseStateChanged();
     }
 
@@ -607,7 +554,6 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         _suppressObserver = true;
         window.Closed += (_, _) =>
         {
-            _lastSignaledWindowTitle = null;
             if (ReferenceEquals(_initializeWindow, window))
             {
                 _initializeWindow = null;
@@ -626,8 +572,6 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
 
         PositionInitializeWindow(window);
         window.Activate();
-        _lastSignaledWindowTitle = null;
-        _ = SignalHostWindowTitle();
     }
 
     public void Dispose()
@@ -929,7 +873,6 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         }
 
         OpenInitializeWindow();
-        NotifyWorkflowTrigger(Enum_WorkflowScreenshotTriggerKind.Hotkey);
     }
 
     private void OnInteractiveActivityDetected()
@@ -965,11 +908,6 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     {
         if (!_session.IsActive)
         {
-            if (_initializeWindow is not null && !SignalHostWindowTitle())
-            {
-                NotifyWorkflowTrigger(Enum_WorkflowScreenshotTriggerKind.UiChange);
-            }
-
             return;
         }
 
@@ -1173,28 +1111,6 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         _hooks.RegisterHotkeys(_settings.CaptureNowHotkey, _settings.ToggleSessionHotkey);
     }
 
-    private bool SignalHostWindowTitle()
-    {
-        if (_initializeWindow is null || _hwnd == IntPtr.Zero)
-        {
-            return false;
-        }
-
-        var title = _windowCapture.GetWindowTitle(_hwnd);
-        if (string.IsNullOrWhiteSpace(title)
-            || string.Equals(title, _lastSignaledWindowTitle, StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        _lastSignaledWindowTitle = title;
-        NotifyWorkflowTrigger(Enum_WorkflowScreenshotTriggerKind.WindowTitle, title);
-        return true;
-    }
-
-    private void RaiseWorkflowTriggerSignal(Model_WorkflowScreenshotTriggerSignal signal) =>
-        WorkflowTriggerSignal?.Invoke(this, signal);
-
     private void OnRootPointerReleased(object sender, PointerRoutedEventArgs e) => OnInteractiveActivityDetected();
 
     private void OnRootKeyUp(object sender, KeyRoutedEventArgs e) => OnInteractiveActivityDetected();
@@ -1239,96 +1155,6 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             // Positioning is best effort; the window still opens at the OS default location.
         }
     }
-
-    private bool UpdateAutoWorkflowState(Model_WorkflowScreenshotTriggerSignal? signal = null)
-    {
-        var previousEnabled = IsAutoDetectEnabled;
-        var previousName = _autoDetectedWorkflowName;
-
-        var resolution = ResolveRepoRoot();
-        var repoRoot = resolution.IsResolved ? resolution.RepoRoot : null;
-        IsAutoDetectEnabled = repoRoot is not null && _settings.IsAutoDetectEnabledForRepo(repoRoot);
-        if (!IsAutoDetectEnabled || repoRoot is null)
-        {
-            ClearAutoDetectedWorkflow();
-            return previousEnabled != IsAutoDetectEnabled
-                || !string.Equals(previousName, _autoDetectedWorkflowName, StringComparison.Ordinal);
-        }
-
-        var load = _triggerConfigStore.Load(repoRoot, _settings.OutputFolderRelativePath);
-        if (!load.Exists || load.Error is not null)
-        {
-            ClearAutoDetectedWorkflow();
-            return previousEnabled != IsAutoDetectEnabled
-                || !string.Equals(previousName, _autoDetectedWorkflowName, StringComparison.Ordinal);
-        }
-
-        if (_autoDetectedWorkflowName is not null
-            && !_triggerDetector.IsConfiguredWorkflowAvailable(
-                repoRoot,
-                load.Config,
-                _autoDetectedWorkflowName,
-                _settings.OutputFolderRelativePath))
-        {
-            ClearAutoDetectedWorkflow();
-        }
-
-        if (signal is null)
-        {
-            if (_autoDetectedWorkflowName is null)
-            {
-                var recent = _triggerDetector.MatchRecent(
-                    repoRoot,
-                    load.Config,
-                    _triggerSignalHistory.Snapshot(),
-                    _settings.OutputFolderRelativePath);
-                if (recent is not null)
-                {
-                    _autoDetectedWorkflowName = recent.WorkflowName;
-                    _autoDetectedSignalPriority = ContextSignalPriority;
-                }
-            }
-        }
-        else
-        {
-            var explanation = _triggerDetector.ExplainMatch(
-                repoRoot,
-                load.Config,
-                signal,
-                _settings.OutputFolderRelativePath);
-            if (explanation.Match is not null)
-            {
-                var priority = GetAutoDetectSignalPriority(signal.Kind);
-                if (_autoDetectedWorkflowName is null || priority >= _autoDetectedSignalPriority)
-                {
-                    _autoDetectedWorkflowName = explanation.Match.WorkflowName;
-                    _autoDetectedSignalPriority = priority;
-                }
-            }
-            else if (signal.Kind == Enum_WorkflowScreenshotTriggerKind.PageNavigation)
-            {
-                ClearAutoDetectedWorkflow();
-            }
-        }
-
-        return previousEnabled != IsAutoDetectEnabled
-            || !string.Equals(previousName, _autoDetectedWorkflowName, StringComparison.Ordinal);
-    }
-
-    private void ClearAutoDetectedWorkflow()
-    {
-        _autoDetectedWorkflowName = null;
-        _autoDetectedSignalPriority = 0;
-    }
-
-    private static int GetAutoDetectSignalPriority(Enum_WorkflowScreenshotTriggerKind kind) => kind switch
-    {
-        Enum_WorkflowScreenshotTriggerKind.WindowTitle
-            or Enum_WorkflowScreenshotTriggerKind.PageNavigation
-            or Enum_WorkflowScreenshotTriggerKind.HostCall => ContextSignalPriority,
-        Enum_WorkflowScreenshotTriggerKind.Hotkey => 2,
-        _ => 1,
-    };
 
     private void RaiseStateChanged()
     {

@@ -17,9 +17,8 @@ public sealed partial class WorkflowScreenshotTitleBarButton : UserControl
     public event EventHandler? Clicked;
 
     /// <summary>
-    /// Attach the workflow screenshot service; the button then opens the initialize window, shows a
-    /// green dot while auto-detect is on and a workflow is triggered or capturing, and a red dot
-    /// while a manual capture session is active.
+    /// Attach the workflow screenshot service; the button then opens the initialize window and
+    /// shows a red dot while a capture session is active.
     /// </summary>
     public IService_WorkflowScreenshotService? Service
     {
@@ -70,38 +69,17 @@ public sealed partial class WorkflowScreenshotTitleBarButton : UserControl
         if (_service is null)
         {
             RecordingDot.Visibility = Visibility.Collapsed;
-            AutoActiveDot.Visibility = Visibility.Collapsed;
             ToolTipService.SetToolTip(CaptureButton, "Workflow screenshots");
             AutomationProperties.SetName(CaptureButton, "Workflow screenshots");
             return;
         }
 
         var capturing = _service.IsCapturing;
-        var autoWorkflowActive = _service.IsAutoWorkflowActive;
-        RecordingDot.Visibility = capturing && !autoWorkflowActive ? Visibility.Visible : Visibility.Collapsed;
-        AutoActiveDot.Visibility = autoWorkflowActive ? Visibility.Visible : Visibility.Collapsed;
+        RecordingDot.Visibility = capturing ? Visibility.Visible : Visibility.Collapsed;
 
         string tooltip;
         string automationName;
-        if (autoWorkflowActive)
-        {
-            var workflowName = capturing
-                ? _service.ActiveWorkflowName
-                : _service.AutoDetectedWorkflowName;
-            if (capturing)
-            {
-                tooltip =
-                    $"Workflow screenshots — auto mode active, capturing \"{workflowName}\" ({_service.ActiveStepCount} step(s)). Click to manage.";
-                automationName = $"Workflow screenshots, auto mode active, capturing {workflowName}";
-            }
-            else
-            {
-                tooltip =
-                    $"Workflow screenshots — auto mode active, workflow \"{workflowName}\" triggered. Click to start a capture session.";
-                automationName = $"Workflow screenshots, auto mode active, workflow {workflowName} triggered";
-            }
-        }
-        else if (capturing)
+        if (capturing)
         {
             tooltip =
                 $"Workflow screenshots — capturing \"{_service.ActiveWorkflowName}\" ({_service.ActiveStepCount} step(s)). Click to manage.";

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using FluentAssertions;
 using MTM_WinUI3_Library.Workflow_Screenshots.Core.Models;
 using MTM_WinUI3_Library.Workflow_Screenshots.Core.Services;
@@ -47,8 +48,6 @@ public sealed class Service_WorkflowScreenshotSettingsStoreTests
             OutputFolderRelativePath = "docs/captures",
             StepNumberPadding = 2,
         };
-        settings.SetAutoDetectForRepo(@"C:\work\repo", true);
-        settings.SetAutoDetectForRepo(@"C:\work\other-repo", false);
 
         store.Save(settings);
         var loaded = store.Load();
@@ -63,27 +62,108 @@ public sealed class Service_WorkflowScreenshotSettingsStoreTests
         loaded.RepoRootOverride.Should().Be(@"C:\work\repo");
         loaded.OutputFolderRelativePath.Should().Be(Path.Combine("docs", "captures"));
         loaded.StepNumberPadding.Should().Be(2);
-        loaded.IsAutoDetectEnabledForRepo(@"C:\work\repo").Should().BeTrue();
-        loaded.IsAutoDetectEnabledForRepo(@"c:\WORK\REPO\").Should().BeTrue();
-        loaded.IsAutoDetectEnabledForRepo(@"C:\work\other-repo").Should().BeFalse();
-        loaded.IsAutoDetectEnabledForRepo(@"C:\work\unconfigured").Should().BeFalse();
     }
 
     [Fact]
-    public void SetAutoDetectForRepo_ShouldKeepIndependentSettingsPerRepo()
+    public void Load_ShouldIgnoreLegacyRepoAutoDetectKey_AndSaveShouldDropIt()
     {
-        var settings = new Model_WorkflowScreenshotSettings();
-        settings.SetAutoDetectForRepo(@"C:\work\repo-a", true);
-        settings.SetAutoDetectForRepo(@"C:\work\repo-b", false);
-        settings.SetAutoDetectForRepo(@"C:\work\repo-a\", true);
+        using var temp = new TempDirectory();
+        var path = temp.Combine("settings.json");
+        File.WriteAllText(path, """
+            {
+              "captureNowHotkey": { "modifiers": "Control, Shift", "key": "F8" },
+              "toggleSessionHotkey": { "modifiers": "Control, Shift", "key": "F11" },
+              "autoCaptureOnUiChange": true,
+              "autoCaptureSettleDelayMs": 900,
+              "autoCaptureMinimumChangePercent": 2.5,
+              "repoRootOverride": "C:\\SyntheticRepo",
+              "outputFolderRelativePath": "docs/Synthetic Captures",
+              "stepNumberPadding": 4,
+              "autoDetectWorkflowsByRepo": { "C:\\SyntheticRepo": true }
+            }
+            """);
+        var store = new Service_WorkflowScreenshotSettingsStore(path);
 
-        settings.IsAutoDetectEnabledForRepo(@"C:\work\repo-a").Should().BeTrue();
-        settings.IsAutoDetectEnabledForRepo(@"C:\work\repo-b").Should().BeFalse();
+        var loaded = store.Load();
 
-        var clone = settings.Clone();
-        clone.SetAutoDetectForRepo(@"C:\work\repo-c", true);
-        settings.IsAutoDetectEnabledForRepo(@"C:\work\repo-c").Should().BeFalse();
-        clone.IsAutoDetectEnabledForRepo(@"C:\work\repo-a").Should().BeTrue();
+        loaded.CaptureNowHotkey.Key.Should().Be(Enum_WorkflowScreenshotHotkeyKey.F8);
+        loaded.ToggleSessionHotkey.Key.Should().Be(Enum_WorkflowScreenshotHotkeyKey.F11);
+        loaded.AutoCaptureSettleDelayMs.Should().Be(900);
+        loaded.AutoCaptureMinimumChangePercent.Should().Be(2.5);
+        loaded.RepoRootOverride.Should().Be(@"C:\SyntheticRepo");
+        loaded.StepNumberPadding.Should().Be(4);
+
+        store.Save(loaded);
+
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        document.RootElement.TryGetProperty("autoDetectWorkflowsByRepo", out _).Should().BeFalse();
+        var reloaded = store.Load();
+        reloaded.CaptureNowHotkey.Key.Should().Be(Enum_WorkflowScreenshotHotkeyKey.F8);
+        reloaded.ToggleSessionHotkey.Key.Should().Be(Enum_WorkflowScreenshotHotkeyKey.F11);
+        reloaded.AutoCaptureSettleDelayMs.Should().Be(900);
+        reloaded.AutoCaptureMinimumChangePercent.Should().Be(2.5);
+    }
+
+    [Fact]
+    public void Load_ShouldDefaultLastCaptureModeToScreenshots_OnFirstRun()
+    {
+        using var temp = new TempDirectory();
+        var store = new Service_WorkflowScreenshotSettingsStore(temp.Combine("settings.json"));
+
+        store.Load().LastCaptureMode.Should().Be(Enum_WorkflowScreenshotCaptureMode.Screenshots);
+    }
+
+    [Fact]
+    public void SaveAndLoad_ShouldPersistLastCaptureModeAcrossRestart()
+    {
+        using var temp = new TempDirectory();
+        var path = temp.Combine("settings.json");
+        var store = new Service_WorkflowScreenshotSettingsStore(path);
+        var settings = store.Load();
+        settings.LastCaptureMode = Enum_WorkflowScreenshotCaptureMode.Video;
+
+        store.Save(settings);
+        var restartedStore = new Service_WorkflowScreenshotSettingsStore(path);
+
+        restartedStore.Load().LastCaptureMode.Should().Be(Enum_WorkflowScreenshotCaptureMode.Video);
+    }
+
+    [Theory]
+    [InlineData("\"hologram\"")]
+    [InlineData("7")]
+    [InlineData("null")]
+    public void Load_ShouldFallbackToScreenshots_WhenStoredModeIsInvalid_AndPreserveOtherSettings(string storedModeJson)
+    {
+        using var temp = new TempDirectory();
+        var path = temp.Combine("settings.json");
+        File.WriteAllText(path, $$"""
+            {
+              "captureNowHotkey": { "modifiers": "Control, Alt", "key": "F8" },
+              "autoCaptureSettleDelayMs": 1500,
+              "autoCaptureMinimumChangePercent": 4.5,
+              "lastCaptureMode": {{storedModeJson}}
+            }
+            """);
+        var store = new Service_WorkflowScreenshotSettingsStore(path);
+
+        var loaded = store.Load();
+
+        loaded.LastCaptureMode.Should().Be(Enum_WorkflowScreenshotCaptureMode.Screenshots);
+        loaded.CaptureNowHotkey.Key.Should().Be(Enum_WorkflowScreenshotHotkeyKey.F8);
+        loaded.AutoCaptureSettleDelayMs.Should().Be(1500);
+        loaded.AutoCaptureMinimumChangePercent.Should().Be(4.5);
+    }
+
+    [Fact]
+    public void Normalize_ShouldClampSettleDelayAtBothBounds_AndKeepSeventyHundredMillisecondDefault()
+    {
+        Model_WorkflowScreenshotSettings.CreateDefault().AutoCaptureSettleDelayMs.Should().Be(700);
+        var low = new Model_WorkflowScreenshotSettings { AutoCaptureSettleDelayMs = 5 };
+        var high = new Model_WorkflowScreenshotSettings { AutoCaptureSettleDelayMs = 99999 };
+        low.Normalize();
+        high.Normalize();
+        low.AutoCaptureSettleDelayMs.Should().Be(100);
+        high.AutoCaptureSettleDelayMs.Should().Be(5000);
     }
 
     [Fact]

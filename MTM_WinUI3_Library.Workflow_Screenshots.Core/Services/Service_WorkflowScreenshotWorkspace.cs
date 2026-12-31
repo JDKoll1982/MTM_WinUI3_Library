@@ -29,7 +29,28 @@ public sealed class Service_WorkflowScreenshotWorkspace
             annotatedDirectory,
             Path.Combine(workflowDirectory, Helper_WorkflowScreenshotName.GetManifestFileName(workflowName)),
             Path.Combine(workflowDirectory, Helper_WorkflowScreenshotName.GetAnnotationSpecFileName(workflowName)),
-            Path.Combine(workflowDirectory, Helper_WorkflowScreenshotName.GetActivityLogFileName(workflowName)));
+            Path.Combine(workflowDirectory, Helper_WorkflowScreenshotName.GetActivityLogFileName(workflowName)))
+        {
+            VideoFilePath = Path.Combine(workflowDirectory, Helper_WorkflowScreenshotName.GetVideoFileName(workflowName)),
+            ControlsFilePath = Path.Combine(workflowDirectory, Helper_WorkflowScreenshotName.GetControlsFileName(workflowName)),
+        };
+    }
+
+    /// <summary>
+    /// Returns the paths for the chosen capture mode. Video workflows have no PNG folders, so
+    /// <see cref="Model_WorkflowScreenshotWorkflowPaths.RawDirectory"/> and
+    /// <see cref="Model_WorkflowScreenshotWorkflowPaths.AnnotatedDirectory"/> stay empty.
+    /// </summary>
+    public Model_WorkflowScreenshotWorkflowPaths GetPathsForMode(
+        string repoRoot,
+        string workflowName,
+        Enum_WorkflowScreenshotCaptureMode captureMode,
+        string? outputFolderRelativePath = null)
+    {
+        var paths = GetPaths(repoRoot, workflowName, outputFolderRelativePath);
+        return captureMode == Enum_WorkflowScreenshotCaptureMode.Video
+            ? paths with { RawDirectory = string.Empty, AnnotatedDirectory = string.Empty }
+            : paths;
     }
 
     public bool WorkflowExists(

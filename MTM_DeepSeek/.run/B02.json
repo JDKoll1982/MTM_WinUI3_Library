@@ -1,0 +1,30 @@
+{
+  "id": "B02",
+  "status": "verified",
+  "feature_dir": "specs/003-manifest-and-modes",
+  "results": {
+    "B02.01": "Traced all callers and deleted Model_WorkflowScreenshotTriggers.cs plus Service_WorkflowScreenshotTriggerConfigStore, TriggerDetector and TriggerSignalHistory and their DI/construction references. IService_WorkflowScreenshotService no longer declares IsAutoDetectEnabled, AutoDetectedWorkflowName, IsAutoWorkflowActive, WorkflowTriggerSignal, NotifyWorkflowTrigger or GetRecentWorkflowTriggerSignals; Service_WorkflowScreenshots removed the matching implementation in one buildable slice. Combined Release x64 build succeeded with 0 warnings and 0 errors.",
+    "B02.02": "Removed AutoDetectWorkflowsByRepo, IsAutoDetectEnabledForRepo, SetAutoDetectForRepo, NormalizeRepoKey and the clone/normalize map code from Model_WorkflowScreenshotSettings; removed the initialize Auto-detect workflow ToggleSwitch, read-only name binding, match explanation/capture-details Expander, Use wildcard match button and AutoDetectStatusMessage from Window/ViewModel; removed legacy map copy in ViewModel_Settings; removed AutoActiveDot and auto-mode tooltip/automation copy from WorkflowScreenshotTitleBarButton. The workflow name TextBox is always editable.",
+    "B02.03": "Kept Helper_WorkflowScreenshotRepoRoot .git resolution, RepoRootOverride, UI observer, input hooks, polling, window tracker, all four capture causes (SessionStart, WorkflowStep, UiChange, Manual), NotifyWorkflowStepAsync, CaptureNowAsync and global hotkeys. Because trigger config store and detector code is deleted, existing workflow-triggers.json files receive zero reads or writes and stay untouched; check-removal.py Source scan passed. Settings migration test confirms legacy autoDetectWorkflowsByRepo key is tolerated, ignored and omitted on Save while custom hotkeys and numeric settings survive.",
+    "B02.04": "Deleted Service_WorkflowScreenshotTriggerDetectionTests.cs and replaced obsolete detector tests with WorkflowScreenshotRemovalTests (negative source scan for removed symbols plus required-symbol presence) and a legacy settings migration test in Service_WorkflowScreenshotSettingsStoreTests. python -B MTM_DeepSeek/tools/check-removal.py . printed 'Source scan passed. Verify legacy settings and no configuration I/O in tests.' (exit 0). Full Screenshots test suite: 122 passed, 0 failed."
+  },
+  "views": {
+    "01-initialize": "Removed the Auto-detect workflow ToggleSwitch, read-only workflow-name state, detected-name match explanation/capture details and Use wildcard match from Window_WorkflowScreenshots_Initialize.xaml and ViewModel_Initialize; name field is always editable. The B03 two-card mode layout from the mockup is not part of B02 and remains for B03.",
+    "02-settings": "Per-user settings view keeps hotkey rows, repo root override, output folder and automatic UI-change settings; the legacy per-repo auto-detect map was removed from ViewModel_Settings.BuildSettingsFromUi and legacy settings files migrate cleanly. The mockup's two-card five-frame explanation belongs to B03 and was not added here.",
+    "03-toolbar-menu": "Removed AutoActiveDot, auto-mode tooltip and automation copy from WorkflowScreenshotTitleBarButton; left-click still opens initialize and a red dot shows while capturing. The Existing workflows / Manage workflows context flyout shown in the mockup is scoped to C07 and is not implemented by B02."
+  },
+  "evidence_files": [
+    "MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotService.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/ViewModels/ViewModel_WorkflowScreenshots_Initialize.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Initialize.xaml",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Controls/WorkflowScreenshotTitleBarButton.xaml.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotSettings.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/WorkflowScreenshotRemovalTests.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSettingsStoreTests.cs",
+    "specs/003-manifest-and-modes/mtm-verification.md"
+  ],
+  "verification": "python -B MTM_DeepSeek/tools/check-removal.py . exit 0 (Source scan passed). dotnet build slnx -c Release -p:Platform=x64: 0 warnings 0 errors. dotnet test Workflow_Screenshots.Tests -c Release -p:Platform=x64: 122 passed, 0 failed.",
+  "reason": "",
+  "passed_at": "2026-12-31T00:04:09.691731+00:00"
+}

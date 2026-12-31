@@ -31,52 +31,11 @@ public sealed class Model_WorkflowScreenshotSettings
 
     public int StepNumberPadding { get; set; } = DefaultStepNumberPadding;
 
-    /// <summary>
-    /// Whether repo-local workflow auto-detection is enabled, keyed by normalized repository root.
-    /// </summary>
-    public Dictionary<string, bool> AutoDetectWorkflowsByRepo { get; set; } =
-        new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>The last capture mode used by a successful session start. First run defaults to Screenshots.</summary>
+    public Enum_WorkflowScreenshotCaptureMode LastCaptureMode { get; set; } =
+        Enum_WorkflowScreenshotCaptureMode.Screenshots;
 
     public static Model_WorkflowScreenshotSettings CreateDefault() => new();
-
-    public bool IsAutoDetectEnabledForRepo(string? repoRoot)
-    {
-        var key = NormalizeRepoKey(repoRoot);
-        return key is not null
-            && AutoDetectWorkflowsByRepo.TryGetValue(key, out var enabled)
-            && enabled;
-    }
-
-    public void SetAutoDetectForRepo(string? repoRoot, bool enabled)
-    {
-        var key = NormalizeRepoKey(repoRoot);
-        if (key is null)
-        {
-            return;
-        }
-
-        AutoDetectWorkflowsByRepo[key] = enabled;
-    }
-
-    public static string? NormalizeRepoKey(string? repoRoot)
-    {
-        if (string.IsNullOrWhiteSpace(repoRoot))
-        {
-            return null;
-        }
-
-        string fullPath;
-        try
-        {
-            fullPath = Path.GetFullPath(repoRoot.Trim());
-        }
-        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
-        {
-            fullPath = repoRoot.Trim();
-        }
-
-        return fullPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-    }
 
     public Model_WorkflowScreenshotSettings Clone() => new()
     {
@@ -88,9 +47,7 @@ public sealed class Model_WorkflowScreenshotSettings
         RepoRootOverride = RepoRootOverride,
         OutputFolderRelativePath = OutputFolderRelativePath,
         StepNumberPadding = StepNumberPadding,
-        AutoDetectWorkflowsByRepo = new Dictionary<string, bool>(
-            AutoDetectWorkflowsByRepo ?? [],
-            StringComparer.OrdinalIgnoreCase),
+        LastCaptureMode = LastCaptureMode,
     };
 
     public void Normalize()
@@ -100,6 +57,10 @@ public sealed class Model_WorkflowScreenshotSettings
         AutoCaptureSettleDelayMs = Math.Clamp(AutoCaptureSettleDelayMs, 100, 5000);
         AutoCaptureMinimumChangePercent = Math.Clamp(AutoCaptureMinimumChangePercent, 0, 100);
         StepNumberPadding = Math.Clamp(StepNumberPadding, 1, 6);
+        if (!Enum.IsDefined(LastCaptureMode))
+        {
+            LastCaptureMode = Enum_WorkflowScreenshotCaptureMode.Screenshots;
+        }
 
         var defaultOutputPath = DefaultOutputFolderRelativePath.Replace('/', Path.DirectorySeparatorChar);
         var outputPath = (OutputFolderRelativePath ?? string.Empty).Trim();
@@ -111,20 +72,5 @@ public sealed class Model_WorkflowScreenshotSettings
 
         OutputFolderRelativePath = outputPath;
         RepoRootOverride = string.IsNullOrWhiteSpace(RepoRootOverride) ? null : RepoRootOverride.Trim();
-
-        var repoMap = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
-        if (AutoDetectWorkflowsByRepo is not null)
-        {
-            foreach (var pair in AutoDetectWorkflowsByRepo)
-            {
-                var key = NormalizeRepoKey(pair.Key);
-                if (key is not null)
-                {
-                    repoMap[key] = pair.Value;
-                }
-            }
-        }
-
-        AutoDetectWorkflowsByRepo = repoMap;
     }
 }

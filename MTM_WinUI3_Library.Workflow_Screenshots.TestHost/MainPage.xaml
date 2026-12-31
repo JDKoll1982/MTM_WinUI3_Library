@@ -1,0 +1,239 @@
+<Page
+    x:Class="MTM_WinUI3_Library.Workflow_Screenshots.TestHost.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:MTM_WinUI3_Library.Workflow_Screenshots.Controls"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+    Unloaded="OnPageUnloaded">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Padding="24,16" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock
+                VerticalAlignment="Center"
+                Style="{StaticResource TitleLargeTextBlockStyle}"
+                Text="Workflow Screenshots" />
+            <controls:WorkflowScreenshotTitleBarButton
+                x:Name="ScreenshotButton"
+                Grid.Column="1"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" Padding="24,0,24,16">
+            <Border
+                Padding="24"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <Grid ColumnSpacing="32" RowSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MinWidth="280" />
+                        <ColumnDefinition Width="*" MinWidth="280" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Spacing="12">
+                        <TextBlock
+                            Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="SYNTHETIC CAPTURE LABORATORY" />
+
+                        <TextBox
+                            x:Name="RackTextBox"
+                            AutomationProperties.AutomationId="TestHost.FictionalRack"
+                            AutomationProperties.Name="Fictional rack"
+                            Header="Fictional rack"
+                            Text="A-12" />
+
+                        <PasswordBox
+                            x:Name="ProtectedField"
+                            AutomationProperties.AutomationId="TestHost.ProtectedField"
+                            AutomationProperties.Name="Protected test field"
+                            Header="Protected test field"
+                            Password="SyntheticSecret" />
+
+                        <ComboBox
+                            x:Name="ModeCombo"
+                            AutomationProperties.AutomationId="TestHost.ModeDropdown"
+                            AutomationProperties.Name="Fictional capture mode"
+                            Header="Fictional capture mode"
+                            SelectedIndex="0">
+                            <ComboBoxItem Content="Screenshots" />
+                            <ComboBoxItem Content="Video" />
+                        </ComboBox>
+
+                        <Grid ColumnSpacing="8" RowSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Button
+                                x:Name="DropdownButton"
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                HorizontalAlignment="Stretch"
+                                AutomationProperties.AutomationId="TestHost.OpenDropdown"
+                                AutomationProperties.Name="Open dropdown"
+                                Click="OnOpenDropdownClick"
+                                Content="Open dropdown" />
+                            <Button
+                                x:Name="FlyoutButton"
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                HorizontalAlignment="Stretch"
+                                AutomationProperties.AutomationId="TestHost.ShowFlyout"
+                                AutomationProperties.Name="Show flyout"
+                                Click="OnShowFlyoutClick"
+                                Content="Show flyout">
+                                <Button.Flyout>
+                                    <Flyout>
+                                        <StackPanel Spacing="8">
+                                            <TextBlock
+                                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                                Text="Synthetic flyout" />
+                                            <TextBlock
+                                                Text="This popup contains only static fictional content." />
+                                        </StackPanel>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                            <Button
+                                x:Name="PreviewButton"
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                HorizontalAlignment="Stretch"
+                                AutomationProperties.AutomationId="TestHost.OpenPreview"
+                                AutomationProperties.Name="Open preview"
+                                Click="OnOpenPreviewClick"
+                                Content="Open preview" />
+                            <Button
+                                x:Name="ManualStepButton"
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                HorizontalAlignment="Stretch"
+                                AutomationProperties.AutomationId="TestHost.ReportManualStep"
+                                AutomationProperties.Name="Report manual step"
+                                Click="OnManualStepClick"
+                                Content="Report manual step" />
+                            <Button
+                                x:Name="FinalStepButton"
+                                Grid.Row="2"
+                                Grid.Column="0"
+                                HorizontalAlignment="Stretch"
+                                AutomationProperties.AutomationId="TestHost.ReportFinalStep"
+                                AutomationProperties.Name="Report final step"
+                                Click="OnFinalStepClick"
+                                Content="Report final step" />
+                            <Button
+                                x:Name="SimulateFailureButton"
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                HorizontalAlignment="Stretch"
+                                AutomationProperties.AutomationId="TestHost.SimulateWriteFailure"
+                                AutomationProperties.Name="Simulate a write failure"
+                                Click="OnSimulateFailureClick"
+                                Content="Simulate a write failure" />
+                        </Grid>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Spacing="12">
+                        <TextBlock
+                            Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="SESSION OBSERVATIONS" />
+
+                        <Border
+                            Padding="12"
+                            Background="{ThemeResource LayerFillColorDefaultBrush}"
+                            CornerRadius="6">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Primary window" />
+                                <TextBlock
+                                    x:Name="PrimaryStatusText"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="Active" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border
+                            Padding="12"
+                            Background="{ThemeResource LayerFillColorDefaultBrush}"
+                            CornerRadius="6">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Secondary preview" />
+                                <TextBlock
+                                    x:Name="PreviewStatusText"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="Closed" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border
+                            Padding="12"
+                            Background="{ThemeResource LayerFillColorDefaultBrush}"
+                            CornerRadius="6">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Capture destination" />
+                                <TextBlock
+                                    x:Name="DestinationStatusText"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="Temporary test directory" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border
+                            Padding="12"
+                            Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
+                            CornerRadius="6">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Private-field check" />
+                                <TextBlock
+                                    x:Name="PrivateFieldStatusText"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="No value displayed" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock
+                            x:Name="SessionStatusText"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="Idle - open the workflow screenshot button to start a session." />
+
+                        <InfoBar
+                            x:Name="StatusInfoBar"
+                            AutomationProperties.AutomationId="TestHost.StatusInfoBar"
+                            IsClosable="False"
+                            IsOpen="False"
+                            Severity="Informational" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </ScrollViewer>
+
+        <Grid Grid.Row="2" Padding="24,8,24,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="MTM / 08 · TEST · HOST" />
+            <TextBlock
+                Grid.Column="1"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="Concept / Synthetic data only" />
+        </Grid>
+    </Grid>
+</Page>

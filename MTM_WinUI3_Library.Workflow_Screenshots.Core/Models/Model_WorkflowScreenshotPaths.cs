@@ -7,7 +7,14 @@ public sealed record Model_WorkflowScreenshotWorkflowPaths(
     string AnnotatedDirectory,
     string ManifestFilePath,
     string AnnotationSpecFilePath,
-    string ActivityLogFilePath);
+    string ActivityLogFilePath)
+{
+    /// <summary>Root-level silent MP4 for a video workflow; empty when no video path is applicable.</summary>
+    public string VideoFilePath { get; init; } = string.Empty;
+
+    /// <summary>Root-level semantic interaction log control descriptor companion.</summary>
+    public string ControlsFilePath { get; init; } = string.Empty;
+}
 
 public sealed record Model_WorkflowScreenshotRepoRootResolution(
     string? RepoRoot,

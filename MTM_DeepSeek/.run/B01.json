@@ -1,0 +1,24 @@
+{
+  "id": "B01",
+  "status": "verified",
+  "feature_dir": "specs/003-manifest-and-modes",
+  "results": {
+    "B01.01": "Model_WorkflowScreenshotManifest now has SchemaVersion default 2 (CurrentSchemaVersion), CaptureMode defaulting to Enum_WorkflowScreenshotCaptureMode.Screenshots, optional Notes and optional Video (Model_WorkflowScreenshotVideoMetadata). Helper_WorkflowScreenshotName adds GetVideoFileName ({name}.mp4) and GetControlsFileName ({name}.controls.json); WorkflowPaths exposes VideoFilePath/ControlsFilePath while existing screenshot manifest/raw/annotated/activity names are unchanged (asserted).",
+    "B01.02": "Service_WorkflowScreenshotManifestStore.Load reads a schemaVersion 1 fixture without captureMode as Screenshots, retaining v1 steps, completion timestamps, activity file name and trigger; the v1 file bytes are unchanged after Load. Save upgrades it to schemaVersion 2 with captureMode screenshots and preserved steps. Load/Save throw WorkflowScreenshotManifestException for schemaVersion 3 with message 'Unsupported manifest schemaVersion 3. Supported versions are 1 and 2.'",
+    "B01.03": "Tests assert exact camelCase JSON names (schemaVersion, captureMode 'screenshots'/'video', notes, video.fileName/startedAtUtc/endedAtUtc/width/height/frameRate/durationMs), UTC zero offsets, durationMs numeric units, steps:[] for video, and Workspace.GetPathsForMode(Video) returns empty RawDirectory/AnnotatedDirectory with VideoFilePath at workflow root while screenshot paths stay intact. Video manifests with steps, screenshot manifests with video metadata, and invalid video metadata (blank file, non-positive size/frame rate, negative duration, end before start) are rejected.",
+    "B01.04": "Load never writes the file: the v1 fixture remains byte-identical after Load and only becomes schemaVersion 2 when Save is explicitly called; round-trip of the upgraded manifest preserves steps and notes. Unsupported future schemaVersion diagnostics are covered for both Load and Save. Focused Service_WorkflowScreenshotManifestTests 6/6 passed; full Screenshots suite 146/146 passed."
+  },
+  "views": {},
+  "evidence_files": [
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotManifest.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotPaths.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Helpers/Helper_WorkflowScreenshotName.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotManifestStore.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkspace.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotManifestTests.cs",
+    "specs/003-manifest-and-modes/mtm-verification.md"
+  ],
+  "verification": "dotnet test --filter Service_WorkflowScreenshotManifestTests: 6 passed 0 failed. Full dotnet test Workflow_Screenshots.Tests -c Release -p:Platform=x64: 146 passed 0 failed. Build of Core/Cli/Tests succeeded with 0 errors.",
+  "reason": "",
+  "passed_at": "2026-12-31T00:01:16.777095+00:00"
+}

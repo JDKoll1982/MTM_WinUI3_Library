@@ -101,9 +101,13 @@
                 <StackPanel Spacing="12">
                     <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Automatic capture" />
                     <ToggleSwitch
+                        AutomationProperties.AutomationId="Settings.AutoCaptureOnUiChange"
+                        AutomationProperties.Name="Capture on UI changes"
                         Header="Capture automatically when the screen changes during a workflow"
                         IsOn="{x:Bind ViewModel.AutoCaptureOnUiChange, Mode=TwoWay}" />
                     <NumberBox
+                        AutomationProperties.AutomationId="Settings.AutoCaptureSettleDelayMs"
+                        AutomationProperties.Name="Settle delay in milliseconds"
                         Header="Settle delay before automatic capture (milliseconds)"
                         LargeChange="100"
                         Maximum="5000"
@@ -112,6 +116,8 @@
                         SpinButtonPlacementMode="Compact"
                         Value="{x:Bind ViewModel.AutoCaptureSettleDelayMs, Mode=TwoWay}" />
                     <NumberBox
+                        AutomationProperties.AutomationId="Settings.AutoCaptureMinimumChangePercent"
+                        AutomationProperties.Name="Minimum change percentage"
                         Header="Minimum screen change to trigger a capture (percent)"
                         LargeChange="1"
                         Maximum="100"
@@ -122,7 +128,7 @@
                     <TextBlock
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="Workflow steps reported by the host application are always captured. This threshold only filters incidental screen changes."
+                        Text="After a screen change, automatic capture waits the settle delay and repeats until five consecutive frames match (bounded by 10 seconds or 20 captures); only the settled frame is saved. Workflow steps and Capture Now remain immediate. Minimum screen change filters incidental UI updates."
                         TextWrapping="Wrap" />
                 </StackPanel>
             </Border>

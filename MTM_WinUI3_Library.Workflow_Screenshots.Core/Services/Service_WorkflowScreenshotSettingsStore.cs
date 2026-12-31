@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using MTM_WinUI3_Library.Workflow_Screenshots.Core.Models;
 using MTM_WinUI3_Library.Workflow_Screenshots.Core.Serialization;
 
@@ -39,9 +40,24 @@ public sealed class Service_WorkflowScreenshotSettingsStore : IService_WorkflowS
                 if (File.Exists(SettingsFilePath))
                 {
                     var json = File.ReadAllText(SettingsFilePath);
-                    var loaded = JsonSerializer.Deserialize<Model_WorkflowScreenshotSettings>(
-                        json,
-                        WorkflowScreenshotJson.Options);
+                    var node = JsonNode.Parse(json);
+                    if (node is JsonObject settingsObject)
+                    {
+                        if (settingsObject.TryGetPropertyValue("lastCaptureMode", out var modeNode))
+                        {
+                            var validMode = modeNode is JsonValue modeValue
+                                && modeValue.TryGetValue<string>(out var modeText)
+                                && Enum.TryParse<Enum_WorkflowScreenshotCaptureMode>(modeText, ignoreCase: true, out var parsedMode)
+                                && Enum.IsDefined(parsedMode);
+                            if (!validMode)
+                            {
+                                // Invalid stored mode falls back to Screenshots without discarding other settings.
+                                settingsObject["lastCaptureMode"] = "screenshots";
+                            }
+                        }
+                    }
+
+                    var loaded = node?.Deserialize<Model_WorkflowScreenshotSettings>(WorkflowScreenshotJson.Options);
                     if (loaded is not null)
                     {
                         loaded.Normalize();

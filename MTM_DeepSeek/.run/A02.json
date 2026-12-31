@@ -1,0 +1,29 @@
+{
+  "id": "A02",
+  "status": "verified",
+  "feature_dir": "specs/001-repo-maintenance",
+  "results": {
+    "A02.01": "Previewed python -B MTM_DeepSeek/tools/stage.py . which reported 16 new additive files; --check-patches reported all six patches Ready (02-07). Existing .github contained only agents/, hooks/, prompts/, skills/, workflows/factory-wayfinding.yml, so no target instruction, skill or workflow file conflicted with the payload.",
+    "A02.02": "Ran stage.py . --apply: added all 16 payload files (3 instructions, 7 maintenance skills, workflow-screenshots.yml, 2 docs READMEs, eng/check-layout.py, eng/verify-libraries.ps1, eng/wayfinding/guard.py); re-running preview reports 0 new files. Existing .github/skills casing already matches the payload, root slnx still lists nine projects, and .specify, generated speckit-* wrappers, agents, prompts and VS Code settings are untouched.",
+    "A02.03": "git apply --check accepted 06-host-skills.patch and 07-wayfinding-tool-paths.patch (exit 0 each); both applied cleanly and reverse-checks pass. Both mtm-library-attach and mtm-library-verify skills now describe the installed API with no workflow-triggers.json, NotifyWorkflowTrigger, Auto-detect or MTM_Wayfinding_Starter recommendation remaining; patch 07 points four Wayfinding skills at docs/factory-wayfinding/README.md and eng/wayfinding/guard.py.",
+    "A02.04": "eng/wayfinding/guard.py exists and python -B eng/wayfinding/guard.py . printed 'Source tripwire passed' (exit 0). .github/workflows/factory-wayfinding.yml now watches eng/wayfinding/** and runs eng/wayfinding/guard.py; python -B eng/check-layout.py . printed 'Layout checks passed' (exit 0) with no migration adjustments required."
+  },
+  "views": {},
+  "evidence_files": [
+    ".github/instructions/library-maintenance.instructions.md",
+    ".github/instructions/factory-wayfinding.instructions.md",
+    ".github/instructions/workflow-screenshots.instructions.md",
+    ".github/skills/mtm-library-attach/SKILL.md",
+    ".github/skills/mtm-library-verify/SKILL.md",
+    ".github/workflows/workflow-screenshots.yml",
+    "docs/factory-wayfinding/README.md",
+    "docs/workflow-screenshots/README.md",
+    "eng/check-layout.py",
+    "eng/verify-libraries.ps1",
+    "eng/wayfinding/guard.py",
+    "specs/001-repo-maintenance/spec.md"
+  ],
+  "verification": "stage.py preview 16 new -> --apply 16 added -> preview 0 new. git apply check/apply/reverse 06 and 07 exit 0. python -B eng/check-layout.py . exit 0; python -B eng/wayfinding/guard.py . exit 0; verify-setup 34/34; dotnet build slnx Release x64 0 warnings 0 errors.",
+  "reason": "",
+  "passed_at": "2026-12-30T23:52:42.703030+00:00"
+}

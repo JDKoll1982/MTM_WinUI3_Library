@@ -21,7 +21,7 @@ Read the current library sources and docs first:
   `Infrastructure/ServiceCollectionExtensions.cs`, `Services/IService_WorkflowScreenshotService.cs`,
   `Controls/WorkflowScreenshotTitleBarButton.xaml`, `Views/View_WorkflowScreenshots_Settings.xaml.cs`,
   `docs/annotation-spec.md` when annotation work is in scope, and the host companion skill.
-- Factory Wayfinding: `docs/MTM_Wayfinding_Starter/docs/Host.md` (or the migrated guide directory),
+- Factory Wayfinding: `docs/factory-wayfinding/README.md` (or the migrated guide directory),
   `MTM_WinUI3_Library.Factory_Wayfinding.csproj`, `ServiceCollectionExtensions.cs`, the Core/CLI
   projects and the relevant `mtm-wayfinding-*` skills.
 
@@ -46,22 +46,17 @@ packaging. Every answer must be recorded in the final report. Ask at least:
    the host has a settings shell. Ask for any keyboard shortcut/automation expectations.
 4. **Initializer lifecycle:** which window instance receives the trigger, when window content and
    `DispatcherQueue` exist, and whether the host creates windows per session or reuses one window.
-5. **Workflow Screenshots specifics:** application name for the manifest; whether to wire
-   `NotifyWorkflowStepAsync` / `NotifyWorkflowTrigger` and which host events/pages call them; whether
-   to create `workflow-triggers.json` and which repo root/output folder it should use; whether to add
-   the settings page; whether hotkey defaults are acceptable or need host settings.
+5. Confirm static app name, explicit workflow steps, output path, settings route and hotkeys.
+   Detect the installed API revision. Do not introduce repo-based workflow selection.
 6. **Factory Wayfinding specifics:** which local `maps/<site>/` folder and site name the host uses;
    whether to ship the synthetic demo map or an approved host map; read-only distribution path and
    separate writable draft path for an editor host; whether the host expects any future GPS, BLE,
    QR or camera features (which affects manifest capabilities and future providers); and whether the
    host minimum OS can be `10.0.19041.0` for the WinUI project. If the host is below 19041, ask
    before raising it; otherwise attach Core only or stop and report the incompatibility.
-7. **Factory Wayfinding UI status:** explicitly tell the user that the current preview implements
-   Core, CLI and DI registration only; `FactoryMapControl`, `FactoryWayfindingPage`,
-   `FactoryMapEditorPage`, GPS/BLE/manual providers and sensor integration are not yet implemented.
-   Ask where those entry points should eventually be placed and record the requested placement as a
-   host integration note/TODO. Never paste references to controls, pages, providers or manifest
-   capabilities that do not exist yet.
+7. **Factory Wayfinding UI status**. The read-only FactoryWayfindingPage and FactoryMapControl
+   exist. Confirm the entry point when unspecified. Check provider and editor availability at the
+   installed revision. A test-host simulation does not establish production sensor support.
 8. **Verification and scope:** whether build/tests may run, whether a host launch check is allowed
    (packaged and/or unpackaged), which existing tests or map fixtures to use, and whether only a
    plan/report is wanted instead of edits.
@@ -109,12 +104,9 @@ in a companion skill or explicitly reported host notes, never in the shared libr
    (`ActivatorUtilities.CreateInstance<View_WorkflowScreenshots_Settings>(serviceProvider)` or the
    host's DI navigation factory). Add the settings route/tile/header mapping at the answered
    location; do not construct the page with `new` because it requires its ViewModel.
-6. Wire optional host signals only when answered: call
-   `NotifyWorkflowStepAsync("<step>", isWorkflowComplete: false)` at real step boundaries and pass
-   `true` on the final step; call
-   `NotifyWorkflowTrigger(Enum_WorkflowScreenshotTriggerKind.PageNavigation, "<Page>")` or another
-   supported trigger kind at the host event. If creating `workflow-triggers.json`, place it at the
-   answered repo root/output location without real screenshots or private data.
+6. Await NotifyWorkflowStepAsync for explicit host milestones. Mark only a verified final result
+   complete. For the v2 rollout migrate callers off workflow-detection signals and keep the existing
+   toolbar attachment. The control owns its menu. Check which features exist before offering video.
 7. Confirm repo-root/output behavior: `.git` walk-up, settings override, or
    `MTM_WORKFLOW_SCREENSHOTS_REPO_ROOT`; default output is `docs/Tutorial Screenshots`; hotkeys
    default to `Ctrl+Shift+F9` (capture now) and `Ctrl+Shift+F10` (start/stop). Report conflicts and
@@ -137,21 +129,12 @@ in a companion skill or explicitly reported host notes, never in the shared libr
    or `factory-map validate`; use the synthetic `maps/demo` fixture unless an approved local map is
    explicitly supplied. Keep a separate writable, access-controlled draft folder for an editor
    host; never write into the read-only distribution path.
-4. Register the validated snapshot in the composition root:
-   ```csharp
-   using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "maps", "demo", "map.json"));
-   FactoryMap demo = FactoryMap.ReadDemo(stream);
-   services.AddFactoryWayfinding(demo);
-   ```
-   The current extension registers one read-only `FactoryMap` plus `IAssetSearchService` and
-   `IRouteService` only. Production loading belongs on a worker with validation before publishing
-   the immutable snapshot. Do not register employee/window state as a singleton.
-5. Do not add a wayfinding page, map control, editor, provider or manifest capability that the
-   installed library does not implement. If the user selected a future UI entry point, record it
-   in the host integration note/TODO along with the requested location and leave host compilation
-   clean. If a later library revision actually provides the controls, read its current API/docs and
-   verify `DispatcherQueue`/`XamlRoot`-bound window-scoped creation, provider start/stop before
-   scope disposal, and no cross-window position leakage.
+4. For a file-backed host register services.AddFactoryWayfinding(o => o.MapFilePath = absoluteMapPath).
+   Resolve FactoryWayfindingPage per window via DI and use its ViewModel. Connect StartPointRequested
+   to a real check-in flow and await SetPositionAsync for the result. Unsubscribe on teardown.
+   Use the validated-map overload when resolving Core search and routing directly. Confirm plan path.
+5. Confirm keyboard search, route prompts, back navigation, floor rendering and two-window isolation.
+   Keep GPS, BLE, QR and editor out of release claims until implemented and exercised.
 6. For a packaged host, only after the related feature exists and the user confirms it will be
    used, merge supported `DeviceCapability` entries (`bluetooth`, and `location` only when GNSS is
    enabled) after ordinary capabilities in `Package.appxmanifest`, without duplicates. Add no
@@ -168,3 +151,7 @@ Return: questions and answers, changed paths, library revision and package versi
 with outcomes, any failing cases, Windows-only or preview gaps, preserved host customizations, and
 the next incomplete task. Never mark a hardware or packaged test as passed based on mocks or a
 build alone.
+
+## Screenshot evidence
+
+Inspect the installed capture service and timeline policy. Verify a synthetic session, popup, stop and review. Do not copy activity, raw images or host messages into a report. Require evidence for each claim.

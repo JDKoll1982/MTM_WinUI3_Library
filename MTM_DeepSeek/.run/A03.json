@@ -1,0 +1,29 @@
+{
+  "id": "A03",
+  "status": "verified",
+  "feature_dir": "specs/002-capture-lab",
+  "results": {
+    "A03.01": "Created MTM_WinUI3_Library.Workflow_Screenshots.TestHost as a separate WinExe x64 project (net10.0-windows10.0.22621.0, min 17763) and registered it in MTM_WinUI3_Library.Workflow_Screenshots.slnx with Platform=x64. The solution still lists all nine original projects, and eng/check-layout.py . passes.",
+    "A03.02": "MainPage.xaml mounts the real WorkflowScreenshotTitleBarButton and provides a main window layout, secondary preview Window, ComboBox dropdown and attached Flyout popup, fictional rack TextBox, protected PasswordBox (never read or displayed), Report manual step and Report final step buttons, and a Simulate a write failure switch. TestHostFixture routes every write to a unique %TEMP%\\MTM_WinUI3_Library\\Workflow_Screenshots_TestHost\\{guid}\\captures root, and TestHostSettingsStore injects that root into AddWorkflowScreenshots.",
+    "A03.03": "Applied the reference gitignore fragment selectively to root .gitignore: /docs/Tutorial Screenshots/, /scratch/, __pycache__/ and *.pyc (artifacts/ was already present). git check-ignore matched docs/Tutorial Screenshots/Fictional Rack/Fictional Rack-001.png, scratch/synthetic.png and tools/__pycache__/x.pyc; no tracked user files were removed.",
+    "A03.04": "dotnet build of the TestHost in Release x64 succeeded with 0 warnings and 0 errors; launching the built exe kept the process alive for 6 seconds and produced no startup-error.log. Added TestTimeProvider.Advance plus TestFrameSource and TestMediaSink fixtures beside the existing TempDirectory; TestLabFixturesTests covers all four (4 new tests, 140/140 Screenshots tests pass). Reproducible launch instructions and temporary-root behaviour are documented in docs/workflow-screenshots/README.md."
+  },
+  "views": {
+    "08-test-host": "Constructed TestHost MainPage per the 08 guide: title-bar button in Auto header, responsive two-column card with synthetic rack field, protected field, dropdown/flyout/preview/manual-step/final-step/failure controls and Session observations pane using theme resources and stable AutomationIds. Built and launched (process alive 6s, no startup-error.log). Differences: host chrome/theme resources instead of illustrated navy title bar; full interactive click-through at 100-200% scale and high contrast remains a manual Windows check."
+  },
+  "evidence_files": [
+    "MTM_WinUI3_Library.Workflow_Screenshots.TestHost/MTM_WinUI3_Library.Workflow_Screenshots.TestHost.csproj",
+    "MTM_WinUI3_Library.Workflow_Screenshots.TestHost/MainPage.xaml",
+    "MTM_WinUI3_Library.Workflow_Screenshots.TestHost/MainPage.xaml.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.TestHost/TestHostFixture.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.slnx",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/TestSupport/TestLabFixtures.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/TestLabFixturesTests.cs",
+    "docs/workflow-screenshots/README.md",
+    ".gitignore",
+    "specs/002-capture-lab/mtm-verification.md"
+  ],
+  "verification": "TestHost Release x64 build: 0 warnings, 0 errors (exit 0); launched exe alive_after_6s=True, no startup-error.log. dotnet test Workflow_Screenshots.Tests: 140 passed, 0 failed. eng/check-layout.py . exit 0. git check-ignore matched 3 fictional output paths.",
+  "reason": "",
+  "passed_at": "2026-12-30T23:59:05.294001+00:00"
+}

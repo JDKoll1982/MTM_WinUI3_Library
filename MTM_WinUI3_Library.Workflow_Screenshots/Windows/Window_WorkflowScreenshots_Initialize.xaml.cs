@@ -86,11 +86,6 @@ public sealed partial class Window_WorkflowScreenshots_Initialize : Window
         ViewModel.OpenPreviousRun();
     }
 
-    private void OnUseBroaderMatchClick(object sender, RoutedEventArgs e)
-    {
-        ViewModel.UseBroaderMatch();
-    }
-
     private async void OnStartOverClick(object sender, RoutedEventArgs e)
     {
         var name = ViewModel.GetStartOverTargetName();

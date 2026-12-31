@@ -1,0 +1,21 @@
+{
+  "id": "R04",
+  "status": "verified",
+  "feature_dir": "specs/001-repo-maintenance",
+  "results": {
+    "R04.01": "Applied 05-wayfinding-link-fixture.patch (git apply --check exit 0, apply exit 0). Before deleting the duplicate, SHA-256 of maps/demo/map.json and Tests/demo.json both equalled CA02500E9E44F20BF9445D2DB80BB894712EDB96C3E1DDB3BC425443A5E81F3B. A clean Tests build emitted bin/x64/Release/net10.0/demo.json with that same hash. After git grep confirmed only TestSupport.DemoJsonPath reads the output name, Tests/demo.json was deleted and 70/70 Wayfinding tests still pass.",
+    "R04.02": "Reviewed patch 05: it replaces <None Update=\"demo.json\"> with <None Include=\"..\\maps\\demo\\map.json\" Link=\"demo.json\" CopyToOutputDirectory=\"PreserveNewest\" />, preserving the demo.json output filename required by TestSupport. TestHost already links the canonical file as <Content Include=\"..\\maps\\demo\\map.json\" Link=\"maps\\demo\\map.json\" ...>; both consuming projects now resolve the single fixture maps/demo/map.json.",
+    "R04.03": "Clean Release x64 test build loaded demo map and floor with 70/70 tests passing. In a disposable detached git worktree I applied patch 05, removed Tests/demo.json and mutated maps/demo/map.json ('Training plant' to 'Training plant MUTATED'); after building, both Tests bin demo.json and TestHost bin maps/demo/map.json contained MUTATED. The worktree was removed and the real maps/demo/map.json contains no MUTATED marker."
+  },
+  "views": {},
+  "evidence_files": [
+    "maps/demo/map.json",
+    "MTM_WinUI3_Library.Factory_Wayfinding.Tests/MTM_WinUI3_Library.Factory_Wayfinding.Tests.csproj",
+    "MTM_WinUI3_Library.Factory_Wayfinding.TestHost/MTM_WinUI3_Library.Factory_Wayfinding.TestHost.csproj",
+    "MTM_WinUI3_Library.Factory_Wayfinding.Tests/TestSupport.cs",
+    "specs/001-repo-maintenance/mtm-verification.md"
+  ],
+  "verification": "dotnet test MTM_WinUI3_Library.Factory_Wayfinding.Tests -c Release -p:Platform=x64: 70 passed 0 failed. eng/check-layout.py . exit 0. Disposable worktree mutation: tests_demo_found=True tests_has_MUTATED=True testhost_map_found=True testhost_has_MUTATED=True; cleanup_done=True; real fixture MUTATED=False.",
+  "reason": "",
+  "passed_at": "2026-12-30T23:56:10.639989+00:00"
+}

@@ -43,6 +43,8 @@ internal sealed class TestTimeProvider : TimeProvider
     public DateTimeOffset UtcNow { get; set; } = new(2026, 12, 29, 12, 0, 0, TimeSpan.Zero);
 
     public override DateTimeOffset GetUtcNow() => UtcNow;
+
+    public void Advance(TimeSpan delta) => UtcNow = UtcNow.Add(delta);
 }
 
 internal static class TestImages

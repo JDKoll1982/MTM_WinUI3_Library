@@ -11,9 +11,22 @@ public enum Enum_WorkflowScreenshotCaptureTrigger
     Manual,
 }
 
+[JsonConverter(typeof(JsonStringEnumConverter<Enum_WorkflowScreenshotCaptureMode>))]
+public enum Enum_WorkflowScreenshotCaptureMode
+{
+    [JsonStringEnumMemberName("screenshots")]
+    Screenshots,
+
+    [JsonStringEnumMemberName("video")]
+    Video,
+}
+
 public sealed class Model_WorkflowScreenshotManifest
 {
-    public int SchemaVersion { get; set; } = 1;
+    public const int LegacySchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
+
+    public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 
     public string WorkflowName { get; set; } = string.Empty;
 
@@ -34,7 +47,31 @@ public sealed class Model_WorkflowScreenshotManifest
 
     public string? ActivityFileName { get; set; }
 
+    public Enum_WorkflowScreenshotCaptureMode CaptureMode { get; set; } =
+        Enum_WorkflowScreenshotCaptureMode.Screenshots;
+
+    public string? Notes { get; set; }
+
+    public Model_WorkflowScreenshotVideoMetadata? Video { get; set; }
+
     public List<Model_WorkflowScreenshotStep> Steps { get; set; } = [];
+}
+
+public sealed class Model_WorkflowScreenshotVideoMetadata
+{
+    public string FileName { get; set; } = string.Empty;
+
+    public DateTimeOffset StartedAtUtc { get; set; }
+
+    public DateTimeOffset? EndedAtUtc { get; set; }
+
+    public int Width { get; set; }
+
+    public int Height { get; set; }
+
+    public double FrameRate { get; set; } = 30;
+
+    public long DurationMs { get; set; }
 }
 
 public sealed class Model_WorkflowScreenshotStep

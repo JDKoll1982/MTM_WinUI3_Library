@@ -15,7 +15,7 @@ Read the current library host-integration docs first:
   `IService_WorkflowScreenshotService.cs`, `WorkflowScreenshotTitleBarButton.xaml(.cs)`,
   `View_WorkflowScreenshots_Settings`, and `docs/annotation-spec.md` if screenshot output is in
   scope.
-- Factory Wayfinding: `docs/MTM_Wayfinding_Starter/docs/Host.md` (or migrated guide directory),
+- Factory Wayfinding: `docs/factory-wayfinding/README.md` (or migrated guide directory),
   `ServiceCollectionExtensions.cs`, the WinUI and Core project files, and the relevant
   `mtm-wayfinding-*` skills.
 
@@ -35,8 +35,8 @@ Ask with `ask_user` and do not assume placement or packaging. Ask at least:
    menu, settings tile, dedicated page or hotkey-only trigger is used. Ask which window receives
    the attachment and when window content/`DispatcherQueue` become available.
 4. For Workflow Screenshots: whether the settings page and its header mapping are expected; which
-   host events/pages should report workflow steps or triggers; whether a
-   `workflow-triggers.json` exists and where; expected repo root/output folder/app name/hotkeys;
+   host events report explicit workflow steps, and expected root, output, application name and hotkeys.
+   Confirm mode availability on the installed version. Check
    whether staged `docs/Tutorial Screenshots` or manifests exist and must stay private.
 5. For Factory Wayfinding: where `maps/<site>/map.json` and its plan live in output/package;
    read-only distribution path and any writable draft path; whether the host uses the synthetic
@@ -80,29 +80,24 @@ If a placement answer is unavailable, inspect the host and report the observed l
   mapping. If no settings page is wired, report whether that matches the user's answer.
 - Repo root resolution/output folder/hotkeys: verify `.git` walk-up or configured override;
   expected `docs/Tutorial Screenshots` output; hotkey status is observable (including conflicts)
-  in the initialize window/settings; auto-detect config `workflow-triggers.json` location is
-  correct when expected.
-- Optional host signals: confirm `NotifyWorkflowStepAsync` is called at real workflow steps and
-  passes `isWorkflowComplete: true` on the final step; confirm
-  `NotifyWorkflowTrigger(Enum_WorkflowScreenshotTriggerKind.PageNavigation, ...)` (or another
-  supported trigger) is wired where the user expected. Missing optional wiring is a finding, not
-  an automatic failure.
+  in the initialize window/settings. Preserve explicit workflow naming and UI-change capture.
+- Confirm real steps call NotifyWorkflowStepAsync and only the final visible outcome sets completion.
+  For v2 test idle-only management, active recording interlocks, mode persistence and restoration
+  of the camera button. Never pass an unsupported feature based on a placeholder.
 - If launching is permitted, verify the initializer opens from the answered trigger, the
   initialize window stays usable, settings open via DI, and the app remains offline. Use synthetic
   data only and do not publish or commit captured screenshots unless authorized.
 
 ### Factory Wayfinding
 
-- Report the current preview scope accurately: Core, CLI and DI registration exist;
-  `FactoryMapControl`, `FactoryWayfindingPage`, `FactoryMapEditorPage`, GPS/BLE/manual providers
-  and hardware integration are future work. Do not pass verification for controls or providers
-  that do not exist, and flag any host reference to non-existent library types.
+- Verify the existing FactoryMapControl, FactoryWayfindingPage, CLI and TestHost separately.
+  Keep provider, editor and device evidence separate from synthetic samples.
 - Reference/target check: WinUI project requires `net10.0-windows10.0.22621.0`, x64 and minimum
   OS `10.0.19041.0`; Core is `net10.0`. The declared minimum OS must be stated separately from
   Workflow Screenshots.
-- DI registration: `AddFactoryWayfinding(validatedMap)` is called with a validated `FactoryMap`
-  snapshot; the current extension registers search and route only. Check that no employee/window
-  state is registered as a singleton.
+- DI registration. Verify configured MapFilePath, SiteRoot plus Site, or ValidatedMap.
+  Page, control and view model are transient. Only the validated snapshot adds direct Core
+  search and routing registrations. Confirm the map provider resolves a session per host.
 - Map content: `map.json` and its local plan are copied as `Content` into the answered
   output/package path; the host does not load from the process current directory; map validation
   happens before publishing; a separate writable draft path is reserved for editor hosts. Run
@@ -117,7 +112,7 @@ If a placement answer is unavailable, inspect the host and report the observed l
   `bluetooth` and (only with GNSS enabled) `location` belong after ordinary capabilities, with no
   duplicates, no internet/network-discovery capability and no duplicate declarations. Camera QR is
   a separate device review. Verify packaged and unpackaged modes separately where permitted.
-- Session/provider lifecycle for future UI: confirm documented window-scoped creation after
+- Session/provider lifecycle for the current UI: confirm documented window-scoped creation after
   `DispatcherQueue`/`XamlRoot`, provider enablement on foreground user action, stop before scope
   disposal, no cross-window position leakage, no coordinate/identifier logging, and no stored
   employee location. Flag missing documentation as a gap.
@@ -130,3 +125,7 @@ Return a compact verification table with Pass / Fail / Blocked / Not applicable 
 observed initializer placement versus answered expectation, referenced library revision and package
 versions, commands run and exact outcomes, warnings/failures, privacy or offline findings, and the
 next corrective task. Do not modify files unless the user explicitly asks for fixes.
+
+## Screenshot evidence
+
+Inspect the installed capture service and timeline policy. Verify a synthetic session, popup, stop and review. Do not copy activity, raw images or host messages into a report. Require evidence for each claim.

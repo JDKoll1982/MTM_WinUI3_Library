@@ -1,0 +1,21 @@
+{
+  "id": "R02",
+  "status": "verified",
+  "feature_dir": "specs/001-repo-maintenance",
+  "results": {
+    "R02.01": "The staged .github/workflows/workflow-screenshots.yml uses actions/checkout@v4 with persist-credentials: false and permissions contents: read, runs only local synthetic publisher fixture tests and never pushes to a consumer. eng/verify-libraries.ps1 -Library Screenshots was staged in A02; the new shared-infrastructure job adds a combined Release x64 solution build, layout check and setup verification for shared changes.",
+    "R02.02": "Path filters for both pull_request and push now cover shared infrastructure (eng/**, .github/skills/mtm-library-*/**, .specify/**, tools/spec-kit/**, Directory.Build.*) while the shared-infrastructure job runs eng/check-layout.py, tools/spec-kit/verify-setup.ps1 and the combined build. .gitignore excludes /docs/Tutorial Screenshots/ and /scratch/ (git check-ignore matched both). Remote CI is pending because no authorized push was performed; local pwsh -File eng/verify-libraries.ps1 -Library Both exit 0.",
+    "R02.03": "Validated both workflow definitions with PyYAML safe_load (YAML OK, exit 0) and exercised local commands: pwsh -File eng/verify-libraries.ps1 -Library Both built the combined solution with 0 errors, ran guard.py (passed), Factory_Wayfinding.Tests 70/70, Workflow_Screenshots.Tests 136/136 and both publisher Python fixture suites (OK / Plan, local branch push, repeat and conflict passed). GitHub-hosted CI is recorded separately as pending; no push was made."
+  },
+  "views": {},
+  "evidence_files": [
+    ".github/workflows/workflow-screenshots.yml",
+    ".github/workflows/factory-wayfinding.yml",
+    "eng/verify-libraries.ps1",
+    ".gitignore",
+    "specs/001-repo-maintenance/mtm-verification.md"
+  ],
+  "verification": "PyYAML parsed both workflow files (exit 0). pwsh -NoProfile -File eng/verify-libraries.ps1 -Library Both exit 0: combined build 0 errors, guard passed, 70/70 Wayfinding, 136/136 Screenshots, publisher fixture tests OK. Remote GitHub Actions run pending (no push).",
+  "reason": "",
+  "passed_at": "2026-12-30T23:54:31.340644+00:00"
+}

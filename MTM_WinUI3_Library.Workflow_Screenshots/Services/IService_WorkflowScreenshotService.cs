@@ -10,18 +10,6 @@ public interface IService_WorkflowScreenshotService
 {
     bool IsCapturing { get; }
 
-    /// <summary>Whether repo-local workflow auto-detection is enabled for the resolved repository.</summary>
-    bool IsAutoDetectEnabled { get; }
-
-    /// <summary>The configured workflow matched by the latest trigger signal while auto-detect is enabled.</summary>
-    string? AutoDetectedWorkflowName { get; }
-
-    /// <summary>
-    /// True when auto-detect is enabled and a configured workflow is triggered or a capture session is
-    /// running. The title-bar button uses this to show its green auto-active dot.
-    /// </summary>
-    bool IsAutoWorkflowActive { get; }
-
     string? ActiveWorkflowName { get; }
 
     int ActiveStepCount { get; }
@@ -41,11 +29,6 @@ public interface IService_WorkflowScreenshotService
     Model_WorkflowScreenshotSettings CurrentSettings { get; }
 
     event EventHandler? StateChanged;
-
-    /// <summary>
-    /// Raised when a workflow-start signal occurs (window title, page navigation, UI change, host call, hotkey).
-    /// </summary>
-    event EventHandler<Model_WorkflowScreenshotTriggerSignal>? WorkflowTriggerSignal;
 
     /// <summary>Attaches the service to the host window (call once on the UI thread after the window content is set).</summary>
     void Attach(Window hostWindow);
@@ -78,12 +61,6 @@ public interface IService_WorkflowScreenshotService
     Task FinishWorkflowIncompleteAsync();
 
     /// <summary>
-    /// Reports a workflow-start signal so the initialize window can auto-detect the workflow from
-    /// the repo's <c>workflow-triggers.json</c>. Also raised while no capture session is active.
-    /// </summary>
-    void NotifyWorkflowTrigger(Enum_WorkflowScreenshotTriggerKind kind, string? value = null);
-
-    /// <summary>
     /// Adds a host application log event to the active workflow activity log. No-op while idle.
     /// </summary>
     void RecordAppLogEvent(
@@ -92,12 +69,6 @@ public interface IService_WorkflowScreenshotService
         string? context = null,
         IReadOnlyDictionary<string, object?>? properties = null,
         Exception? exception = null);
-
-    /// <summary>
-    /// Returns the recent contextual signals (<c>WindowTitle</c>, <c>PageNavigation</c>,
-    /// <c>HostCall</c>) recorded by the service in chronological order, newest last.
-    /// </summary>
-    IReadOnlyList<Model_WorkflowScreenshotTriggerSignal> GetRecentWorkflowTriggerSignals();
 
     Model_WorkflowScreenshotWorkspaceState GetWorkspaceState(string? workflowName);
 

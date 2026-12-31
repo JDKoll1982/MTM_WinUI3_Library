@@ -149,4 +149,8 @@ public static class Helper_WorkflowScreenshotName
     public static string GetReviewSidecarFileName(string workflowName) => $"{workflowName}.review.json";
 
     public static string GetActivityLogFileName(string workflowName) => $"{workflowName}.activity.json";
+
+    public static string GetVideoFileName(string workflowName) => $"{workflowName}.mp4";
+
+    public static string GetControlsFileName(string workflowName) => $"{workflowName}.controls.json";
 }

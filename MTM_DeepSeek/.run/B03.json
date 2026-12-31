@@ -1,0 +1,29 @@
+{
+  "id": "B03",
+  "status": "verified",
+  "feature_dir": "specs/003-manifest-and-modes",
+  "results": {
+    "B03.01": "Added Model_WorkflowScreenshotSettings.LastCaptureMode defaulting to Enum_WorkflowScreenshotCaptureMode.Screenshots. Window_WorkflowScreenshots_Initialize.xaml now shows a Capture mode RadioButtons group with Screenshots and Video options bound two-way to ViewModel.SelectedModeIndex; ViewModel loads the stored mode when idle and calls PersistSelectedMode only after a successful Start or Start Over, so first run shows Screenshots and later runs preselect the last successful mode.",
+    "B03.02": "Both modes share the same editable workflow name, existing-name collision handling, Start new take, Start Over and hotkey status; selecting a mode only updates ViewModel state and never saves, and PersistSelectedMode is invoked only after StartSessionAsync returns success, so Cancel or a failed start leaves saved preferences untouched.",
+    "B03.03": "View_WorkflowScreenshots_Settings.xaml keeps the automatic UI-change ToggleSwitch plus settle delay and minimum-change NumberBoxes and now explains that automatic capture repeats until five consecutive frames match (bounded by 10 seconds or 20 captures) and that explicit steps/Capture Now stay immediate. Tests assert default 700 ms and clamps at 100 and 5000, and preserve the minimum-change value through legacy settings migration.",
+    "B03.04": "WorkflowScreenshotTitleBarButton.xaml declares RecordingDot Visibility=Collapsed and UpdateState collapses it whenever IsCapturing is false, so idle shows no recording indicator. Added AutomationIds/Names for Initialize.WorkflowName, Initialize.CaptureMode (Screenshots/Video) and settings automatic-capture controls. Tests cover mode default, persistence across a new settings store (restart), and invalid stored mode values fallback to Screenshots while preserving other settings."
+  },
+  "views": {
+    "01-initialize": "Initialize window now has editable workflow name plus a labeled Capture mode RadioButtons group (Screenshots first/default, Video second) with AutomationIds and a live mode description; existing naming, collision, Start new take, Start Over, hotkeys and retry controls remain. Constructed with theme resources and Auto/Star/Auto layout; live visual comparison at 100-200% scale remains a manual Windows check.",
+    "02-settings": "Settings view keeps hotkey rows, output location and automatic-capture card; automatic-capture copy now explains repeating until five matching frames settle with a 10 s/20-capture bound, and controls carry AutomationIds. Existing Binding-based layout preserved; interactive visual comparison at broader scale remains manual.",
+    "17-retry": "Verified the existing non-modal failure panel in the active session card shows PendingCompletionMessage in a warning InfoBar with separate named Retry final step (accent) and Finish incomplete buttons guarded by PendingCompletionVisibility. Retained unchanged by B03; simulated disk-failure recovery and stale-generation retry remain follow-up Windows acceptance work."
+  },
+  "evidence_files": [
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotSettings.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSettingsStore.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/ViewModels/ViewModel_WorkflowScreenshots_Initialize.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Initialize.xaml",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Views/View_WorkflowScreenshots_Settings.xaml",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Controls/WorkflowScreenshotTitleBarButton.xaml.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSettingsStoreTests.cs",
+    "specs/003-manifest-and-modes/mtm-verification.md"
+  ],
+  "verification": "dotnet build slnx -c Release -p:Platform=x64: 0 warnings, 0 errors. dotnet test Workflow_Screenshots.Tests -c Release -p:Platform=x64: 128 passed, 0 failed (includes new mode default/persistence/invalid fallback and 700/100/5000 clamp tests). check-removal.py exit 0.",
+  "reason": "",
+  "passed_at": "2026-12-31T00:05:48.983871+00:00"
+}
