@@ -372,3 +372,23 @@ lives in [`.specify/memory/constitution.md`](.specify/memory/constitution.md).
 pwsh -File tools\spec-kit\verify-setup.ps1            # read-only setup check, exits non-zero on drift
 pwsh -File tools\spec-kit\sync-command-skills.ps1 -RemoveStale   # regenerate /speckit-* skill wrappers
 ```
+
+## MCP servers
+
+Workspace-root [`.mcp.json`](.mcp.json) uses the portable `mcpServers` form and is read directly by
+VS Code and the Copilot CLI. It is hand-maintained, holds no secrets and no machine paths, and is
+not generated; do not mirror it into `.vscode/mcp.json`, because registering a server in both files
+starts it twice.
+
+| Server | Purpose | Transport | Requires |
+|--------|---------|-----------|----------|
+| `serena` | Semantic code navigation and editing through LSP | stdio | `uv tool install serena-agent` (`serena` on `PATH`) |
+| `microsoft-learn` | Microsoft, WinUI 3, Windows App SDK and .NET documentation | HTTP (`https://learn.microsoft.com/api/mcp`) | Network access |
+| `context7` | Version-accurate third-party library documentation | stdio via `cmd /c npx -y @upstash/context7-mcp` | Node.js (`npx`) |
+| `winapp` | Windows UI automation for WinUI 3, WPF, WinForms and Win32 apps | stdio via `cmd /c npx -y winapp-mcp` | Node.js (`npx`) |
+
+`cmd /c` wraps `npx` because it is a `.cmd` shim on Windows. `serena` writes its repository config
+to `.serena/` on first launch (`--project-from-cwd`). `sonarqube` (`sonar run mcp`) is configured
+once in the user-level Copilot config (`~/.copilot/mcp-config.json`) and is intentionally not
+repeated here. The first start of `context7` and `winapp` needs network access to download the npm
+packages.
