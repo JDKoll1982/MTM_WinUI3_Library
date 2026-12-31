@@ -1,0 +1,31 @@
+{
+  "card": "W04",
+  "servers": {
+    "serena": {
+      "status": "unavailable",
+      "reason": "Serena connected with the MTM_WinUI3_Library project active (session ad1c2455), but the language-server layer is unavailable: lsp.find_symbol for Service_FactoryMapStore returned 0 symbols and lsp.find_referencing_symbols for SaveAsync raised 'No language servers available in the manager'.",
+      "fallback": "Used s.fs.search_for_pattern over Service_FactoryMapStore.cs, which worked, plus repository grep, targeted file reads of SaveAsync lines 142-240, MapStoreTests.cs and Model_FactoryMap.cs, and dotnet test/build for ground truth.",
+      "result": "Confirmed the stored revision was read before any ownership, map.previous.json was deleted before File.Replace, and temp cleanup had no ownership concept; after the change the new SaveAsync and MapStoreConcurrencyTests compile and the Wayfinding suite passes 89/89."
+    },
+    "microsoft-learn": {
+      "status": "used",
+      "tool": "microsoft_docs_search and microsoft_docs_fetch",
+      "target": "File.Replace Method (System.IO, .NET 10) and ReplaceFileW function (winbase.h)",
+      "result": "The File.Replace reference confirms the backup file is created by the replacement itself and an existing backup is overwritten, so the canonical backup must not be deleted beforehand. ReplaceFileW opens the replaced file with GENERIC_READ|DELETE|SYNCHRONIZE and FILE_SHARE_READ|WRITE|DELETE sharing, which is why holding map.json open as FileShare.Read (no delete sharing) deterministically fails the replacement, and why a unique rollback path is kept rather than deleted on failure. The store was changed to pass a unique .map.<guid>.rollback backup argument and promote it to map.previous.json only after success; the test injects the failure with a FileShare.Read handle."
+    },
+    "context7": {
+      "status": "out-of-scope",
+      "reason": "W04 adds no third-party library or package and changes no third-party API; the store uses only the base class library (FileStream, File.Replace, File.Move, SemaphoreSlim) and the tests use the already installed xUnit and pwsh."
+    },
+    "winapp": {
+      "status": "out-of-scope",
+      "reason": "W04 is a Core storage card (gate way, not in the UI card set): no XAML, view model or visible UI behaviour changed, so the Wayfinding TestHost UI was not exercised for this card."
+    },
+    "sonarqube": {
+      "status": "unavailable",
+      "reason": "search_my_sonarqube_projects returned only MTM_Waitlist, MTM_WIP_Application and MTM_Receiving_Application; no SonarQube project exists for MTM_WinUI3_Library, so no issue, coverage or hotspot data could be read or claimed.",
+      "fallback": "Ran the focused map store concurrency tests (7 passed), the full Wayfinding suite (89 passed), eng/verify-libraries.ps1 -Library Wayfinding (exit 0), eng/check-layout.py (exit 0), eng/verify-ci.ps1 -Library Both (exit 0) and an independent DeepSeek code review instead.",
+      "result": "Local gates passed and the independent review disposition is recorded in mtm-verification.md."
+    }
+  }
+}

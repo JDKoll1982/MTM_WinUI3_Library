@@ -1,0 +1,307 @@
+{
+  "workflow": "companion",
+  "specName": "Map store concurrency — protect concurrent edits and backup",
+  "branch": "main",
+  "request": "W04 only — Protect concurrent edits and backup",
+  "currentStep": "implement",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "ai",
+      "at": "2026-12-31T03:53:02.937Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-31T03:54:45.974Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:55:41.749Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:56:08.063Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:57:40.417Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:57:40.417Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:57:40.617Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T03:57:40.617Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:06:49.277Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:06:49.278Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:06:49.278Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T04:06:49.540Z"
+    }
+  ],
+  "telemetryInstanceId": "a65cf467-17d3-4192-b828-b298214f89b1",
+  "unattended": true,
+  "workflow_name": "Default",
+  "hookRuns": [
+    {
+      "step": "specify",
+      "when": "before",
+      "anchor": "before_specify",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.companion.before-step",
+      "outcome": "skipped",
+      "reason": "companion lifecycle hooks are recorded by the specify command itself",
+      "by": "ai",
+      "at": "2026-12-31T03:54:46.401Z"
+    },
+    {
+      "step": "specify",
+      "when": "before",
+      "anchor": "before_specify",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.git.feature",
+      "outcome": "skipped",
+      "reason": "kit prohibits staging commit push and all verified cards stayed on main",
+      "by": "ai",
+      "at": "2026-12-31T03:54:46.401Z"
+    }
+  ],
+  "classification": {
+    "projectedFiles": 3,
+    "projectedTasks": 7,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "decisions": [
+    {
+      "decision": "Coordinate map store writers per canonical site with an in-process SemaphoreSlim gate keyed on the normalized full site path plus an exclusive FileShare.None handle on <siteDirectory>/.map.lock that is retried with bounded backoff until acquired or cancelled",
+      "why": "The finding is that the revision is checked before any ownership exists; an operating-system exclusive open coordinates separate processes and the gate serializes tasks in one process without trusting the lock file contents",
+      "by": "agent",
+      "at": "2026-12-31T03:54:46.516Z"
+    },
+    {
+      "decision": "Re-read the stored revision from map.json under exclusive ownership at commit and throw the existing typed FactoryMapRevisionConflictException(expected, actual) on mismatch; a missing map with expectedRevision other than 0 conflicts with actual 0 before anything is created",
+      "why": "Two writers must not both pass a check taken outside the critical section; the typed exception already carries ExpectedRevision and ActualRevision and is caught by the CLI",
+      "by": "agent",
+      "at": "2026-12-31T03:54:46.516Z"
+    },
+    {
+      "decision": "Replace an existing map through a unique rollback copy .map.<guid>.rollback passed to File.Replace and promote it to map.previous.json with an overwrite move only after the replacement succeeds; keep the rollback copy when a replacement fails",
+      "why": "The previous backup was deleted before replacement, so a failed File.Replace left no valid backup; File.Replace itself writes the backup only once the replacement commits",
+      "by": "agent",
+      "at": "2026-12-31T03:54:46.516Z"
+    },
+    {
+      "decision": "Cleanup deletes only the temp and rollback paths this save created and never sweeps foreign .map.* files in the site directory",
+      "why": "Another writer process may own a file in the same directory; ownership is the unique guid name plus the held site lock",
+      "by": "agent",
+      "at": "2026-12-31T03:54:46.516Z"
+    },
+    {
+      "decision": "Tests use only isolated TempDirectory roots and spawn real pwsh child processes that load the test output MTM_WinUI3_Library.Factory_Wayfinding.Core.dll and call Service_FactoryMapStore.SaveAsync; replacement failure is injected by holding map.json open with FileShare.Read so delete sharing is denied",
+      "why": "The card requires a competing process as well as two tasks in the same process, and ReplaceFileW requires delete access on the destination, so denying delete sharing is a deterministic failure without a production test hook",
+      "by": "agent",
+      "at": "2026-12-31T03:54:46.516Z"
+    }
+  ],
+  "step_summaries": {
+    "specify": {
+      "step": "specify",
+      "summary": "{\"plan\": {\"summary\": \"Planned the in-place hardening of Service_FactoryMapStore.SaveAsync with canonical-site ownership (gate plus exclusive .map.lock), commit-time revision re-read, unique rollback copy promoted to map.previous.json after a successful replace, owned-only cleanup, and isolated-root tests with a pwsh competing process, two tasks and an injected replacement failure\", \"key_finding\": \"The stored revision is read before any ownership exists and map.previous.json is deleted before File.Replace, so a failed or concurrent replace can lose both the race and the backup; two call paths and three code pins cite the exact lines at 158-169 and 207-216\"}}",
+      "key_finding": "Service_FactoryMapStore.SaveAsync checks the stored revision before any lock, deletes map.previous.json before File.Replace, and cleans temp files without any notion of owner, so two writers can both pass the early check"
+    },
+    "plan": {
+      "summary": "Planned the in-place hardening of Service_FactoryMapStore.SaveAsync with canonical-site ownership (gate plus exclusive .map.lock), commit-time revision re-read, unique rollback copy promoted to map.previous.json after a successful replace, owned-only cleanup, and isolated-root tests with a pwsh competing process, two tasks and an injected replacement failure",
+      "key_finding": "The stored revision is read before any ownership exists and map.previous.json is deleted before File.Replace, so a failed or concurrent replace can lose both the race and the backup; two call paths and three code pins cite the exact lines at 158-169 and 207-216"
+    },
+    "tasks": {
+      "summary": "Seven tasks in five phases: W04.01 lock-hold, foreign-file and differently-spelled-root tests then the store hardening; W04.02 isolated-root competing-process and two-task tests; W04.03 synchronisation and injected replacement-failure tests; report, gate lines and validation",
+      "key_finding": "Each check ID W04.01 to W04.03 sits on exactly one task line; T001 is written first against the unmodified store to capture the red failure"
+    },
+    "implement": {
+      "summary": "Hardened Service_FactoryMapStore.SaveAsync with canonical-site ownership (in-process gate plus exclusive .map.lock handle with 10-200 ms retry), commit-time stored-revision re-read under ownership, unique .map.<guid>.rollback promoted to map.previous.json only after a successful File.Replace, and owned-only temp/rollback cleanup; added MapStoreConcurrencyTests.cs with 7 isolated-root tests including two competing pwsh processes, two same-process tasks, synchronized writers and an injected replacement failure. 7/7 concurrency tests, 89/89 Wayfinding tests, verify-libraries exit 0, layout exit 0, verify-ci Both exit 0; DeepSeek review approve, requirements FOUND 0",
+      "key_finding": "Red run reproduced the finding on the unmodified store: the save completed while a competing pwsh process held .map.lock and two differently spelled roots of the same site both succeeded at revision 2; after the fix exactly one writer succeeds and the loser gets FactoryMapRevisionConflictException(1, 2)."
+    }
+  },
+  "verified": [
+    {
+      "what": "The plan's diagrams and code references",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/011-map-store-concurrency --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "  WARNING plan.md:25  `MTM_WinUI3_Library.Factory_Wayfinding.Core/Services/Service_FactoryMapStore.cs` has no `:line`, so it is unverified (no-line) ·   WARNING plan.md:26  `MTM_WinUI3_Library.Factory_Wayfinding.Core/Services/Service_FactoryMapStore.cs` has no `:line`, so it is unverified (no-line) ·   0 error(s), 3 warning(s)"
+    },
+    {
+      "what": "Map store concurrency tests (W04)",
+      "command": "dotnet test MTM_WinUI3_Library.Factory_Wayfinding.Tests/MTM_WinUI3_Library.Factory_Wayfinding.Tests.csproj --nologo -v q --filter FullyQualifiedName~MapStoreConcurrencyTests",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.4,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Factory_Wayfinding.Tests\\bin\\x64\\Debug\\net10.0\\MTM_WinUI3_Library.Factory_Wayfinding.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:     7, Skipped:     0, Total:     7, Duration: 1 s - MTM_WinUI3_Library.Factory_Wayfinding.Tests.dll (net10.0)",
+      "commit": "bf02434",
+      "tree": "7ea7f3d2832b0c0e416f5530e2b86786e9b98136"
+    },
+    {
+      "what": "Full Wayfinding test project",
+      "command": "dotnet test MTM_WinUI3_Library.Factory_Wayfinding.Tests/MTM_WinUI3_Library.Factory_Wayfinding.Tests.csproj --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.1,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Factory_Wayfinding.Tests\\bin\\x64\\Debug\\net10.0\\MTM_WinUI3_Library.Factory_Wayfinding.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:    89, Skipped:     0, Total:    89, Duration: 1 s - MTM_WinUI3_Library.Factory_Wayfinding.Tests.dll (net10.0)",
+      "commit": "bf02434",
+      "tree": "119f26aa1fb353fe6aad1c280fc9935571484e1d"
+    },
+    {
+      "what": "Repository layout contract",
+      "command": "python -B eng/check-layout.py .",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "Layout checks passed",
+      "commit": "bf02434",
+      "tree": "239ab402fda1e5dc748a05182d8095a15f5fe7d1"
+    },
+    {
+      "what": "Local CI gate both libraries",
+      "command": "pwsh -NoProfile -File eng/verify-ci.ps1 -Library Both",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 45.1,
+      "result": "Preparing worktree (detached HEAD d9470b8) · Plan, local branch push, repeat and conflict passed · Local CI passed.",
+      "commit": "bf02434",
+      "tree": "b08911b9507b858ca5a76a1e425f8971815c4f29"
+    }
+  ],
+  "planBlocks": [
+    "calls",
+    "code"
+  ],
+  "approach": "Harden Service_FactoryMapStore.SaveAsync in place: per-canonical-site ownership via a static SemaphoreSlim gate keyed by the normalized full site path plus an exclusive FileShare.None .map.lock handle retried with 10-200 ms backoff; re-read the stored revision under that ownership and throw the existing typed FactoryMapRevisionConflictException on mismatch; validate, write a unique CreateNew write-through .map.<guid>.tmp and revalidate it under the lock; File.Replace existing maps through a unique .map.<guid>.rollback copy and promote it to map.previous.json with File.Move(overwrite:true) only after success; keep the rollback on failure and delete only this save's own temp and rollback paths; add MapStoreConcurrencyTests.cs using isolated TempDirectory roots, a pwsh child process loading the test output Core assembly and calling the real SaveAsync, two in-process tasks, and a replacement failure injected by holding map.json open without delete sharing",
+  "planBlocksPicked": "[\"calls\",\"code\"]",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Added MapStoreConcurrencyTests for W04.01 and captured the red run against the unmodified store (lock-wait save completed while a competing pwsh process held the lock; differently spelled roots produced 2 successes instead of 1); then hardened Service_FactoryMapStore.SaveAsync with the canonical-site gate and exclusive .map.lock handle, commit-time stored-revision re-read under ownership, unique .map.<guid>.rollback promoted to map.previous.json after a successful replace and owned-only cleanup. 3 W04.01 tests and the full Wayfinding suite (86) pass",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/MapStoreConcurrencyTests.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Core/Services/Service_FactoryMapStore.cs"
+      ],
+      "wave": "T001-T002"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Added MapStoreConcurrencyTests for W04.01 and captured the red run against the unmodified store (lock-wait save completed while a competing pwsh process held the lock; differently spelled roots produced 2 successes instead of 1); then hardened Service_FactoryMapStore.SaveAsync with the canonical-site gate and exclusive .map.lock handle, commit-time stored-revision re-read under ownership, unique .map.<guid>.rollback promoted to map.previous.json after a successful replace and owned-only cleanup. 3 W04.01 tests and the full Wayfinding suite (86) pass",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/MapStoreConcurrencyTests.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Core/Services/Service_FactoryMapStore.cs"
+      ],
+      "wave": "T001-T002"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Added isolated-root W04.02 tests (two real pwsh child processes loading the test output Core assembly and calling SaveAsync behind a go-file barrier; two tasks in one process) and W04.03 tests (synchronized same-revision writers and replacement failure injected by holding map.json open with FileShare.Read). 7 concurrency tests and the full Wayfinding suite (89) pass",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/MapStoreConcurrencyTests.cs"
+      ],
+      "wave": "T003-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Added isolated-root W04.02 tests (two real pwsh child processes loading the test output Core assembly and calling SaveAsync behind a go-file barrier; two tasks in one process) and W04.03 tests (synchronized same-revision writers and replacement failure injected by holding map.json open with FileShare.Read). 7 concurrency tests and the full Wayfinding suite (89) pass",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/MapStoreConcurrencyTests.cs"
+      ],
+      "wave": "T003-T004"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Documented the ownership protocol, file lifecycle, check-to-test map, TDD record, real gate outcomes and five MCP dispositions in mtm-verification.md and mtm-mcp.json; recorded Companion verify-run receipts for the focused tests (7 passed), full Wayfinding suite (89 passed), layout contract and local CI gate Both (exit 0); independent DeepSeek review returned approve with no findings and requirements worker FOUND 0",
+      "files": [
+        "specs/011-map-store-concurrency/mtm-verification.md",
+        "specs/011-map-store-concurrency/mtm-mcp.json"
+      ],
+      "wave": "T005-T007"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Documented the ownership protocol, file lifecycle, check-to-test map, TDD record, real gate outcomes and five MCP dispositions in mtm-verification.md and mtm-mcp.json; recorded Companion verify-run receipts for the focused tests (7 passed), full Wayfinding suite (89 passed), layout contract and local CI gate Both (exit 0); independent DeepSeek review returned approve with no findings and requirements worker FOUND 0",
+      "files": [
+        "specs/011-map-store-concurrency/mtm-verification.md",
+        "specs/011-map-store-concurrency/mtm-mcp.json"
+      ],
+      "wave": "T005-T007"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Documented the ownership protocol, file lifecycle, check-to-test map, TDD record, real gate outcomes and five MCP dispositions in mtm-verification.md and mtm-mcp.json; recorded Companion verify-run receipts for the focused tests (7 passed), full Wayfinding suite (89 passed), layout contract and local CI gate Both (exit 0); independent DeepSeek review returned approve with no findings and requirements worker FOUND 0",
+      "files": [
+        "specs/011-map-store-concurrency/mtm-verification.md",
+        "specs/011-map-store-concurrency/mtm-mcp.json"
+      ],
+      "wave": "T005-T007"
+    }
+  }
+}

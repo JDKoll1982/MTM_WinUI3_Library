@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 
@@ -5,13 +6,19 @@ namespace MTM_WinUI3_Library.Factory_Wayfinding.Core;
 
 /// <summary>
 /// Local site map store. Maps live at &lt;siteRoot&gt;/&lt;site&gt;/map.json with their plan files
-/// beside them. Loads are validated before returning; saves use a sibling temporary file, a
-/// revalidation pass and an atomic replace that keeps the previous revision as map.previous.json.
+/// beside them. Loads are validated before returning; saves take exclusive ownership of the
+/// canonical site directory (an in-process gate plus an exclusive handle on .map.lock), re-read
+/// the stored revision under that ownership, write a unique owned temporary file, revalidate it
+/// and replace the map through a unique rollback copy that is promoted to map.previous.json only
+/// after the replacement succeeds.
 /// </summary>
 public sealed class Service_FactoryMapStore : IFactoryMapStore
 {
     private const string MapFileName = "map.json";
     private const string BackupFileName = "map.previous.json";
+    private const string LockFileName = ".map.lock";
+
+    private static readonly ConcurrentDictionary<string, SemaphoreSlim> SiteGates = new(StringComparer.Ordinal);
 
     private static readonly string[] TopLevelRequired =
     [
@@ -154,18 +161,20 @@ public sealed class Service_FactoryMapStore : IFactoryMapStore
 
         var siteDirectory = ResolveSiteDirectory(candidate.Site);
         var mapPath = Path.Combine(siteDirectory, MapFileName);
-
-        if (File.Exists(mapPath))
-        {
-            var actualRevision = await ReadStoredRevisionAsync(mapPath, cancellationToken).ConfigureAwait(false);
-            if (actualRevision != expectedRevision)
-            {
-                throw new FactoryMapRevisionConflictException(expectedRevision, actualRevision);
-            }
-        }
-        else if (expectedRevision != 0)
+        if (!Directory.Exists(siteDirectory) && expectedRevision != 0)
         {
             throw new FactoryMapRevisionConflictException(expectedRevision, 0);
+        }
+
+        Directory.CreateDirectory(siteDirectory);
+        using var siteLock = await AcquireSiteLockAsync(siteDirectory, cancellationToken).ConfigureAwait(false);
+
+        var actualRevision = File.Exists(mapPath)
+            ? await ReadStoredRevisionAsync(mapPath, cancellationToken).ConfigureAwait(false)
+            : 0;
+        if (actualRevision != expectedRevision)
+        {
+            throw new FactoryMapRevisionConflictException(expectedRevision, actualRevision);
         }
 
         if (candidate.Revision != expectedRevision + 1)
@@ -188,13 +197,15 @@ public sealed class Service_FactoryMapStore : IFactoryMapStore
             throw new FactoryMapValidationException(validation.Issues);
         }
 
-        Directory.CreateDirectory(siteDirectory);
+        cancellationToken.ThrowIfCancellationRequested();
+
         var json = FactoryMapJson.Serialize(candidate);
         var tempPath = Path.Combine(siteDirectory, $".map.{Guid.NewGuid():N}.tmp");
-        var encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+        var rollbackPath = Path.Combine(siteDirectory, $".map.{Guid.NewGuid():N}.rollback");
+        var promoted = false;
         try
         {
-            await File.WriteAllTextAsync(tempPath, json, encoding, cancellationToken).ConfigureAwait(false);
+            await WriteOwnedTextAsync(tempPath, json, cancellationToken).ConfigureAwait(false);
 
             var (_, tempIssues) = await ReadMapFileAsync(tempPath, siteDirectory, cancellationToken).ConfigureAwait(false);
             if (tempIssues.Any(IsError))
@@ -206,37 +217,148 @@ public sealed class Service_FactoryMapStore : IFactoryMapStore
 
             if (File.Exists(mapPath))
             {
-                var backupPath = Path.Combine(siteDirectory, BackupFileName);
-                if (File.Exists(backupPath))
-                {
-                    File.Delete(backupPath);
-                }
-
-                File.Replace(tempPath, mapPath, backupPath, ignoreMetadataErrors: true);
+                File.Replace(tempPath, mapPath, rollbackPath, ignoreMetadataErrors: true);
+                PromoteRollback(rollbackPath, Path.Combine(siteDirectory, BackupFileName));
             }
             else
             {
                 File.Move(tempPath, mapPath);
             }
+
+            promoted = true;
         }
         finally
         {
-            if (File.Exists(tempPath))
+            DeleteOwnedFile(tempPath);
+            if (promoted)
             {
-                try
-                {
-                    File.Delete(tempPath);
-                }
-                catch (IOException)
-                {
-                }
-                catch (UnauthorizedAccessException)
-                {
-                }
+                DeleteOwnedFile(rollbackPath);
             }
         }
 
         return candidate;
+    }
+
+    private static async Task<SiteLock> AcquireSiteLockAsync(string siteDirectory, CancellationToken cancellationToken)
+    {
+        var gate = SiteGates.GetOrAdd(CanonicalSiteKey(siteDirectory), static _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var lockPath = Path.Combine(siteDirectory, LockFileName);
+            var delayMilliseconds = 10;
+            while (true)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                FileStream handle;
+                try
+                {
+                    handle = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 4096, FileOptions.None);
+                }
+                catch (IOException)
+                {
+                    await Task.Delay(delayMilliseconds, cancellationToken).ConfigureAwait(false);
+                    delayMilliseconds = Math.Min(delayMilliseconds * 2, 200);
+                    continue;
+                }
+
+                try
+                {
+                    WriteLockOwner(handle);
+                }
+                catch
+                {
+                    handle.Dispose();
+                    throw;
+                }
+
+                return new SiteLock(gate, handle);
+            }
+        }
+        catch
+        {
+            gate.Release();
+            throw;
+        }
+    }
+
+    private static string CanonicalSiteKey(string siteDirectory)
+    {
+        var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(siteDirectory));
+        return OperatingSystem.IsWindows() ? full.ToUpperInvariant() : full;
+    }
+
+    private static void WriteLockOwner(FileStream handle)
+    {
+        var record = Encoding.UTF8.GetBytes($"pid={Environment.ProcessId};at={DateTimeOffset.UtcNow:O}");
+        handle.SetLength(0);
+        handle.Write(record);
+        handle.Flush();
+    }
+
+    private static async Task WriteOwnedTextAsync(string path, string text, CancellationToken cancellationToken)
+    {
+        var bytes = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(text);
+        await using var stream = new FileStream(
+            path,
+            FileMode.CreateNew,
+            FileAccess.Write,
+            FileShare.None,
+            4096,
+            FileOptions.Asynchronous | FileOptions.WriteThrough);
+        await stream.WriteAsync(bytes, cancellationToken).ConfigureAwait(false);
+        await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private static void PromoteRollback(string rollbackPath, string backupPath)
+    {
+        if (!File.Exists(rollbackPath))
+        {
+            return;
+        }
+
+        File.Move(rollbackPath, backupPath, overwrite: true);
+    }
+
+    private static void DeleteOwnedFile(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+    }
+
+    private sealed class SiteLock : IDisposable
+    {
+        private readonly SemaphoreSlim _gate;
+        private readonly FileStream _handle;
+        private int _disposed;
+
+        public SiteLock(SemaphoreSlim gate, FileStream handle)
+        {
+            _gate = gate;
+            _handle = handle;
+        }
+
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _disposed, 1) != 0)
+            {
+                return;
+            }
+
+            _handle.Dispose();
+            _gate.Release();
+        }
     }
 
     private async Task<(FactoryMap? Map, IReadOnlyList<FactoryMapIssue> Issues)> ReadMapFileAsync(
