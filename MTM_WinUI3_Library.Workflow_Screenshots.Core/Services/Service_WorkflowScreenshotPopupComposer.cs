@@ -37,9 +37,7 @@ public sealed class Service_WorkflowScreenshotPopupComposer
 
                 try
                 {
-                    var overlayBitmap = Helper_WorkflowScreenshotBitmap.Decode(overlay.PngBytes);
-                    ApplyRoundedCornerTransparency(overlayBitmap, overlay.CornerRadius);
-                    decoded.Add((overlayBitmap, overlay));
+                    decoded.Add((Helper_WorkflowScreenshotBitmap.Decode(overlay.PngBytes), overlay));
                 }
                 catch (Exception ex) when (ex is InvalidDataException or IOException)
                 {
@@ -73,27 +71,16 @@ public sealed class Service_WorkflowScreenshotPopupComposer
 
             var info = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul);
             using var outputBitmap = new SKBitmap(info);
-            var backgroundSample = baseBitmap.GetPixel(0, baseBitmap.Height - 1);
-            var backgroundColor = new SKColor(
-                backgroundSample.Red,
-                backgroundSample.Green,
-                backgroundSample.Blue,
-                byte.MaxValue);
-
             using (var canvas = new SKCanvas(outputBitmap))
             {
-                canvas.Clear(backgroundColor);
-                canvas.DrawBitmap(baseBitmap, baseScreenLeft - left, baseScreenTop - top);
+                canvas.Clear(SKColors.Transparent);
+                using var paint = new SKPaint { BlendMode = SKBlendMode.SrcOver };
+                canvas.DrawBitmap(baseBitmap, baseScreenLeft - left, baseScreenTop - top, paint);
 
                 foreach (var (overlayBitmap, overlay) in decoded)
                 {
-                    var destination = new SKRect(
-                        overlay.ScreenLeft - left,
-                        overlay.ScreenTop - top,
-                        overlay.ScreenLeft - left + overlayBitmap.Width,
-                        overlay.ScreenTop - top + overlayBitmap.Height);
-                    using var paint = new SKPaint { BlendMode = SKBlendMode.SrcOver };
-                    canvas.DrawBitmap(overlayBitmap, destination, paint);
+                    using var masked = MaskPopupContent(overlayBitmap, overlay.CornerRadius);
+                    canvas.DrawBitmap(masked, overlay.ScreenLeft - left, overlay.ScreenTop - top, paint);
                 }
             }
 
@@ -103,87 +90,93 @@ public sealed class Service_WorkflowScreenshotPopupComposer
         }
         finally
         {
-            foreach (var (overlayBitmap, _) in decoded)
+            foreach (var (bitmap, _) in decoded)
             {
-                overlayBitmap.Dispose();
+                bitmap.Dispose();
             }
         }
     }
 
-    private static void ApplyRoundedCornerTransparency(SKBitmap bitmap, float cornerRadius)
+    private static SKBitmap MaskPopupContent(SKBitmap bitmap, float cornerRadius)
     {
-        if (cornerRadius <= 0)
+        var bounds = Helper_WorkflowScreenshotPopupShape.MeasureContentBounds(bitmap);
+        var masked = new SKBitmap(bitmap.Info);
+        using (var canvas = new SKCanvas(masked))
         {
-            return;
+            canvas.Clear(SKColors.Transparent);
+            var content = new SKRect(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom);
+            canvas.DrawBitmap(bitmap, content, content);
         }
 
-        var size = (int)Math.Ceiling(cornerRadius) + 2;
-        size = Math.Min(size, Math.Min(bitmap.Width, bitmap.Height) / 2);
-        if (size <= 1)
+        var radius = Math.Min(cornerRadius, Math.Min(bounds.Width, bounds.Height) / 2f);
+        if (radius <= 0)
         {
-            return;
+            return masked;
         }
 
-        ApplyCorner(bitmap, size, 0, 0, 1, 1);
-        ApplyCorner(bitmap, size, bitmap.Width - 1, 0, -1, 1);
-        ApplyCorner(bitmap, size, 0, bitmap.Height - 1, 1, -1);
-        ApplyCorner(bitmap, size, bitmap.Width - 1, bitmap.Height - 1, -1, -1);
-    }
-
-    private static void ApplyCorner(
-        SKBitmap bitmap,
-        int size,
-        int xStart,
-        int yStart,
-        int xDirection,
-        int yDirection)
-    {
-        var background = bitmap.GetPixel(
-            xStart + xDirection * (size - 1),
-            yStart + yDirection * (size - 1));
-        if (background.Alpha < 250)
+        // PrintWindow renders the transparent margin as opaque pure black, so only the boundary
+        // band of the rounded content shape is rewritten: the interior keeps its captured pixels.
+        var band = (int)Math.Ceiling(radius) + 1;
+        for (var y = bounds.Top; y < bounds.Bottom; y++)
         {
-            return;
-        }
-
-        var backgroundMax = Math.Max(background.Red, Math.Max(background.Green, background.Blue));
-        var backgroundMin = Math.Min(background.Red, Math.Min(background.Green, background.Blue));
-        if (backgroundMax <= 16 || backgroundMax - backgroundMin > 8)
-        {
-            return;
-        }
-
-        for (var yOffset = 0; yOffset < size; yOffset++)
-        {
-            for (var xOffset = 0; xOffset < size; xOffset++)
+            var onRowBand = y < bounds.Top + band || y >= bounds.Bottom - band;
+            for (var x = bounds.Left; x < bounds.Right; x++)
             {
-                var x = xStart + xDirection * xOffset;
-                var y = yStart + yDirection * yOffset;
-                var pixel = bitmap.GetPixel(x, y);
-                if (pixel.Alpha < 250)
+                if (!onRowBand && x >= bounds.Left + band && x < bounds.Right - band)
+                {
+                    x = bounds.Right - band - 1;
+                    continue;
+                }
+
+                var coverage = Helper_WorkflowScreenshotPopupShape.ComputeCoverage(x, y, bounds, radius);
+                if (coverage >= 1.0)
                 {
                     continue;
                 }
 
-                var pixelMax = Math.Max(pixel.Red, Math.Max(pixel.Green, pixel.Blue));
-                var pixelMin = Math.Min(pixel.Red, Math.Min(pixel.Green, pixel.Blue));
-                if (pixelMax - pixelMin > 12 || pixelMax >= backgroundMax)
+                if (coverage <= 0.0)
                 {
+                    masked.SetPixel(x, y, SKColors.Transparent);
                     continue;
                 }
 
-                // PrintWindow renders transparent rounded corners against black. Recover the
-                // edge alpha from the darkened background color and keep the true background RGB.
-                var alpha = (byte)Math.Clamp(
-                    (int)Math.Round(pixelMax * 255.0 / backgroundMax),
-                    0,
-                    255);
-                bitmap.SetPixel(x, y, new SKColor(
-                    background.Red,
-                    background.Green,
-                    background.Blue,
-                    alpha));
+                var pixel = masked.GetPixel(x, y);
+                if (pixel.Alpha < 255)
+                {
+                    var scaledAlpha = (byte)Math.Clamp((int)Math.Round(pixel.Alpha * coverage), 0, 255);
+                    masked.SetPixel(x, y, scaledAlpha == 0
+                        ? SKColors.Transparent
+                        : new SKColor(pixel.Red, pixel.Green, pixel.Blue, scaledAlpha));
+                    continue;
+                }
+
+                var peak = Math.Max(pixel.Red, Math.Max(pixel.Green, pixel.Blue));
+                if (peak == 0)
+                {
+                    masked.SetPixel(x, y, SKColors.Transparent);
+                    continue;
+                }
+
+                masked.SetPixel(x, y, new SKColor(
+                    RestoreChannel(pixel.Red, coverage),
+                    RestoreChannel(pixel.Green, coverage),
+                    RestoreChannel(pixel.Blue, coverage),
+                    (byte)Math.Clamp((int)Math.Round(255 * coverage), 1, 254)));
             }
         }
+
+        return masked;
+    }
+
+    // PrintWindow already multiplied the boundary colour against black; dividing it back by the
+    // geometric coverage lets the source-over blend apply the coverage exactly once.
+    private static byte RestoreChannel(byte channel, double coverage)
+    {
+        if (channel == 0)
+        {
+            return 0;
+        }
+
+        return (byte)Math.Clamp((int)Math.Round(channel / coverage), 0, 255);
     }
 }

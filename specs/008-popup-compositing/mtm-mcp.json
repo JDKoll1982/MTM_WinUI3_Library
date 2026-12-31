@@ -1,0 +1,35 @@
+{
+  "card": "E03",
+  "servers": {
+    "serena": {
+      "status": "unavailable",
+      "reason": "Serena connected with the MTM_WinUI3_Library project active, but the C# language server is unavailable: lsp.find_symbol for Service_WorkflowScreenshotPopupComposer returned an empty list and find_referencing_symbols raised 'No language servers available in the manager'.",
+      "fallback": "Used s.fs.search_for_pattern over MTM_WinUI3_Library.Workflow_Screenshots.Core for ApplyRoundedCornerTransparency and Model_WorkflowScreenshotPopupOverlay, plus repository grep/view of the composer, overlay model, WindowCapture and popup tests and dotnet test/build for ground truth.",
+      "result": "Located every popup composition call site: Compose is called only from CaptureWindowPng at Service_WorkflowScreenshotWindowCapture.cs:239; the overlay model has three call sites in tests plus the capture service; no other production reader of the composer or overlay was found."
+    },
+    "microsoft-learn": {
+      "status": "used",
+      "tool": "microsoft_docs_search",
+      "target": "WinUI 3 ComboBox popup rounded corners, shadow and PrintWindow transparency (Popup, ComboBoxHelper.KeepInteriorCornersSquare)",
+      "result": "Microsoft Popup guidance recommends a background, border and rounded corners with OverlayCornerRadius and ThemeShadow in popups; this supports treating the popup as a rounded content shape with a shadow margin and using the theme corner radius scaled by popup DPI."
+    },
+    "context7": {
+      "status": "used",
+      "tool": "resolve-library-id then query-docs",
+      "target": "/dotnet/skiasharp: Porter-Duff blend modes (SrcOver), transparency and premultiplied bitmap format",
+      "result": "Confirmed SrcOver is the default Porter-Duff source-over blend and that SkiaSharp bitmaps default to premultiplied pixels, which validates restoring straight colour = stored / coverage and alpha = coverage before an SrcOver draw."
+    },
+    "winapp": {
+      "status": "used",
+      "tool": "attach_to_pid, element_exists, click_element, take_screenshot, get_element_bounds",
+      "target": "MTM_WinUI3_Library.Workflow_Screenshots.TestHost.exe Release x64 (pid 17744), real WinUI ComboBox TestHost.ModeDropdown",
+      "result": "Attached to the running TestHost after launch_app errored, confirmed TestHost.ModeDropdown exists, clicked it to open the real dropdown, saved specs/008-popup-compositing/evidence/windows-combobox-open.png (1240x820) and read its bounds 150x64; on-screen shadow margin reads 251 to 238 to border 221 with no pure black and rounded corner rows 341-347 anti-aliased, recorded under view 28-popup."
+    },
+    "sonarqube": {
+      "status": "unavailable",
+      "reason": "search_my_sonarqube_projects lists only MTM_Waitlist, MTM_WIP_Application and MTM_Receiving_Application; no SonarQube project exists for MTM_WinUI3_Library, so no issue, coverage or hotspot data could be read or claimed.",
+      "fallback": "Ran the local Screenshots test suite (233 passed), the Release x64 build (0 warnings) and an independent DeepSeek code review of the changed files instead.",
+      "result": "Local gates and review reported no defects; reviewer verdict approve with two non-blocking risks (per-pixel SetPixel allocation cost; inherent pure-black margin ambiguity)."
+    }
+  }
+}
