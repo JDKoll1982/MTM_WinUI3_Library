@@ -31,6 +31,7 @@ try {
     if ($Library -ne 'Wayfinding') {
         Invoke-CheckedProcess dotnet (@('build',"$shots/$shots.csproj") + $common)
         Invoke-CheckedProcess dotnet (@('test',"$shots.Tests/$shots.Tests.csproj") + $common)
+        Invoke-CheckedProcess dotnet (@('test',"$shots.WinUI.Tests/$shots.WinUI.Tests.csproj") + $common)
         $publisher='.github/skills/mtm-screenshot-publish'
         Invoke-CheckedProcess python @('-B',"$publisher/payload/mtm-screenshot-annotate/scripts/test_check.py")
         Invoke-CheckedProcess python @('-B',"$publisher/scripts/test_publish.py")

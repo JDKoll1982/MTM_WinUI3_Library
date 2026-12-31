@@ -7,8 +7,9 @@ This repository uses local CI only: no hosted/GitHub Actions runs. This script i
 verification gate. Run it from anywhere before reporting work as done. It performs, in order:
 
   1. Repository layout contract (eng/check-layout.py).
-  2. Library verification for the chosen family: Release x64 build, unit tests, and the
-     library-specific checks in eng/verify-libraries.ps1.
+  2. Library verification for the chosen family: Release x64 build, all unit-test suites
+     (including the Windows-targeted WinUI facade tests), and the library-specific checks in
+     eng/verify-libraries.ps1.
   3. Formatting check (dotnet format --verify-no-changes).
   4. Spec Kit setup check when the specify CLI is installed.
 

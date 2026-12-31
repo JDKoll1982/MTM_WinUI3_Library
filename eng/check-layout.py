@@ -11,7 +11,7 @@ def check(root):
     sln=ET.parse(root/(s+'.slnx'))
     listed={p.attrib['Path'].replace(chr(92),'/') for p in sln.iter('Project')}
     for family in (s,w):
-        for suffix in ['','.Core','.Cli','.Tests']+(['.TestHost'] if family==w else []):
+        for suffix in ['','.Core','.Cli','.Tests']+(['.TestHost'] if family==w else [])+(['.WinUI.Tests'] if family==s else []):
             name=family+suffix
             relative=f'{name}/{name}.csproj'
             need(relative in listed,'Solution missing '+name)

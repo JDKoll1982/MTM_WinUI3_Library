@@ -11,6 +11,7 @@ Reusable WinUI 3 libraries for MTM desktop applications. Work autonomously insid
 | `MTM_WinUI3_Library.Workflow_Screenshots.Cli` | Command-line annotation renderer, validator and spec scaffolder (`workflow-shots`: `render`, `validate`, `scaffold-spec`). |
 | `MTM_WinUI3_Library.Workflow_Screenshots.TestHost` | Disposable WinUI 3 capture lab: title-bar button, preview window, dropdown/flyout, synthetic fields and simulated write failure for manual/UI checks. |
 | `MTM_WinUI3_Library.Workflow_Screenshots.Tests` | xUnit + FluentAssertions tests for Screenshots Core, CLI and workflow behavior. |
+| `MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests` | Windows-targeted xUnit + FluentAssertions facade tests for the WinUI 3 library service (for example `ResumeWorkflowAsync`). |
 | `MTM_WinUI3_Library.Factory_Wayfinding` | Preview WinUI 3 `FactoryMapControl` and `FactoryWayfindingPage`: Mapsui floor layers, search, details, routing, back stack and `AddFactoryWayfinding` DI registration. |
 | `MTM_WinUI3_Library.Factory_Wayfinding.Core` | Preview offline Core: map models, validation/store concurrency, search ranking, single-floor routing, origin policy and calibration. |
 | `MTM_WinUI3_Library.Factory_Wayfinding.Cli` | `factory-map` CLI: map validation, search, route inspection, CSV draft import and benchmark. |
@@ -20,7 +21,7 @@ Reusable WinUI 3 libraries for MTM desktop applications. Work autonomously insid
 ## Requirements
 
 - .NET 10 SDK, Windows, x64 only (`Platforms=x64`, `PlatformTarget=x64`, solution config `x64`).
-- Windows App SDK 2.7.0; WinUI projects target `net10.0-windows10.0.22621.0`, while `*.Core`, `*.Cli` and `*.Tests` target `net10.0`.
+- Windows App SDK 2.7.0; WinUI projects, `*.TestHost` and `*.WinUI.Tests` target `net10.0-windows10.0.22621.0`, while `*.Core`, `*.Cli` and the platform-neutral `*.Tests` target `net10.0`.
 - `MTM_WinUI3_Library.Workflow_Screenshots` supports Windows 10 build 17763 or later; Factory Wayfinding declares build 19041 minimum and is runtime-verified on Windows 11 build 26200.
 - No network, tile layers, employee data or site data in production code; demo maps and fixtures are synthetic.
 
@@ -29,9 +30,10 @@ Reusable WinUI 3 libraries for MTM desktop applications. Work autonomously insid
 Commands are from the repository root. Always pass `-p:Platform=x64` when building or testing outside the solution default.
 
 ```powershell
-# Solution build and both test suites
+# Solution build and all test suites
 dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -p:Platform=x64
 dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj -p:Platform=x64
+dotnet test MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests.csproj -p:Platform=x64
 dotnet test MTM_WinUI3_Library.Factory_Wayfinding.Tests/MTM_WinUI3_Library.Factory_Wayfinding.Tests.csproj -p:Platform=x64
 
 # Individual WinUI library build
@@ -136,7 +138,7 @@ pwsh -NoProfile -File eng\verify-ci.ps1
 The gate prints timed progress for each stage and exits non-zero on the first failure:
 
 1. Repository layout contract (`eng/check-layout.py`, which also rejects hosted workflow files).
-2. Release x64 solution build, both unit-test suites and library-specific checks (`eng/verify-libraries.ps1 -Library Both`). Pass `-Library Wayfinding` or `-Library Screenshots` for a focused run.
+2. Release x64 solution build, all unit-test suites (Wayfinding, Screenshots Core and WinUI facade) and library-specific checks (`eng/verify-libraries.ps1 -Library Both`). Pass `-Library Wayfinding` or `-Library Screenshots` for a focused run.
 3. Formatting check (`dotnet format --verify-no-changes`).
 4. Spec Kit setup verification when the `specify` CLI is installed (otherwise it reports `SKIP`).
 

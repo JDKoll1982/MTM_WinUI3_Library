@@ -9,7 +9,8 @@ Reusable WinUI 3 libraries shared across MTM desktop applications.
 | `MTM_WinUI3_Library.Workflow_Screenshots` | WinUI 3 library: top-bar button, initialize window, global hotkeys, automatic and explicit capture, and an embeddable settings page. |
 | `MTM_WinUI3_Library.Workflow_Screenshots.Core` | Platform-neutral core: workflow naming, repo root resolution, settings store, session manifest, image diff, annotation spec and SkiaSharp renderer. |
 | `MTM_WinUI3_Library.Workflow_Screenshots.Cli` | Command-line annotation renderer (`workflow-shots render`). |
-| `MTM_WinUI3_Library.Workflow_Screenshots.Tests` | xUnit + FluentAssertions unit tests. |
+| `MTM_WinUI3_Library.Workflow_Screenshots.Tests` | xUnit + FluentAssertions unit tests for the platform-neutral Core, CLI and workflow behavior. |
+| `MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests` | Windows-targeted xUnit + FluentAssertions facade tests for the WinUI 3 library service. |
 | `MTM_WinUI3_Library.Factory_Wayfinding.Core` | Preview: offline map models, validation/store, search ranking, single-floor routing and calibration. |
 | `MTM_WinUI3_Library.Factory_Wayfinding` | Preview: WinUI 3 `FactoryMapControl` and `FactoryWayfindingPage` with local Mapsui layers, search, details, routing, back stack and `AddFactoryWayfinding` DI registration; positioning providers and map editor are not implemented yet. |
 | `MTM_WinUI3_Library.Factory_Wayfinding.Cli` | `factory-map` map validation, search, route inspection, CSV draft import and benchmark. |
@@ -341,8 +342,9 @@ See [`docs/annotation-spec.md`](docs/annotation-spec.md) for the full spec and a
 ## Build and test
 
 ```powershell
-dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx
-dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj
+dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -p:Platform=x64
+dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj -p:Platform=x64
+dotnet test MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests.csproj -p:Platform=x64
 dotnet test MTM_WinUI3_Library.Factory_Wayfinding.Tests/MTM_WinUI3_Library.Factory_Wayfinding.Tests.csproj -p:Platform=x64
 ```
 

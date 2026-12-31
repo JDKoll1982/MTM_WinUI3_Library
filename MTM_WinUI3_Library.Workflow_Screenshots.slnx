@@ -29,6 +29,9 @@
   <Project Path="MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj">
     <Platform Project="x64" />
   </Project>
+  <Project Path="MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests.csproj">
+    <Platform Project="x64" />
+  </Project>
   <Project Path="MTM_WinUI3_Library.Workflow_Screenshots.TestHost/MTM_WinUI3_Library.Workflow_Screenshots.TestHost.csproj">
     <Platform Project="x64" />
   </Project>
