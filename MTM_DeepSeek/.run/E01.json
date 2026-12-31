@@ -1,0 +1,24 @@
+{
+  "id": "E01",
+  "status": "verified",
+  "feature_dir": "specs/007-settled-frame-policy",
+  "results": {
+    "E01.01": "Full-frame comparator counts changed pixels over every pixel with the strict per-channel 24 predicate: identical frames 0; 50 of 100000 pixels 0.05 matches; 51 of 100000 pixels 0.051 differs; one changed pixel in a column the sampled diff skips reads 0.001 against 0 for ImageDiff; resize and undecodable bytes return null; a 0.02 percent change measures far below the 1.5 percent saved-frame default. 7 comparer tests pass.",
+    "E01.02": "Policy counts the first valid frame as one, increments only on matches at or below 0.05 percent, resets to one on a difference or resize and clears the run on an invalid frame; tests prove settle on frame 5 (not before), settle on frame 7 after a change, settle on frame 7 after a resize, and the 0.05 versus 0.051 boundary; only the single latest candidate is exposed and the decision type has no JSON attributes or path parameters.",
+    "E01.03": "Stops at the first of five matching frames, 20 attempts or 10 seconds: 100 ms never-matching stops at frame 20 and 2000 ms with warning; 700 ms at frame 14 and 10000 ms; 5000 ms at frame 2 and 10000 ms; the 2000 ms tie settles at frame 5 and 10000 ms without warning; timeout returns the last valid candidate; zero valid candidates returns HasCandidate false; delays clamp to 100-5000 ms.",
+    "E01.04": "Ran tools/check-vectors.py (7 reference timing vectors passed) and ported five, equality, break, count, deadline, long-delay and tie as a MemberData Theory against the policy; every row matched frame, elapsed and warning. Added independent per-window runs, restart superseding the older generation, cancel, forget, reset, late callbacks after finish and simultaneous 20-attempt limits on two windows."
+  },
+  "views": {},
+  "evidence_files": [
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotSettleDecision.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSettledFrameComparer.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSettledFramePolicy.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSettledFrameComparerTests.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotSettledFramePolicyTests.cs",
+    "specs/007-settled-frame-policy/mtm-verification.md",
+    "specs/007-settled-frame-policy/mtm-mcp.json"
+  ],
+  "verification": "Settled-frame test filter: 36 passed, 0 failed. check-vectors.py: 7 reference timing vectors passed, exit 0. Full Screenshots suite: 216 passed, 0 failed. dotnet build slnx -c Release -p:Platform=x64: 0 warnings, 0 errors. eng/check-layout.py exit 0. eng/verify-libraries.ps1 -Library Screenshots exit 0. eng/verify-ci.ps1 -Library Screenshots exit 1 at tools/spec-kit/verify-setup.ps1 line 214 (.github/prompts missing).",
+  "reason": "",
+  "passed_at": "2026-12-31T03:48:43.672474+00:00"
+}

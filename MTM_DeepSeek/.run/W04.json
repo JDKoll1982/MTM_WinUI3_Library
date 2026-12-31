@@ -1,0 +1,20 @@
+{
+  "id": "W04",
+  "status": "verified",
+  "feature_dir": "specs/011-map-store-concurrency",
+  "results": {
+    "W04.01": "SaveAsync coordinates writers per canonical site: an in-process SemaphoreSlim gate keyed by the normalized full site path plus an exclusive FileShare.None handle on <siteDirectory>/.map.lock retried at 10-200 ms backoff; the stored revision is re-read under that ownership and a stale writer gets FactoryMapRevisionConflictException(1, 2); replacement passes a unique .map.<guid>.rollback copy to File.Replace and promotes it to map.previous.json only after success; cleanup deletes only the save's own temp and rollback paths and leaves foreign .map.* files alone. Tests: SaveAsync_WaitsForSiteLockHeldByCompetingProcess_ThenSucceeds (red before fix: the save completed while the pwsh child held the lock), SaveAsync_DifferentlySpelledRootsOfSameSite_OneWinnerAndTypedConflict (red before fix: 2 successes), SaveAsync_LeavesForeignTempFilesAndCleansOnlyOwnedOnes, SaveAsync_ReplacementFailure_KeepsPriorMapAndValidBackup_AndReleasesLock.",
+    "W04.02": "All tests use isolated TempDirectory roots. SaveAsync_TwoCompetingProcessesOnSameRevision_OneSucceedsAndLoserGetsTypedConflict starts two pwsh child processes that Add-Type the test output Core.dll and call the real Service_FactoryMapStore.SaveAsync behind a go-file barrier: exactly one prints OK revision=2 and the other FAIL FactoryMapRevisionConflictException with expected revision 1, actual revision 2; the site directory then holds only .map.lock, floor.svg, map.json and map.previous.json. SaveAsync_TwoTasksInSameProcessOnSameRevision_OneSucceedsAndLoserGetsTypedConflict covers two tasks in one process. 7/7 concurrency tests and 89/89 Wayfinding tests pass.",
+    "W04.03": "SaveAsync_SynchronizedWritersOnSameRevision_ExactlyOneSucceedsAndLoserGetsTypedConflict releases two writers from a ManualResetEventSlim barrier on revision 1: exactly one succeeds, the loser gets FactoryMapRevisionConflictException with ExpectedRevision 1 and ActualRevision 2, the stored map is revision 2 and the backup revision 1. SaveAsync_ReplacementFailure_KeepsPriorMapAndValidBackup_AndReleasesLock injects failure by holding map.json with FileAccess.Read and FileShare.Read (delete sharing denied for ReplaceFileW): the save throws IOException, map.json bytes stay revision 2, map.previous.json stays valid revision 1, no owned temp or rollback remains, and after release the retry saves revision 3 with backup revision 2."
+  },
+  "views": {},
+  "evidence_files": [
+    "specs/011-map-store-concurrency/mtm-verification.md",
+    "specs/011-map-store-concurrency/mtm-mcp.json",
+    "MTM_WinUI3_Library.Factory_Wayfinding.Core/Services/Service_FactoryMapStore.cs",
+    "MTM_WinUI3_Library.Factory_Wayfinding.Tests/MapStoreConcurrencyTests.cs"
+  ],
+  "verification": "Map store concurrency tests 7 passed; full Wayfinding suite 89 passed 0 failed; eng/verify-libraries.ps1 -Library Wayfinding exit 0 (TestHost Release x64 build 0 warnings 0 errors, CLI validate and walk OK); eng/check-layout.py exit 0; eng/verify-ci.ps1 -Library Both exit 0 Local CI passed; DeepSeek requirements worker FOUND 0; DeepSeek independent review approve.",
+  "reason": "",
+  "passed_at": "2026-12-31T04:07:29.081514+00:00"
+}

@@ -1,17 +1,26 @@
 {
   "id": "C02",
-  "status": "open",
-  "feature_dir": "",
+  "status": "verified",
+  "feature_dir": "specs/006-transactional-rename",
   "results": {
-    "C02.01": "",
-    "C02.02": "",
-    "C02.03": "",
-    "C02.04": ""
+    "C02.01": "TryNormalize refuses empty, illegal, reserved-device, trailing-dot and escaping names; preflight refuses identical names (SameName), existing target, case-insensitive collision and unowned destination (TargetExists), linked paths and unreadable or locked metadata (RenameInvalidMap) without moving anything; a case-only rename Source Flow -> SOURCE FLOW succeeds through staging; the map covers folder, manifest, activity, controls, review, annotation, raw, rendered and MP4 names. Tests: Rename_ShouldRefuseInvalidEscapingAndIdenticalNames_WithoutChangingInventory, Rename_ShouldRefuseTargetCollisions_IncludingCaseInsensitive_AndAllowCaseOnlyRename, Rename_ShouldRefuseLinkedPathAndUnreadableMetadata_WithRenameInvalidMap.",
+    "C02.02": "Engine writes .mtm-rename.journal.json (schema version 1, operation id, planned moves with temporary names and original metadata text) before any move, stages the folder and each file through unique temporary names on the same volume, and rewrites only structured fields: manifest workflowName, activityFileName, steps and video fileName; activity workflowName; review workflowName, frame source and output; annotation workflow, image source and output, only when the file name is the old name followed by - or . Notes, step names, window titles, review instructions, visible states, alt text, captions, custom outputs and blocking issues are preserved and image and video SHA-256 hashes are unchanged. Test: Rename_ShouldMapEveryWorkflowFileAndUpdateOnlyStructuredReferences.",
+    "C02.03": "Staged validation checks the inventory set, byte hashes, rewritten text and changed reference resolution before commit. A failure injected at every recorded boundary (journal, folder staging, each move and rename, each rewrite, validation, commit) restores the byte-identical original inventory with no staging path or journal left; an interruption at every boundary is rolled back by RecoverPendingRenameAsync; a second recovery pass is a no-op; an unfinishable rollback keeps the journal and returns RenameRecoveryRequired; recovery honours the session check and the output-root writer lock. Tests: Rename_ShouldRollBackToOriginalInventory_WhenFailureIsInjectedAtEveryBoundary, Rename_ShouldRollBack_WhenASidecarIsLocked, Rename_ShouldKeepJournalAndReportRecoveryRequired_WhenRollbackCannotFinish, Recovery_ShouldRestoreOriginalInventory_AfterInterruptionAtEveryBoundary, RecoverPendingRenameAsync_ShouldHonourSessionCheckAndWriterLock.",
+    "C02.04": "Tests: case-insensitive collision refuses (Rename_ShouldRefuseTargetCollisions_IncludingCaseInsensitive_AndAllowCaseOnlyRename); a locked review sidecar is refused at preflight with nothing moved and retries cleanly after unlock (Rename_ShouldRollBack_WhenASidecarIsLocked); missing optional sidecars rename cleanly (Rename_ShouldSucceed_WhenOptionalSidecarsAreMissing); a video workflow renames the MP4 and manifest video.fileName with bytes intact (Rename_ShouldRenameVideoAndManifestVideoMetadata); duplicate raw image hashes map by file name and prefix-only names such as Dup Flowery-001.png are left alone (Rename_ShouldMapDuplicateRawHashesByFileName_AndLeavePrefixOnlyNamesAlone); user text mentioning the old name in notes, activity messages, visible states, instructions, alt text, captions and blocking issues is never substituted."
   },
   "views": {
-    "09-rename": ""
+    "09-rename": "Core-only construction contract recorded in specs/006-transactional-rename/mtm-verification.md: the dialog keeps the draft name and stays open on Busy, SessionActive, TargetExists, InvalidName, SameName, UnownedTarget, RenameInvalidMap, RenameFailed and RenameRecoveryRequired, refreshes the list only after service success, and on RenameRecoveryRequired tells the operator to retry (RenameAsync recovers automatically) or call RecoverPendingRenameAsync; the ContentDialog window is deferred to the management UI card."
   },
-  "evidence_files": [],
-  "verification": "",
-  "reason": ""
+  "evidence_files": [
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotRenameJournal.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowRename.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs",
+    "Workflow_Screenshots_Spec.md",
+    "specs/006-transactional-rename/mtm-verification.md",
+    "specs/006-transactional-rename/mtm-mcp.json"
+  ],
+  "verification": "Filtered dotnet test Service_WorkflowScreenshotWorkflowCommandsTests: 26 passed, 0 failed. Full Screenshots suite: 180 passed, 0 failed. dotnet build slnx -c Release -p:Platform=x64: 0 warnings, 0 errors. python -B eng/check-layout.py . exit 0. eng/verify-libraries.ps1 -Library Screenshots exit 0. eng/verify-ci.ps1 -Library Screenshots exit 1 at tools/spec-kit/verify-setup.ps1 line 214 (.github/prompts missing).",
+  "reason": "",
+  "passed_at": "2026-12-31T03:48:16.999804+00:00"
 }

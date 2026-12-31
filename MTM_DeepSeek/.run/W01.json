@@ -1,0 +1,21 @@
+{
+  "id": "W01",
+  "status": "verified",
+  "feature_dir": "specs/010-origin-policy",
+  "results": {
+    "W01.01": "Core OriginPolicy.Resolve now checks existence, type, floor and bounds for every source: the general guard rejects null map, blank floor, non-finite X/Y, unknown floor and any point outside the 100x60 floor extents (inclusive); manual samples derive coordinates and zone from the approved checkpoint; beacon samples require a non-empty-UUID advertisement binding in map.Beacons, a zone present in the floor zones and an estimate within 12 floor units before the beacon Node becomes the endpoint (demo B-14 resolves to mid with label Beacon · B-14 approx. Aisle 14); satellite keeps PositionPolicy.AcceptFix and nearest-node rules. 12 OriginPolicy tests pass.",
+    "W01.02": "Manual resolution takes the resolved position strictly from the approved checkpoint and rejects supplied coordinates more than 0.5 floor units away with 'supplied coordinates disagree with checkpoint D-01'; float noise within tolerance is accepted and normalized to the checkpoint coordinates; unknown checkpoint ids, rack ids, checkpoints on another floor, missing ids, unusable checkpoint coordinates and the no-node prompt are all covered by tests.",
+    "W01.03": "Nonexistent beacon id, rack asset a12 as a beacon, missing id, beacon on floor F1 used from F2, empty beacons binding, empty UUID, missing assigned zone, out-of-zone estimate and out-of-bounds points are each rejected with their documented message and no endpoint, while the correct demo B-14 sample still resolves; Service_Route.FindRouteToAsset(null, ...) returns NeedsStart with no route so a rejected origin leaves no directions, and a valid origin routes again. ViewModel_FactoryWayfinding now delegates SetPositionAsync and ApplySession to OriginPolicy.Resolve and clears position, endpoint and active route on rejection."
+  },
+  "views": {},
+  "evidence_files": [
+    "specs/010-origin-policy/mtm-verification.md",
+    "specs/010-origin-policy/mtm-mcp.json",
+    "MTM_WinUI3_Library.Factory_Wayfinding.Core/OriginPolicy.cs",
+    "MTM_WinUI3_Library.Factory_Wayfinding/ViewModels/ViewModel_FactoryWayfinding.cs",
+    "MTM_WinUI3_Library.Factory_Wayfinding.Tests/OriginPolicyTests.cs"
+  ],
+  "verification": "OriginPolicy tests 12 passed; full Wayfinding suite 82 passed 0 failed; eng/verify-libraries.ps1 -Library Wayfinding exit 0 (build 0 warnings, CLI validate and walk OK); layout contract exit 0; local CI gate eng/verify-ci.ps1 -Library Wayfinding exit 1 at tools/spec-kit/verify-setup.ps1:214 (pre-existing, .github/prompts retired in 9ace67e).",
+  "reason": "",
+  "passed_at": "2026-12-31T03:50:11.819106+00:00"
+}

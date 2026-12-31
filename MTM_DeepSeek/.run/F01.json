@@ -1,0 +1,25 @@
+{
+  "id": "F01",
+  "status": "verified",
+  "feature_dir": "specs/009-video-session",
+  "results": {
+    "F01.01": "Core Service_WorkflowScreenshotVideoSession defines exactly Idle, Armed, WaitingForHostAction, Recording, Paused and Finalizing with explicit transitions, an injected IService_WorkflowScreenshotVideoEncoder seam and an injected TimeProvider monotonic clock; tests prove Idle to Armed to WaitingForHostAction to Recording to Paused to Recording to Finalizing to Idle, encoder initialized once with the video path and frame rate 30, frames forwarded only while recording, an excluded 10 second pause giving 1500 ms active duration, concurrent Stop and workflow completion finalizing once, and a cancelled or throwing Complete returning to Idle incomplete. 19 video session tests pass.",
+    "F01.02": "Arming rejects an empty or invalid name without touching disk and refuses an existing take unless Start Over replaces it; Capture Now enters WaitingForHostAction once and rejects repeated presses; the encoder stays uninitialized until the first later HostUiAutomation host action for the current generation, while actions in Armed, ToolbarButton, InternalWindow, stale generations and actions in Recording or Paused are all rejected without starting recording.",
+    "F01.03": "Finalization writes one {WorkflowName}.mp4 at the workflow root with only the workflow manifest beside it, no raw or annotated folders and empty steps; the manifest records captureMode video with video metadata fileName, start and end UTC timestamps, 1920x1080, 30 fps and duration 1000 ms; Start new take suggests the next free Name - Take N; resume of a finalized video stays refused with VideoResumeUnsupported.",
+    "F01.04": "Stop before the first frame and Stop with no eligible event finalize as an incomplete empty take: the encoder is never initialized or completed, no mp4 exists, video metadata stays null, DurationMs is 0 and the error is the empty take message; encoder Complete failure, a failing Complete that still reports a file, a recorded window lost, a throwing frame append, repeated Stop, repeated Pause/Resume and an encoder that cannot initialize all behave as specified without fabricating a valid file."
+  },
+  "views": {
+    "16-armed": "Core contract for the initialize window Armed video state: same initialize window, read-only workflow summary, mode description Video / MP4 / 30 fps / No audio, concept text Armed / Select Capture Now, then use a host control and Recording starts with the next eligible host action, Capture Now calling CaptureNowAsync once and Stop Capture calling StopAsync(ManualStop); live WinUI window and Media Foundation encoder are later cards, no runtime claim here."
+  },
+  "evidence_files": [
+    "specs/009-video-session/mtm-verification.md",
+    "specs/009-video-session/mtm-mcp.json",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotVideoSession.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/IService_WorkflowScreenshotVideoEncoder.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotVideoSession.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotVideoSessionTests.cs"
+  ],
+  "verification": "Video session tests 19 passed; full Screenshots suite 252 passed 0 failed; Release x64 build 0 warnings 0 errors; layout contract exit 0; local CI gate eng/verify-ci.ps1 -Library Screenshots exit 1 at tools/spec-kit/verify-setup.ps1:214 (pre-existing, .github/prompts retired in 9ace67e).",
+  "reason": "",
+  "passed_at": "2026-12-31T03:49:49.022032+00:00"
+}

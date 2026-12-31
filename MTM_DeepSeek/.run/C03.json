@@ -1,0 +1,27 @@
+{
+  "id": "C03",
+  "status": "verified",
+  "feature_dir": "specs/012-edit-screenshot-steps",
+  "results": {
+    "C03.01": "EditSteps_List_ShouldReturnNumberFileStepNameTriggerAndTimestampInManifestOrder, EditSteps_List_ShouldRefuseVideoWorkflowAndMissingManifest and EditSteps_Rename_ShouldChangeStepNameOnly_WithoutTouchingFilesOrReferences pass: the list returns number, file, step name, trigger and timestamp in manifest order, a step name edit changes only the manifest stepName and clears on blank, and video or manifest-less workflows are refused.",
+    "C03.02": "EditSteps_MoveUpAndMoveDown_ShouldRenumberRawAndAnnotatedContiguously, EditSteps_Delete_ShouldHandleFirstLastMiddleAndOnlyStep and EditSteps_ShouldPreservePaddingWidthAndRenumberNonContiguousNumbersFrom001 pass: a stable old-index to new-index map stages every move to a unique temporary name first and renumbers raw and annotated files contiguously from 001 with the existing three-digit or four-digit padding.",
+    "C03.03": "EditSteps_Reorder_ShouldRepointManifestReviewAndAnnotationReferencesAndPreserveCustomOutputs, EditSteps_Delete_ShouldRemoveFrameAndAnnotationForDeletedStep_AndPreserveUserText, EditSteps_ShouldMapDuplicateHashesByFileName_AndPreservePixelBytes and EditSteps_ShouldSucceed_WhenAnnotatedFileIsMissing pass: manifest order, numbers and names, review source and output and annotation source and output repoint to the new names while custom outputs, source hashes and pixel bytes stay unchanged.",
+    "C03.04": "EditSteps_ShouldRollBack_OnLockedAnnotatedFile_AndSucceedAfterRelease, EditSteps_ShouldRollBackToOriginalInventory_WhenFailureIsInjectedAtEveryBoundary, Recovery_StepEdit_ShouldRestoreOriginalInventory_AfterInterruptionAtEveryBoundary, EditSteps_Move_ShouldRefuseBoundariesUnconfirmedDeleteAndInvalidRequests_WithoutChanges, EditSteps_ShouldRefuseMissingOriginalLinkedPathUnreadableMetadataAndCollision_WithoutChanges, EditSteps_ShouldHonourSessionCheckAndWriterLock and StepEditRecovery_ShouldHandleOrphanJournalMalformedJournalSessionAndNullSteps pass: a locked annotated file rolls back to a byte-identical before/after inventory and the retry succeeds."
+  },
+  "views": {
+    "05-steps": "Core integration contract recorded in mtm-verification.md: ListWorkflowStepsAsync supplies number, file, step name, trigger and timestamp in manifest order; Rename, MoveUp and MoveDown requests act on an isolated draft with first-up and last-down disabled; result codes map to inline InfoBar states and no pixels are decoded or re-saved. No step editor window exists yet; it is built by the management UI card.",
+    "14-delete-step": "Core integration contract recorded in mtm-verification.md: the confirmation ContentDialog names the original step number and step name, explains later-step renumbering and unchanged pixels, defaults to Cancel and sends Delete with Confirmed=true only from the destructive button; StepEditInvalidMap prevents a destructive commit when an original is missing and StepEditFailed is safe to retry."
+  },
+  "evidence_files": [
+    "specs/012-edit-screenshot-steps/mtm-verification.md",
+    "specs/012-edit-screenshot-steps/mtm-mcp.json",
+    "specs/012-edit-screenshot-steps/spec.md",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowStepEditor.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotWorkflowCommandsTests.cs",
+    "Workflow_Screenshots_Spec.md"
+  ],
+  "verification": "Windows 11, .NET 10 x64. dotnet test Screenshots.Tests --filter new step edit and recovery tests: 17 passed, 0 failed, exit 0; full Screenshots suite: 269 passed, 0 failed, exit 0; dotnet build Screenshots.slnx -c Release -p:Platform=x64: 0 warnings, 0 errors; python -B eng/check-layout.py .: exit 0; pwsh eng/verify-libraries.ps1 -Library Screenshots: exit 0; pwsh -NoProfile -File eng/verify-ci.ps1 -Library Both: exit 0 in 47.6 s, Local CI passed.",
+  "reason": "",
+  "passed_at": "2026-12-31T04:42:50.329426+00:00"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "C04",
+  "status": "open",
+  "feature_dir": "",
+  "results": {
+    "C04.01": "",
+    "C04.02": "",
+    "C04.03": "",
+    "C04.04": ""
+  },
+  "views": {
+    "11-delete": "",
+    "12-overwrite": ""
+  },
+  "evidence_files": [],
+  "verification": "",
+  "reason": ""
+}

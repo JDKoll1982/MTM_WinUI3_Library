@@ -1,0 +1,25 @@
+{
+  "id": "E03",
+  "status": "verified",
+  "feature_dir": "specs/008-popup-compositing",
+  "results": {
+    "E03.01": "Compose_ShouldRevealHostThroughMeasuredBlackBand_WhileKeepingBodyAndBlackGlyphIntact reproduces the measured 1380x725 capture: host rgb(43,43,43), dropdown body rgb(54,54,54), pure-black band x=380..390, pure-black glyph block. It failed red against the old composer (band read rgb(0,0,0)) and now passes: every band pixel equals the host, the body is exact 54, the glyph is opaque rgb(0,0,0), host pixels outside the popup are unchanged.",
+    "E03.02": "Helper_WorkflowScreenshotPopupShape.MeasureContentBounds trims whole pure-black border rows and columns to get the content shape and ComputeCoverage gives rounded-rect coverage; the composer keeps interior pixels exact (near-black rgb(54,54,54) and rgb(40,40,40) and pure-black text opaque), restores fractional edge coverage from the colour already multiplied against black and blends source-over on a transparent union canvas that carries the unchanged base. The old colour keying and host background sampling were deleted; 22 popup composer tests pass.",
+    "E03.03": "Geometry matrix tests pass: negative multi-monitor origins, clipping at the base edge and transparent canvas expansion, 125/150/200 percent DPI scaled captures with scaled radius, three stacked overlays in enumeration order, simultaneous ComboBox dropdown, Flyout, MenuFlyout and context menu overlays in dark and light themes, square corners and radius larger than half the shape, and a real-alpha overlay. No pixel of any margin is left pure black.",
+    "E03.04": "Pixel-evidence test Compose_ShouldKeepPixelEvidence_ForHostVisibilityRoundedCornersAndIntactNearBlackInteriors asserts the host on every margin side, four corner cut-outs equal to the host, fractional corner coverage, exact rgb(54,54,54) surface and rgb(40,40,40) panel and opaque pure-black glyph. The Windows pass with WinApp on the real TestHost ComboBox TestHost.ModeDropdown saved evidence/windows-combobox-open.png: on-screen shadow margin reads rgb(238..207) with border rgb(221), rounded corner rows 341-347 anti-aliased, no pure-black band, dark text opaque."
+  },
+  "views": {
+    "28-popup": "Live TestHost screenshot with the real ComboBox dropdown open shows the translucent shadow margin (host 251 fading to 238, border 221, bottom 207) and anti-aliased rounded corners with no pure-black band; dropdown face 248-250 with opaque text 26/37 matches the composed pixel behaviour."
+  },
+  "evidence_files": [
+    "specs/008-popup-compositing/evidence/windows-combobox-open.png",
+    "specs/008-popup-compositing/mtm-verification.md",
+    "specs/008-popup-compositing/mtm-mcp.json",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Helpers/Helper_WorkflowScreenshotPopupShape.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotPopupComposer.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Tests/Unit/Service_WorkflowScreenshotPopupComposerTests.cs"
+  ],
+  "verification": "Popup composer tests 22 passed; full Screenshots suite 233 passed 0 failed; Release x64 build 0 warnings 0 errors; layout contract exit 0; local CI gate eng/verify-ci.ps1 -Library Screenshots exit 1 at tools/spec-kit/verify-setup.ps1:214 (pre-existing, .github/prompts retired in 9ace67e).",
+  "reason": "",
+  "passed_at": "2026-12-31T03:49:24.088848+00:00"
+}
