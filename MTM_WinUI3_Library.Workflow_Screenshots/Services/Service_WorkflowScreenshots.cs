@@ -181,6 +181,10 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             return failure;
         }
 
+        // Intentional double validation: this pre-check returns the management facade error codes
+        // before the session owns the operation, while Service_WorkflowScreenshotSession.ResumeAsync
+        // re-checks the output lock and manifest under its lock. Decision recorded in
+        // specs/015-resume-screenshot-run/mtm-verification.md.
         var validation = await _workflowCommands.ValidateResumeAsync(
             repoRoot,
             _settings.OutputFolderRelativePath,

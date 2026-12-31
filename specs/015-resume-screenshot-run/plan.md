@@ -2,14 +2,14 @@
 
 ## Summary
 
-Resuming a saved screenshot workflow reopens the workflow in its own folder and returns it to In progress: the manifest's completion becomes `"InProgress"`, `endedAtUtc` and `workflowCompletedAtUtc` are cleared, and every saved step, image and earlier activity entry is kept byte for byte. The platform-neutral `Service_WorkflowScreenshotSession` gains a `Resume` operation that validates the saved run read-only (steps numbered 1 to N, each raw file present, no unknown raw image, and the next step's file name free), takes the output-root writer lock for the validate-and-write span, saves the manifest through the existing manifest store, and writes the activity log through a version-aware read that keeps legacy version 1 entries and appends one `sessionStarted` marker at the next global sequence. A damaged run, a taken next file name, a video workflow, a busy output folder or an active session refuses with its own code and writes nothing; a failure part-way restores the manifest's original bytes and can be retried. The shared WinUI service's Resume capture method calls the session in place of today's not-available refusal, and the management window that shows it belongs to the management UI card, so the `04-manager` view is recorded here as the Core integration contract.
+Resuming a saved screenshot workflow reopens the workflow in its own folder and returns it to In progress: the manifest's completion becomes `"InProgress"`, `endedAtUtc` and `workflowCompletedAtUtc` are cleared, and every saved step, image and earlier activity entry is kept byte for byte. The platform-neutral `Service_WorkflowScreenshotSession` gains a `ResumeAsync` operation that validates the saved run read-only (steps numbered 1 to N, each raw file present, no unknown raw image, and the next step's file name free), takes the output-root writer lock for the validate-and-write span, saves the manifest through the existing manifest store, and writes the activity log through a version-aware read that keeps legacy version 1 entries and appends one `sessionStarted` marker at the next global sequence. A damaged run, a taken next file name, a video workflow, a busy output folder or an active session refuses with its own code and writes nothing; a failure part-way restores the manifest's original bytes and can be retried. The shared WinUI service's Resume capture method calls the session in place of today's not-available refusal, and the management window that shows it belongs to the management UI card, so the `04-manager` view is recorded here as the Core integration contract.
 
 ## Project Structure
 
 ```text
 MTM_WinUI3_Library.Workflow_Screenshots.Core/
   Services/
-    Service_WorkflowScreenshotSession.cs              # changed: new Resume reads the saved manifest and activity log, validates contiguity and the next file name, resets completion, appends the session marker
+    Service_WorkflowScreenshotSession.cs              # changed: new ResumeAsync reads the saved manifest and activity log, validates contiguity and the next file name, resets completion, appends the session marker
     Service_WorkflowScreenshotWorkflowCommands.cs     # changed: ValidateResumeAsync refuses a folder with no manifest as ManifestMissing
 MTM_WinUI3_Library.Workflow_Screenshots/
   Services/
@@ -32,7 +32,7 @@ specs/015-resume-screenshot-run/
     ValidateResumeAsync() @ MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs:635
       ValidateReadOperationAsync() @ MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotWorkflowCommands.cs:675
       Load() @ MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotManifestStore.cs:62
-+   Resume() @ MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs:342
++   ResumeAsync() @ MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSession.cs:342
 +     AcquireAsync() @ MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotOutputLock.cs:33
 +     Load() @ MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotManifestStore.cs:62
 ~     Save() @ MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotManifestStore.cs:25
@@ -107,7 +107,7 @@ note: a refused or failed resume leaves the workflow in the state it was in, and
 | Principle | Assessment |
 | --- | --- |
 | I. Library-First and Host-Agnostic Boundaries | PASS - the resume validation, the In progress reset, the version-aware activity read and the controller registry continuation stay in the platform-neutral Core session; the WinUI service only forwards to it and maps the result, and no WinUI or windowing type enters Core. |
-| II. Naming and Namespace Discipline | PASS - no new type or file; the new member is `Service_WorkflowScreenshotSession.Resume`, the change keeps file-scoped namespaces matching their folder, and the resume tests join the classes named after the session and the workflow commands they pin. |
+| II. Naming and Namespace Discipline | PASS - no new type or file; the new member is `Service_WorkflowScreenshotSession.ResumeAsync`, the change keeps file-scoped namespaces matching their folder, and the resume tests join the classes named after the session and the workflow commands they pin. |
 | III. WinUI 3 View Purity | PASS - no XAML, view model or code-behind changes; the `04-manager` management window belongs to the management UI card and this card records only its Core integration contract. |
 | IV. Offline, Local-Only and Privacy Safe | PASS - local filesystem only; resume keeps raw captures immutable, changes no saved step or image byte, and the tests use synthetic workflows under an owned temporary root with no real data. |
 | V. Test-Backed Behaviour | PASS - focused xUnit with FluentAssertions covers completed and incomplete runs, multiple resumes, version 1 manifest and activity artifacts, an interrupted resume through the existing write fault hook, a conflicting next file name, damaged runs, a busy folder and a video refusal, all under an owned temporary root. |
