@@ -1,0 +1,762 @@
+{
+  "workflow": "companion",
+  "specName": "Settled-frame automatic capture on UI change",
+  "branch": "main",
+  "currentStep": "implement",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2027-01-02T00:26:49.451Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2027-01-02T00:28:10.678Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2027-01-02T00:28:45.915Z"
+    },
+    {
+      "step": "plan",
+      "substep": "research",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:33:26.264Z"
+    },
+    {
+      "step": "plan",
+      "substep": "design",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:34:00.391Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:34:15.907Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2027-01-02T00:37:56.574Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:39:18.247Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2027-01-02T00:39:41.573Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:45:26.668Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:45:26.888Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:45:27.088Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:45:27.089Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:45:27.293Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:45:27.489Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:47:04.186Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:47:04.380Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:47:04.594Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:47:04.788Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:47:26.649Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:47:26.839Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:49:26.395Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:49:26.607Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:50:30.511Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:50:30.723Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:53:13.090Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:53:13.297Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:53:13.506Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T00:53:44.658Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T08:10:19.435Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T022",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T08:10:19.648Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T023",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T08:10:23.313Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T024",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T08:10:23.515Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T025",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T08:10:23.710Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T026",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T08:10:23.912Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T027",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T08:10:24.106Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T028",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T08:20:13.673Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T08:20:27.298Z"
+    }
+  ],
+  "telemetryInstanceId": "9e0708b3-231d-4174-bbca-59aa353ca68e",
+  "request": "Run the speckit.companion.specify step for MTM_DeepSeek card E02 (feature stable-captures: Integrate automatic capture only) through the Companion Auto pipeline — one card only.\n\nRepository: C:\\Users\\johnk\\Source\\repos\\MTM_WinUI3_Library (Windows x64, branch main, HEAD 7414976). The working tree already carries uncommitted, unverified C08 changes on main (specs/017-management-window evidence plus management-window library/test fixes). Preserve them untouched: do not revert, stage, commit or include them in this feature; place only E02 work in this feature.\n\nCard sources: MTM_DeepSeek/tasks/E02.md and MTM_DeepSeek/features/stable-captures.md; root narrative spec Workflow_Screenshots_Spec.md section \"Settled-Frame Automatic Capture\"; card checks E02.01–E02.04; linked view 26-live-screenshots; predecessors E01, D01, A01 are verified. Also read MTM_DeepSeek/00-START-HERE.md, MCP.md, EVIDENCE.md and .specify/memory/constitution.md.\n\nScope: integrate the existing Core settled-frame policy (Service_WorkflowScreenshotSettledFramePolicy and Service_WorkflowScreenshotSettledFrameComparer delivered by E01 in specs/007-settled-frame-policy) into automatic capture on UI change only (trigger UiChange) in the WinUI library Service_WorkflowScreenshots.RunDebouncedAutoCaptureAsync / UI observer / poll loop: wait the configured delay before every sample; per-window generation and cancellation; new genuine UI activity restarts only that window; polling observations of the settling animation must not continually reset the deadline; apply the existing minimum-change comparison to the final candidate only; keep the interactive exception for checkbox, toggle, selection and popup changes; maintain duplicate suppression; on timeout log a warning and submit the last candidate to the same filter; never publish intermediate frames or save after Stop; avoid holding the global capture gate during delays; SessionStart, WorkflowStep and Manual keep one sample. Add deterministic tests for filter suppression, interactive exception, timeout warning, generation race and other-window independence. Do not change unrelated behaviour, the C07/C08 management work, video recording, hotkey behaviour or settings ranges.\n\nAllocate the feature the way this project starts a spec and write the specification artifacts for E02; do not implement code in this step. Report the created feature directory, the size verdict and the route.",
+  "expectations": [
+    "Changing the settled-frame policy, its comparator, its constants or its Core tests delivered by the earlier card",
+    "Changing session start, workflow step or manual capture behaviour, their delays, their filters or their recorded triggers",
+    "Changing video recording, global hotkeys, settings keys, defaults or ranges, popup compositing, the poll loop's change threshold or the window tracker's saved-frame logic",
+    "Adding a setting to tune the settling limits; five frames, ten attempts beyond the first, twenty captures and ten seconds stay fixed",
+    "Persisting intermediate frames, adding a screenshot preview to the live session window, or writing settling state into the manifest, the activity log or any other stored file",
+    "Changing any stored schema version or the shape of activity and manifest records",
+    "Touching, reverting, staging, committing or including the uncommitted management-window work that is already in the working tree"
+  ],
+  "context": [
+    "area: MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs (RunDebouncedAutoCaptureAsync, OnUiActivityDetected, MarkInteractiveCapture, OnInteractiveActivityDetected, OnPopupActivityDetected, RunUiPollLoopAsync, CaptureStepAsync and CaptureStepCoreAsync, _captureGate, _pendingAutoCaptureWindows, _forceNextAutoCapture, CancelPendingAutoCapture)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotSettledFramePolicy.cs and Service_WorkflowScreenshotSettledFrameComparer.cs (E01 contract: Begin/Observe/Cancel/Forget/Reset/IsRunning, per-window generation, 0.05 percent tolerance, 5 matching frames, 20 attempts, 10 seconds, injected TimeProvider)",
+    "area: Service_WorkflowScreenshotWindowTracker (Observe, RequiresSave, MarkCaptured, Prune) and Service_WorkflowScreenshotSession (SaveCapture, AddActivityEvent, SaveActivityLog, Stop); Service_WorkflowScreenshots.RecordAppLogEvent sanitizes severity and message into an App-category activity event",
+    "area: ViewModel_WorkflowScreenshots_Initialize and Window_WorkflowScreenshots_Initialize (ActiveSummary shows saved step count, StatusMessage, ActivePath) and guide 26-live-screenshots",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests (xUnit + FluentAssertions, windowless Service_WorkflowScreenshots construction with a fake settings store and capture stub) and MTM_WinUI3_Library.Workflow_Screenshots.Tests (Core policy tests from E01)",
+    "constraint: constitution principles I-VII (Core purity, Service_ prefix naming, x:Bind purity, local-only privacy, test-backed behaviour, additive documented surfaces, .NET 10 x64 with no new warnings)",
+    "constraint: the uncommitted C07/C08 management-window work on main stays untouched; only E02 work belongs in specs/018-settled-auto-capture"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Automatic capture on UI change samples repeatedly and stops at five matching frames, twenty captures or ten seconds",
+      "tasks": [
+        "T007",
+        "T008"
+      ]
+    },
+    "FR-002": {
+      "title": "The settle delay, clamped to 100-5000 ms, is waited before every sample including the first",
+      "tasks": [
+        "T007",
+        "T008"
+      ]
+    },
+    "FR-003": {
+      "title": "Only the final candidate reaches disk, the manifest, the activity log, the step count or any announcement",
+      "tasks": [
+        "T007",
+        "T008",
+        "T009",
+        "T012"
+      ]
+    },
+    "FR-004": {
+      "title": "Only the final candidate passes the saved-frame minimum-change comparison and duplicate suppression",
+      "tasks": [
+        "T005",
+        "T009",
+        "T010"
+      ]
+    },
+    "FR-005": {
+      "title": "The interactive exception for checkbox, toggle, selection and popup changes applies to the final candidate",
+      "tasks": [
+        "T009",
+        "T010"
+      ]
+    },
+    "FR-006": {
+      "title": "Each window carries its own settling run, generation and cancellation; activity restarts only that window",
+      "tasks": [
+        "T008",
+        "T013",
+        "T014"
+      ]
+    },
+    "FR-007": {
+      "title": "Poll observations of a settling window never restart the run or extend its deadline",
+      "tasks": [
+        "T007",
+        "T008"
+      ]
+    },
+    "FR-008": {
+      "title": "Callbacks from superseded, cancelled or finished runs are ignored",
+      "tasks": [
+        "T013",
+        "T014"
+      ]
+    },
+    "FR-009": {
+      "title": "The global capture gate is not held while a settle delay is waited",
+      "tasks": [
+        "T008",
+        "T013"
+      ]
+    },
+    "FR-010": {
+      "title": "Timeout records one App/Warning activity record and submits the last valid candidate to the same filter",
+      "tasks": [
+        "T011",
+        "T012"
+      ]
+    },
+    "FR-011": {
+      "title": "A run with no valid candidate at timeout saves nothing and writes no empty frame",
+      "tasks": [
+        "T011",
+        "T012"
+      ]
+    },
+    "FR-012": {
+      "title": "Nothing saves, logs or announces after Stop or when automatic capture is switched off",
+      "tasks": [
+        "T006",
+        "T011",
+        "T012",
+        "T013",
+        "T014",
+        "T015"
+      ]
+    },
+    "FR-013": {
+      "title": "Session start, workflow step and manual captures keep taking exactly one sample each",
+      "tasks": [
+        "T015",
+        "T016"
+      ]
+    },
+    "FR-014": {
+      "title": "The live session window shows settling separately from the saved step count and announces committed captures only",
+      "tasks": [
+        "T006",
+        "T017",
+        "T018",
+        "T019",
+        "T020"
+      ]
+    },
+    "FR-015": {
+      "title": "The settling loop uses injectable delay, time and capture seams so tests are deterministic",
+      "tasks": [
+        "T002",
+        "T021"
+      ]
+    },
+    "FR-016": {
+      "title": "Settings, hotkeys, video, popup compositing, the tracker, management work and stored formats stay unchanged",
+      "tasks": [
+        "T016",
+        "T027"
+      ]
+    },
+    "FR-017": {
+      "title": "The integration reuses the existing Core settled-frame policy and comparer",
+      "tasks": [
+        "T005",
+        "T021",
+        "T022"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 6,
+    "projectedTasks": 12,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Integrate the Core settled-frame policy into automatic capture on UI change only: per-window settling runs with generation and cancellation, final-candidate filtering, interactive exception, timeout warning, no save after Stop, and one sample for the other triggers",
+  "size": "normal",
+  "unattended": true,
+  "workflow_name": "Default",
+  "planBlocks": [
+    "calls",
+    "code",
+    "states",
+    "screens"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "code",
+    "states",
+    "screens"
+  ],
+  "verified": [
+    {
+      "what": "The plan's diagrams and code references",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/018-settled-auto-capture --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "[plan-check] plan.md: 3 call paths, 17 lines, 1 screen, 10 parts, 1 code block, 1 state block (5 states). Every cited file and line checks out."
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "RunDebouncedAutoCaptureAsync keeps its pinned name and becomes the per-window settling loop; the post-capture tail of CaptureStepCoreAsync is extracted into one shared submit path",
+      "why": "the Core policy already owns the comparison, the limits and the delay clamp, and one submit path makes the filter, duplicate suppression and tracker update identical for single-sample and settled candidates",
+      "rejected": "a second submit path inside the loop, a new settling service class in Core, or renaming the method",
+      "by": "agent",
+      "at": "2027-01-02T00:33:56.555Z"
+    },
+    {
+      "decision": "per-window run state (window, generation, cancellation source, interactive flag) replaces the shared debounce fields",
+      "why": "the policy keys runs by window handle, and shared cancellation or a shared interactive flag would let one window restart or lower the threshold of another",
+      "rejected": "keeping the shared debounce token and re-beginning every window on any activity",
+      "by": "agent",
+      "at": "2027-01-02T00:33:56.555Z"
+    },
+    {
+      "decision": "manual capture no longer cancels a settling run while workflow step keeps its cancel call",
+      "why": "the spec says a manual capture leaves the settling run unaffected and the run never holds the gate during a delay; the workflow step path stays as it is today",
+      "rejected": "cancelling the run on manual capture, or skipping the gate wait when the gate is busy",
+      "by": "agent",
+      "at": "2027-01-02T00:33:56.555Z"
+    },
+    {
+      "decision": "one poll tick is extracted into RunUiPollTickAsync, refreshes the tracker baseline but triggers only when IsRunning is false, and forgets the run of a window that closed",
+      "why": "the poll loop re-captures the settling window every 500 ms and would push the deadline out forever; skipping the observation would leave a stale baseline and fire an extra run after settle",
+      "rejected": "skipping the observation of settling windows, or cancelling the run from the poll loop",
+      "by": "agent",
+      "at": "2027-01-02T00:33:56.555Z"
+    },
+    {
+      "decision": "the settling seams (time provider, wait, host window handle) and the activity and poll entry points are internal, through InternalsVisibleTo on the WinUI library",
+      "why": "five test entry points have no host-facing meaning and the windowless WinUI tests cannot build a real Window",
+      "rejected": "public optional constructor parameters like the earlier toolbar openFolder delegate, extracting a separate testable loop class, or driving a real host window in tests",
+      "by": "agent",
+      "at": "2027-01-02T00:33:56.555Z"
+    },
+    {
+      "decision": "the timeout warning goes through RecordAppLogEvent and is then persisted with SaveActivityLog",
+      "why": "RecordAppLogEvent adds the event without saving the log, so a run with no valid candidate would leave its warning in memory only",
+      "rejected": "relying on the save a submitted candidate performs, or writing a dedicated settling record",
+      "by": "agent",
+      "at": "2027-01-02T00:33:56.555Z"
+    },
+    {
+      "decision": "the settling state is the additive IService_WorkflowScreenshotService.IsSettling plus SettlingSummary and SettlingVisibility bound by one plain text block with no live setting, raised only when a run starts or ends",
+      "why": "the saved step count, summary and path belong to the committed session and sampling updates must announce nothing and take no focus",
+      "rejected": "reusing StatusMessage, or exposing per-window progress counts",
+      "by": "agent",
+      "at": "2027-01-02T00:33:56.555Z"
+    },
+    {
+      "decision": "session start, workflow step and manual capture keep their own delays and filters and never enter the settling loop",
+      "why": "FR-013 and the non-goals place those paths off limits; their tests pay the existing short waits once and never sleep a settle delay",
+      "rejected": "routing every delay through the new injectable seam",
+      "by": "agent",
+      "at": "2027-01-02T00:33:56.555Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Plan for E02 settled-frame automatic capture on UI change: per-window settling loop in Service_WorkflowScreenshots using the existing Core policy, gate held only around a capture or a save, final-candidate filter, timeout warning and one-sample triggers unchanged.",
+      "key_finding": "RecordAppLogEvent adds an activity event but does not persist it, and CaptureNowAsync currently cancels pending auto capture, so the plan requires saving the log after the timeout warning and dropping that cancel call to keep a manual capture from killing a settling run."
+    },
+    "tasks": {
+      "summary": "28 tasks in 10 phases: Setup T001, Foundational T002-T006, one phase per user story US1-US7, Polish T023-T028; the four card checks sit on T008, T010, T012 and T022."
+    }
+  },
+  "approach": "Service_WorkflowScreenshots replaces the shared debounce with per-window settling runs driven by Service_WorkflowScreenshotSettledFramePolicy: each window gets a generation and its own cancellation token, the settle delay is waited outside the capture gate, and only the Settled or TimedOut candidate goes through the existing minimum-change filter, duplicate suppression and save. The poll tick refreshes the tracker baseline without restarting a settling window, a timeout writes one App/Warning activity event that is persisted, Stop cancels every run, and session start, workflow step and manual capture still take one sample.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Added the WinUI library InternalsVisibleTo grant for the WinUI test project",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Properties/AssemblyInfo.cs"
+      ]
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Created the windowless settled auto capture test class with fake clock, wait seam, handle seam and the fifth-sample reproduction",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshots_SettledAutoCaptureTests.cs"
+      ]
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Added the additive IsSettling member and the internal settling seams with per-window run state",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotService.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs"
+      ],
+      "wave": "T003-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Added the additive IsSettling member and the internal settling seams with per-window run state",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotService.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs"
+      ],
+      "wave": "T003-T004"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Extracted the shared submit path used by the single-sample triggers and the settling loop",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs"
+      ]
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Implemented IsSettling over the run dictionary and cancel-all through the policy Reset",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs"
+      ]
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Added the sampling tests: clamped delay spacing, changing then matching frames, empty and unreadable samples, resized frames and poll ticks that never extend a run",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshots_SettledAutoCaptureTests.cs"
+      ]
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Turned RunDebouncedAutoCaptureAsync into the per-window settling loop with its own generation and cancellation, and extracted RunUiPollTickAsync",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs"
+      ]
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Added the final-candidate filter, interactive exception, duplicate suppression and intermediate-frame tests",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshots_SettledAutoCaptureTests.cs"
+      ]
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Threaded the run interactive flag through the shared submit path so only the final candidate is filtered",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs"
+      ]
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Added the timeout tests: twenty-attempt and ten-second limits, one persisted App/Warning record, last valid candidate and the no-candidate case",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshots_SettledAutoCaptureTests.cs"
+      ]
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Recorded the single App/Warning timeout event through RecordAppLogEvent, persisted it with SaveActivityLog and submitted only the last valid candidate",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs"
+      ]
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Added the independence, restart, stale-generation, gate, Stop, closed-window and auto-capture-off tests",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshots_SettledAutoCaptureTests.cs"
+      ]
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Guarded every sample and submit with the run generation and token, and forgot closed windows' runs from the poll tick",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs"
+      ]
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Added the single-sample trigger tests for session start, workflow step, manual capture and automatic capture off",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshots_SettledAutoCaptureTests.cs"
+      ]
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Removed the manual capture cancel call while keeping the independent 600 ms and 350 ms waits and the workflow step cancel",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs"
+      ]
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Added the live-session settling-state tests: settling beside an unchanged step count, cleared on settle, no announcement on a filtered timeout, cleared on Stop",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshots_SettledAutoCaptureTests.cs"
+      ]
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Added SettlingSummary and SettlingVisibility to the initialize view model and made the state-changed refresh safe without a dispatcher",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/ViewModels/ViewModel_WorkflowScreenshots_Initialize.cs"
+      ]
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Added the plain settling text block under the active summary with no live setting",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Initialize.xaml"
+      ]
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "Added the wait-seam, fake-clock limit, no-sleep and Core policy reuse proofs",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshots_SettledAutoCaptureTests.cs"
+      ]
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Observed view 26-live-screenshots live on the final TestHost with UIA-only winapp tools; fixed the session-window capture suppression and added the ActiveSummary polite live region; wrote the live observation in the report",
+      "files": [
+        "specs/018-settled-auto-capture/mtm-verification.md",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Initialize.xaml",
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshots_SettledAutoCaptureTests.cs"
+      ]
+    },
+    "T022": {
+      "status": "DONE",
+      "did": "Recorded the five required proofs with test names, commands, counts and exit codes plus the 36 focused and 36 Core settled-frame passes",
+      "files": [
+        "specs/018-settled-auto-capture/mtm-verification.md"
+      ]
+    },
+    "T023": {
+      "status": "DONE",
+      "did": "Documented the integration contract: internal seams and the one InternalsVisibleTo grant, per-window run state and cancellation sites, the one SubmitCapture path, the timeout warning path, boundary-only StateChanged, the reused Core policy and comparer, the session-window activity rule and why the narrative spec and docs stay untouched",
+      "files": [
+        "specs/018-settled-auto-capture/mtm-verification.md"
+      ]
+    },
+    "T024": {
+      "status": "DONE",
+      "did": "Wrote the five MCP dispositions (serena used, microsoft-learn used, context7 out-of-scope, winapp used, sonarqube unavailable with fallback) and validated them with the kit checker",
+      "files": [
+        "specs/018-settled-auto-capture/mtm-mcp.json"
+      ]
+    },
+    "T025": {
+      "status": "DONE",
+      "did": "Wrote the card run record with four distinct results, the 26-live-screenshots view result, repository-relative evidence files and verification commands with counts and exit codes",
+      "files": [
+        "MTM_DeepSeek/.run/E02.json"
+      ]
+    },
+    "T026": {
+      "status": "DONE",
+      "did": "Ticked the four card checkboxes E02.01-E02.04 after their tests and live inspection passed",
+      "files": [
+        "MTM_DeepSeek/tasks/E02.md"
+      ]
+    },
+    "T027": {
+      "status": "DONE",
+      "did": "Ran the Success Criteria validation: focused class 36, full WinUI 107, full Screenshots 335, Release x64 solution build 0 warnings 0 errors, dotnet format verify exit 0, verify-ci exit 0 in 75.6s",
+      "files": [
+        "specs/018-settled-auto-capture/mtm-verification.md"
+      ]
+    },
+    "T028": {
+      "status": "DONE",
+      "did": "Recorded four gate receipts from fresh read-only passes (verify-tasks PASS 27 tasks, verify.run PASS after delta re-verification, review.run PASS approve-with-notes after follow-up, tdd.verify PASS with reproducible red evidence and the installed command's BLOCKED profile check kept visible) plus the review follow-up table",
+      "files": [
+        "specs/018-settled-auto-capture/mtm-verification.md"
+      ]
+    }
+  }
+}

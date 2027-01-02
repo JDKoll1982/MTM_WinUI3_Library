@@ -1,0 +1,33 @@
+{
+  "card": "E02",
+  "servers": {
+    "serena": {
+      "status": "used",
+      "tool": "serena-initial_instructions, serena-serena_repl",
+      "target": "Active Serena session 1d86c683 with the csharp language server; s.lsp.find_symbol on Service_WorkflowScreenshots/SubmitCapture and ViewModel_WorkflowScreenshots_Initialize/SettlingSummary, then s.lsp.find_referencing_symbols on SubmitCapture",
+      "result": "Serena returned SubmitCapture as a method at 0-based lines 1211-1271 of Service_WorkflowScreenshots.cs and SettlingSummary as a property at lines 53-54 of ViewModel_WorkflowScreenshots_Initialize.cs; the reference search returned exactly two callers of SubmitCapture, CaptureStepCoreAsync (line 1177, the single-sample triggers) and SubmitSettledCandidateAsync (line 1509, the settling loop), which confirms the one submit path the integration contract describes."
+    },
+    "microsoft-learn": {
+      "status": "used",
+      "tool": "microsoft-learn-microsoft_docs_search",
+      "target": "Public platform API AutomationProperties.LiveSetting for an announced text change in XAML; query 'AutomationProperties.LiveSetting XAML TextBlock screen reader announcement polite WinUI'",
+      "result": "The search returned the Windows.UI.Xaml.Automation.AutomationProperties.LiveSetting attached property documentation (https://learn.microsoft.com/en-us/uwp/api/windows.ui.xaml.automation.automationproperties.livesettingproperty) and the accessibility guidance that a live region's changed content is announced at the politeness set on it. Decision: the ActiveSummary TextBlock, whose text changes exactly once at a committed capture, carries AutomationProperties.LiveSetting=Polite and the new settling TextBlock carries none, so the committed capture is the only thing announced while frames are sampled."
+    },
+    "context7": {
+      "status": "out-of-scope",
+      "reason": "No third-party library API was added or changed by this card: the integration uses only the existing WinUI library service and its Windows App SDK 2.7.0 controls, and the already pinned xUnit 2.9.3 and FluentAssertions 8.10.0 packages; the Core settled-frame policy and comparer were reused unchanged."
+    },
+    "winapp": {
+      "status": "used",
+      "tool": "winapp-launch_app, winapp-close_app, winapp-invoke_element, winapp-find_elements, winapp-get_snapshot, winapp-get_focused_element, winapp-take_screenshot_optimized, winapp-list_desktop_windows, winapp-start_event_monitor, winapp-get_event_log, winapp-stop_event_monitor",
+      "target": "Release x64 Workflow_Screenshots TestHost over fresh synthetic temp roots (1f6f671d109642edb889a6ebd33e9157 and 6239aa81ad4c40e3b36c097392df29c3); live session window 26-live-screenshots states during settling, after a committed UiChange capture, during a manual Capture Now pressed in the wait, and after Stop Capture; UIA tools only, no coordinate input",
+      "result": "Final build: invoking the host dropdown popup while the session window was open showed 'Sampling the screen until it settles...' beside 'Capturing \"Settled final check\" - Saved steps: 1'; the settling run then committed exactly one UiChange frame (activity.json sequence 3, 02:03:24.228, file Settled final check-002.png 63023 bytes, later screenshot showed Saved steps: 2 with the settling line gone). Earlier build run: Saved steps stayed 4 through the first wait before the run committed step 5 (UiChange, 01:59:10.096); in a second wait that began at Saved steps 6, Capture Now pressed in the wait saved step 7 immediately (Manual, 02:00:00.566, Settled live check-007.png) and the run then committed step 8 (UiChange, 02:00:02.500, Settled live check-008.png); focus stayed on the host dropdown item. Stop Capture pressed while the settling text was visible ended the session at 02:03:45.983 with no further frame, log record or manifest step and the window returned to 'Set up capture'. Blocked: a screen-reader announcement itself cannot be heard through UIA, and a timeout run lasts 10 s so it was not caught live."
+    },
+    "sonarqube": {
+      "status": "unavailable",
+      "reason": "Standing outcome recorded in docs/agent-environment.md and earlier cards: Docker is installed but the Docker Desktop Linux engine pipe is not running, localhost:9000 MCP health is unreachable and no SonarQube project key is bound for this repository.",
+      "fallback": "Local verification: Release x64 solution build 0 warnings and 0 errors, 37 focused Service_WorkflowScreenshots_SettledAutoCaptureTests tests, 108 WinUI facade tests, 335 Workflow Screenshots tests, 36 Core settled-frame policy and comparer tests, dotnet format --verify-no-changes exit 0 and pwsh -NoProfile -File eng/verify-ci.ps1 exit 0 in 71.8s.",
+      "result": "No SonarQube findings could be read for the changed files and no clean scan is claimed; the local analyzers, tests, formatter and local CI gate stand in place of the connected scan."
+    }
+  }
+}
