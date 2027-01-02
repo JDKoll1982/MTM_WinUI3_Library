@@ -738,6 +738,37 @@
     "views": []
   },
   {
+    "id": "F06",
+    "depends": [
+      "F01",
+      "C08",
+      "A01"
+    ],
+    "title": "Start video sessions from the WinUI host",
+    "source": "Session service, Initialize, TitleBarButton and the new-workflow creation flow in the WinUI project",
+    "lines": "122-171 336-349",
+    "checks": [
+      "Honor the mode chosen in the new-workflow flow: selecting Video creates a video workflow exactly as F01 defines it (one MP4 at the workflow root, no raw or annotated folders, no steps); selecting Screenshots keeps the current behavior. A video workflow is never silently created as a screenshots workflow.",
+      "Expose video Arm and Start in the WinUI session service: Arm only on a valid named Video session; Capture Now or its hotkey enters WaitingForHostAction; recording starts only on the first later eligible host UI Automation action. Toolbar events, internal windows and delayed prior generations never start a recording.",
+      "Reflect a live video session in the host and the management window with the same lockout contract as a screenshot session: commands disabled with the paused InfoBar while recording or paused, re-enabled immediately on Stop, and the current session state announced.",
+      "Test mode-correct creation for both modes, arm with no eligible action (nothing records), repeated Arm and Capture Now presses, stop before the first frame, and an end-to-end live UIA pass on the TestHost that arms a video session, starts it on an eligible host action, and stops it."
+    ],
+    "gate": "shots",
+    "prior": [],
+    "feature": "video-session",
+    "spec": "Workflow_Screenshots_Spec.md",
+    "keys": [
+      "F06.01",
+      "F06.02",
+      "F06.03",
+      "F06.04"
+    ],
+    "views": [
+      "16-armed",
+      "07-transport"
+    ]
+  },
+  {
     "id": "F02",
     "depends": [
       "F01",

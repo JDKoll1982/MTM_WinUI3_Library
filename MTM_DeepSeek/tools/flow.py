@@ -21,7 +21,7 @@ def lint():
         more={i for i,c in cards.items() if set(c['depends'])<=done}-done
         if not more:break
         done.update(more)
-    need(len(done)==len(cards)==51,'Unknown or cyclic card dependency')
+    need(len(done)==len(cards)==52,'Unknown or cyclic card dependency')
     keys=[]
     for i,c in cards.items():
         body=read(KIT/'tasks'/f'{i}.md')
@@ -29,8 +29,8 @@ def lint():
         for key,item in zip(c['keys'],c['checks']):
             need(key+' '+item in body and (i=='A01' or key+' '+item in body2),'Card drift '+key)
             keys.append(key)
-    need(len(set(keys))==len(keys)==180,'Coverage changed')
-    print('51 cards, 180 checks. References and dependency graph passed.')
+    need(len(set(keys))==len(keys)==184,'Coverage changed')
+    print('52 cards, 184 checks. References and dependency graph passed.')
 def form(i):return STATE/(i+'.json')
 def load(i):
     c=cards[i]

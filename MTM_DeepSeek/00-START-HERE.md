@@ -4,7 +4,7 @@ This is the entry point for both libraries. The current checkpoint is [C02](task
 
 ## MCP tools at every stage
 
-Read [MCP.md](MCP.md) before specify and on resume. After next identifies the card, run `python -B MTM_DeepSeek/tools/flow.py mcp C02` with its actual ID. Confirm the host exposes each tool. Use the applicable tools during discovery, planning, implementation, review and native testing. Carry this requirement into every Companion dispatch and worktree. Include mtm-mcp.json as a verification deliverable. Never launch another Auto to gather evidence.
+Read [MCP.md](MCP.md) before specify and on resume. After next identifies the card, run `python -B MTM_DeepSeek/tools/flow.py mcp C02` with its actual ID. Confirm the host exposes each tool. Use the applicable tools during discovery, planning, implementation, review and native testing. Carry this requirement into every Companion dispatch and worktree. Include mtm-mcp.json as a verification deliverable. Never launch another Auto to gather evidence. Every winapp live pass follows [WINAPP-SPEED.md](WINAPP-SPEED.md): script-first, one launch, snapshot once per screen, condition waits, budgeted and metered.
 
 ## Before specify
 
