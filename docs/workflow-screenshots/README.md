@@ -22,7 +22,7 @@ Resolve IService_WorkflowScreenshotService. Assign it to WorkflowScreenshotTitle
 Confirm availability against the installed build. Until implementation and Windows checks pass, the following are target behaviors.
 
 - Name each workflow explicitly. Automatic capture on UI changes remains independent. The default delay is 700 ms. Wait for five matching frames, bounded by ten seconds or twenty attempts.
-- When idle, right-click the title-bar button or press Shift+F10. Select an existing workflow or Manage workflows. Editing steps changes filenames and metadata while preserving image bytes. Resume appends only to screenshot workflows. Confirm the exact folder before deletion.
+- When idle, right-click the title-bar button or press Shift+F10. Select an existing workflow or Manage workflows, which opens the library-owned management window with every workflow, its detail pane and the management commands (Delete… isolated at the left and Resume capture as the primary action). Editing steps changes filenames and metadata while preserving image bytes. Resume appends only to screenshot workflows. Confirm the exact folder before deletion.
 - Choose Screenshots or Video. Video arms first. Use Capture Now, then perform a host action to begin. Pause excludes elapsed time. Stop finalizes one silent MP4. To record again start a new take. Video does not use image review.
 - Manifest v2 retains legacy screenshot reads. Activity v2 references local controls.json descriptors. Reviewers resolve short IDs and distinguish redaction from missing evidence. Keep both sidecars private. Host events remain available after sanitization. Never assume screen pixels are safe to share.
 

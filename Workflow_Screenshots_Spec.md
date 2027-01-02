@@ -62,9 +62,14 @@ except where a change below says otherwise.
       folder (`docs/Tutorial Screenshots` by default), sorted by name. Each workflow entry opens
       its own submenu with the actions **Resume capture**, **Open review**, **Rename…**,
       **Edit steps…**, **Edit details…**, **Delete…**, and **Open folder**.
-    - A **Manage workflows…** command that calls the shared service's management entry point; until
-      the management window exists that entry point reports that workflow management is not
-      available yet instead of failing silently.
+    - A **Manage workflows…** command that calls the shared service's management entry point,
+      which opens (or activates the already-open) library-owned `Window_WorkflowScreenshots_Manage`.
+      The window registers with `Helper_WorkflowScreenshotInternalWindows` before it is first shown
+      and unregisters on close, lists every workflow with its detail pane and the eight commands,
+      routes every action, inline save and dialog commit through
+      `Service_WorkflowScreenshotManagementCommands`, and locks out every command during a capture or
+      recording session. The entry point still returns the existing `NotAvailable` refusal when the
+      window cannot be shown.
 - The context menu and the workflow management window share one management command layer over the
   shared workflow screenshot service. Each command receives the workflow's stable name, and the
   layer rechecks the active-session interlock immediately before it dispatches.
@@ -74,13 +79,18 @@ except where a change below says otherwise.
 
 #### Workflow management window
 
-- A library-owned window (registered with `Helper_WorkflowScreenshotInternalWindows` so it is never
-  captured and does not appear in the workflow list) shows all workflows with:
+- A library-owned window (`Window_WorkflowScreenshots_Manage`, registered with
+  `Helper_WorkflowScreenshotInternalWindows` before first show and unregistered on close, so it is
+  never captured and does not appear in the workflow list) shows all workflows with:
     - workflow name, capture mode (Screenshots or Video), completion status, step or video count,
-      and last activity timestamp.
+      and last activity timestamp; the redesigned list shows a mode icon, secondary text and a
+      green Completed or amber Incomplete status pill with a glyph and text.
     - a detail pane with the workflow's notes, folder path, manifest and sidecar file names.
-- The window offers the same actions as the context menu, plus inline editing for step names and
-  workflow notes.
+- The window offers the same eight commands as the context menu, plus inline editing for step names
+  and workflow notes. The redesigned footer isolates `Delete…` at the left, groups `Open review`,
+  `Edit steps…` and a `More actions` menu (`Rename…`, `Edit details…`, `Open folder`,
+  `Manage workflows…`) at the right, and keeps one accent primary action, `Resume capture`, at the
+  far right; the same commands, enable rules and automation identifiers apply.
 - Management actions are disabled while a capture or recording session is active; the actions are
   re-enabled as soon as the session stops.
 - Errors (locked file, invalid name, target exists) are shown in an `InfoBar` without closing the
