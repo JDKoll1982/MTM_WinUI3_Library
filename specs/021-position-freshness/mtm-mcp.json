@@ -1,0 +1,33 @@
+{
+  "card": "W02",
+  "servers": {
+    "serena": {
+      "status": "used",
+      "tool": "serena-serena_repl (s.lsp.find_symbol, s.lsp.find_referencing_symbols)",
+      "target": "MTM_WinUI3_Library.Factory_Wayfinding.Core/PositionFreshnessResolver and PositionPolicy.MaximumAge after the change",
+      "result": "find_symbol resolved PositionFreshnessResolver in PositionFreshness.cs with Offer, ReportLoss, Pin, Reset, Dispose, OnTimer and ScheduleLocked members, and find_referencing_symbols on PositionPolicy.MaximumAge returned only Resolve in Positioning.cs, NextEvaluation in PositionFreshness.cs and the three new PositionPolicyTests cases, so no caller outside the freshness contract reads the limits."
+    },
+    "microsoft-learn": {
+      "status": "used",
+      "tool": "microsoft-learn-microsoft_docs_search and microsoft-learn-microsoft_docs_fetch",
+      "target": "https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider.createtimer?view=net-10.0",
+      "result": "The net-10.0 page confirms CreateTimer returns ITimer, the callback is documented as reentrant and may run on two threads, InfiniteTimeSpan disables a timer and Change re-enables it, which is why the resolver holds one lock with the Changed event raised outside it and schedules one tick past the limit."
+    },
+    "context7": {
+      "status": "out-of-scope",
+      "reason": "No third-party API changed: Mapsui.WinUI 5.2.0, SkiaSharp 3.119.4, CommunityToolkit.Mvvm 8.4.2 and Microsoft.Extensions.DependencyInjection 10.0.9 are untouched and the freshness clock is the framework System.TimeProvider, so no library documentation query applied."
+    },
+    "winapp": {
+      "status": "used",
+      "tool": "winapp-launch_app, winapp-click_element, winapp-select_option, winapp-take_screenshot, winapp-get_focused_element, winapp-element_exists, winapp-close_app",
+      "target": "MTM_WinUI3_Library.Factory_Wayfinding.TestHost synthetic demo map: TestHarness.ReloadMap, TestHarness.Location, Rack A-12 item, Wayfinding.Route, Wayfinding.Status, Wayfinding.Steps",
+      "result": "While fresh the status read Satellite GPS ±5 m · ready for directions. with the marker, accuracy ring and route drawn and steps 01 and 02 listed; after 20 seconds with no input the status read No location selected — search and map still work. Choose a starting point to route., marker ring and route were gone, Steps no longer existed, Rack A-12 stayed selected, the panel showed Choose a starting point to calculate the route. and focus was on TestHarness.Location."
+    },
+    "sonarqube": {
+      "status": "unavailable",
+      "reason": "sonarqube search_my_sonarqube_projects returns only MTM_Waitlist, MTM_WIP_Application and MTM_Receiving_Application, so no SonarQube project covers MTM_WinUI3_Library and the touched files have no server-side analysis to read.",
+      "fallback": "Ran the build-time .NET analyzers through dotnet build Release x64 (0 Warning(s), 0 Error(s)), the Wayfinding Core and WinUI xUnit suites, dotnet format --verify-no-changes (exit 0) and a ripgrep scan for TODO, FIXME, HACK and XXX over every touched path (no matches).",
+      "result": "No SonarQube rule findings were available for the touched files, so this check rests on the local analyzer, test and format results; no clean server scan is claimed."
+    }
+  }
+}

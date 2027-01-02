@@ -1,0 +1,988 @@
+{
+  "workflow": "companion",
+  "specName": "Position freshness in active sessions",
+  "branch": "021-position-freshness",
+  "currentStep": "implement",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2027-01-02T11:17:00.330Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2027-01-02T11:18:15.680Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2027-01-02T11:19:14.980Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T11:29:14.825Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2027-01-02T11:29:53.606Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T11:35:40.052Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2027-01-02T11:36:12.401Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T11:41:12.330Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T11:41:12.331Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T11:42:58.593Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T11:42:58.593Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T11:42:58.594Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T11:42:58.594Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T11:42:58.594Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T11:42:58.595Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T11:42:58.595Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T11:43:36.831Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T11:45:32.760Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T12:04:58.993Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T12:04:58.994Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T12:04:58.994Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T12:04:58.995Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T12:04:58.995Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T12:04:58.996Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T12:04:58.996Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T12:04:58.996Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T12:04:58.997Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T12:08:37.164Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T12:31:00.900Z"
+    }
+  ],
+  "telemetryInstanceId": "02e64349-e6e0-44ff-9a7a-76a3fadad21a",
+  "request": "W02 — unattended: true. Run ONLY card W02 (map-storage: freshness contract; predecessors W01, A01 verified). One card only, no nested Auto. Fill .run/W02.json and set verified ONLY if all 3 checks W02.01-W02.03 pass with genuine MTM-CONSTITUTION: PASS evidence. Final gate: pwsh -NoProfile -File eng/verify-ci.ps1 -> exit 0 AND python -B MTM_DeepSeek/tools/flow.py lint -> exit 0.",
+  "expectations": [
+    "No source-picker pane, pin control or forget-location control from the position source concept",
+    "No change to origin validation rules from W01",
+    "No change to beacon sampling, RSSI smoothing or the real GNSS and Bluetooth provider contracts",
+    "No new position source and no network-derived location",
+    "No change to map schema, map store, route service, search, calibration, CLI or TestHost simulation",
+    "No persistence of positions, freshness state or source pins"
+  ],
+  "context": [
+    "area: MTM_WinUI3_Library.Factory_Wayfinding.Core/Positioning.cs - PositionPolicy.Resolve filters future timestamps and applies 15 s satellite / 8 s beacon limits and a pinned source, but its only caller is PositionPolicyTests",
+    "area: MTM_WinUI3_Library.Factory_Wayfinding/ViewModels/ViewModel_FactoryWayfinding.cs - SetPositionAsync accepts a host sample through OriginPolicy with no age check; ApplySession re-resolves it on reload; RecalculateRouteAsync, StartPointRequested and Dispose define the loss, check-in and session-end boundaries",
+    "area: MTM_WinUI3_Library.Factory_Wayfinding/Controls/FactoryMapControl.xaml.cs - UpdatePositionLayers draws marker and accuracy/zone ring from the bound CurrentPosition and clears both when it is null",
+    "area: MTM_WinUI3_Library.Factory_Wayfinding.TestHost/MainPage.xaml.cs - simulated location choices are stamped DateTimeOffset.Now and applied through SetPositionAsync; OnStartPointRequested focuses the location combo",
+    "area: MTM_WinUI3_Library.Factory_Wayfinding/Infrastructure/ServiceCollectionExtensions.cs - ViewModel_FactoryWayfinding is registered transient, so one view model instance means one window",
+    "area: MTM_WinUI3_Library.Factory_Wayfinding.Tests/PositionPolicyTests.cs and OriginPolicyTests.cs - existing xUnit Assert tests for the Core date and map validation rules",
+    "constraint: constitution I Core stays net10.0 platform-neutral; II Service_/ViewModel_/Helper_ prefixes; V xUnit Assert, deterministic tests; VI XML docs and doc sync",
+    "constraint: NuGet.config lists only CommunityToolkit-Labs, so no new package may be added; a fake TimeProvider is written inside the test project",
+    "constraint: local CI only through eng/verify-ci.ps1; no commit and no push in this card",
+    "reference: MTM_DeepSeek/ui/24-beacon.md and 24-beacon.png - position source pane concept; pinned expiry removes the origin, preserves the target and offers return to automatic"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Each window owns exactly one freshness resolver and shares no samples, pin, expiry or loss state",
+      "tasks": [
+        "T005",
+        "T007",
+        "T008",
+        "T011"
+      ],
+      "tests": [
+        "PositionFreshnessResolverTests::TwoResolversOnSeparateClocks_KeepIndependentCurrentReadings; ViewModel_FactoryWayfindingPositionTests::TwoWindowsWithSeparateClocks_ExpireIndependently"
+      ]
+    },
+    "FR-002": {
+      "title": "The resolver reads the current time through an injectable TimeProvider clock",
+      "tasks": [
+        "T001",
+        "T005",
+        "T007",
+        "T008"
+      ],
+      "tests": [
+        "PositionFreshnessResolverTests::Current_ReadsTheInjectedClock_SoASatelliteReadingIsCurrentAtTheLimitAndGoneASecondLater"
+      ]
+    },
+    "FR-003": {
+      "title": "Age limits stay 15 s satellite and 8 s beacon from one place; manual check-in never ages out",
+      "tasks": [
+        "T004",
+        "T005",
+        "T006",
+        "T010"
+      ],
+      "tests": [
+        "PositionPolicyTests::MaximumAge_ReturnsTheExistingLimitForEachSensor",
+        "MaximumAge_ReturnsNullForManualCheckIn"
+      ]
+    },
+    "FR-004": {
+      "title": "A reading stamped after the clock is rejected and never shown or used",
+      "tasks": [
+        "T003",
+        "T005",
+        "T007"
+      ],
+      "tests": [
+        "PositionFreshnessResolverTests::Offer_AFutureReadingIsNeverCurrentUntilTheClockReachesItsTimestamp; ViewModel_FactoryWayfindingPositionTests::SetPositionAsync_AFutureStampedSample_IsNeverShownOrUsedAsTheStartingPoint"
+      ]
+    },
+    "FR-005": {
+      "title": "Automatic selection keeps satellite over beacon over manual, newest first",
+      "tasks": [
+        "T005",
+        "T006",
+        "T007"
+      ],
+      "tests": [
+        "PositionFreshnessResolverTests::Current_PrefersSatelliteThenBeaconThenManualAndNewestFirstWithinASource"
+      ]
+    },
+    "FR-006": {
+      "title": "While a source is pinned, other sources never become the shown position",
+      "tasks": [
+        "T005",
+        "T007",
+        "T010"
+      ],
+      "tests": [
+        "PositionFreshnessResolverTests::Pin_SuppressesEveryOtherSource_AndLeavesCurrentNullWhenThePinnedSourceHasNoFreshReading",
+        "PinnedSource_SuppressesOtherSourcesAndRaisesNothingWhileThePinnedSourceIsAbsent"
+      ]
+    },
+    "FR-007": {
+      "title": "The resolver re-evaluates on a clock-driven timer so expiry takes effect with no new callbacks",
+      "tasks": [
+        "T003",
+        "T005",
+        "T007",
+        "T008",
+        "T010"
+      ],
+      "tests": [
+        "PositionFreshnessResolverTests::Changed_IsRaisedOnceWhenTheSatelliteLimitPasses_AndNotWhileTheOutcomeStaysTheSame"
+      ]
+    },
+    "FR-008": {
+      "title": "A reported source loss drops the reading immediately and releases the pin",
+      "tasks": [
+        "T007",
+        "T010",
+        "T011"
+      ],
+      "tests": [
+        "PositionFreshnessResolverTests::ReportLoss_DropsTheReadingBeforeItsLimit_AndReleasesThePinItHeld; ViewModel_FactoryWayfindingPositionTests::RejectedSampleForASource_DropsItsReadingAtOnce_AndAFreshReadingOfAnotherSourceBecomesCurrent"
+      ]
+    },
+    "FR-009": {
+      "title": "On loss the marker and ring clear and the route and steps clear while the target and route request stay",
+      "tasks": [
+        "T005",
+        "T008",
+        "T010",
+        "T014"
+      ],
+      "tests": [
+        "ViewModel_FactoryWayfindingPositionTests::Expiry_AtTheLimitAndOneTickLater_ClearsTheBoundPositionRouteAndSteps_AndKeepsTheTarget"
+      ],
+      "assumes": "the drawn marker and ring clearing rests on the live TestHost screenshot and the unchanged FactoryMapControl null-position clear"
+    },
+    "FR-010": {
+      "title": "On loss with a route active the existing starting-point prompt and request offer check-in for that target",
+      "tasks": [
+        "T005",
+        "T008",
+        "T010"
+      ],
+      "tests": [
+        "ViewModel_FactoryWayfindingPositionTests::Expiry_AtTheLimitAndOneTickLater_ClearsTheBoundPositionRouteAndSteps_AndKeepsTheTarget",
+        "Expiry_WithNoRouteRequested_RaisesNoStartPointRequest_AndKeepsTheSelection"
+      ]
+    },
+    "FR-011": {
+      "title": "A map reload rebinds the resolver and drops out-of-date readings and timers from the old map",
+      "tasks": [
+        "T008",
+        "T011"
+      ],
+      "tests": [
+        "ViewModel_FactoryWayfindingPositionTests::ReloadMapAsync_KeepsAStillValidReading_AndDropsOneTheReloadedMapRejects"
+      ]
+    },
+    "FR-012": {
+      "title": "Page unload, view model dispose or no map stops the timer and drops state",
+      "tasks": [
+        "T008",
+        "T009",
+        "T011"
+      ],
+      "tests": [
+        "ViewModel_FactoryWayfindingPositionTests::EndPositionSessionAndDispose_ClearTheShownPosition_AndStopTheTimer",
+        "LossWhileARouteCalculationIsRunning_LeavesNoRoutePublished"
+      ]
+    },
+    "FR-013": {
+      "title": "The view model drives the shown position through the Core freshness resolver and keeps origin policy wording",
+      "tasks": [
+        "T003",
+        "T008",
+        "T010"
+      ],
+      "tests": [
+        "ViewModel_FactoryWayfindingPositionTests::SetPositionAsync_WithOnlyStaleReadings_LeavesNoCurrentPositionAndNoRoute",
+        "AcceptedReadings_KeepTheSourceLabels_AndARejectedSampleKeepsTheOriginRejectionText"
+      ]
+    },
+    "FR-014": {
+      "title": "Status and source text state the loss in plain words and keep accepted-source labels",
+      "tasks": [
+        "T008",
+        "T010",
+        "T012",
+        "T014"
+      ],
+      "tests": [
+        "ViewModel_FactoryWayfindingPositionTests::AcceptedReadings_KeepTheSourceLabels_AndARejectedSampleKeepsTheOriginRejectionText"
+      ],
+      "assumes": "the wording a screen reader announces was not verified; the live screenshot text and the test assertions stand in"
+    },
+    "FR-015": {
+      "title": "Fake-clock Core tests cover limit, one second later, no callbacks, forced loss, two windows, reload and session end",
+      "tasks": [
+        "T001",
+        "T002",
+        "T005",
+        "T010",
+        "T011",
+        "T015"
+      ],
+      "tests": [
+        "PositionFreshnessResolverTests::NoCallbackFiresAfterReset_HoweverFarTheClockAdvances",
+        "NoCallbackFiresAfterDispose_HoweverFarTheClockAdvances",
+        "AfterAReadingIsDropped_NoExpiryCallbackForItFiresOnTheClock; ViewModel_FactoryWayfindingPositionTests::ReloadMapAsync_KeepsAStillValidReading_AndDropsOneTheReloadedMapRejects"
+      ]
+    },
+    "FR-016": {
+      "title": "Positions are never logged or stored and freshness state stays in memory",
+      "tasks": [
+        "T007",
+        "T008",
+        "T012",
+        "T016"
+      ],
+      "tests": [
+        "PositionFreshnessResolverTests::NoCallbackFiresAfterReset_HoweverFarTheClockAdvances"
+      ],
+      "assumes": "no log or file write exists in the diff; the scan is by inspection over PositionFreshness.cs and the view model"
+    },
+    "FR-017": {
+      "title": "The change stays in Core positioning, view model wiring, tests and positioning docs",
+      "tasks": [
+        "T012",
+        "T013",
+        "T016",
+        "T021"
+      ],
+      "tests": [
+        "git status shows only Core positioning",
+        "the view model",
+        "two page lines",
+        "the tests and the positioning docs"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 6,
+    "projectedTasks": 12,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Wire a per-window, clock-driven position freshness contract into active Wayfinding sessions so stale readings clear the marker and route while the target stays and check-in is offered",
+  "size": "normal",
+  "source": "W02",
+  "workflow_name": "Default",
+  "concerns": [
+    {
+      "note": "Question 1 assumed: the Choose a source pane from guide 24 is not built by this card; it stays an integration-contract deliverable and the pane is deferred.",
+      "step": "specify"
+    },
+    {
+      "note": "Question 2 assumed: offering check-in reuses the existing starting-point prompt and StartPointRequested rather than a new dialog.",
+      "step": "specify"
+    },
+    {
+      "note": "A host that binds ViewModel_FactoryWayfinding without ever constructing FactoryWayfindingPage would get timer outcomes applied on the timer thread; the page attaches its DispatcherQueue in its constructor",
+      "step": "implement"
+    },
+    {
+      "note": "An older sample offered for a source replaces a fresher held reading of that source, per data-model Held readings; a later provider card may want a timestamp guard",
+      "step": "implement"
+    }
+  ],
+  "unattended": true,
+  "planBlocks": [
+    "calls",
+    "code",
+    "states",
+    "screens"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "code",
+    "states",
+    "screens"
+  ],
+  "verified": [
+    {
+      "what": "The plan's diagrams and code references",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/021-position-freshness --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "[plan-check] plan.md: 2 call paths, 15 lines, 1 screen, 8 parts, 1 code block, 1 state block (3 states). Every cited file and line checks out."
+    },
+    {
+      "what": "Stale host sample accepted live before the fix and refused after (T003)",
+      "result": "Red Assert.Null failure on a 9 s beacon sample, green after the resolver wiring"
+    },
+    {
+      "what": "Live TestHost observation of expiry on the real page (T014)",
+      "result": "Fresh status Satellite GPS +/-5 m with marker, ring and route; after 15 s the marker, ring, route and steps were gone with the target kept and focus on the starting point control"
+    },
+    {
+      "what": "Wayfinding Core tests",
+      "command": "dotnet test MTM_WinUI3_Library.Factory_Wayfinding.Tests/MTM_WinUI3_Library.Factory_Wayfinding.Tests.csproj -c Release -p:Platform=x64 --nologo",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.0,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Factory_Wayfinding.Tests\\bin\\x64\\Release\\net10.0\\MTM_WinUI3_Library.Factory_Wayfinding.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:   110, Skipped:     0, Total:   110, Duration: 1 s - MTM_WinUI3_Library.Factory_Wayfinding.Tests.dll (net10.0)",
+      "commit": "263bebc",
+      "tree": "f3f8429f8c668a3eeba91192570eb3e4c01dd5f2"
+    },
+    {
+      "what": "Wayfinding WinUI tests",
+      "command": "dotnet test MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests.csproj -c Release -p:Platform=x64 --nologo",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 6.6,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests\\bin\\x64\\Release\\net10.0-windows10.0.22621.0\\MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:    63, Skipped:     0, Total:    63, Duration: 180 ms - MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests.dll (net10.0)",
+      "commit": "263bebc",
+      "tree": "48bacafddb8f9c6e5d15e2a9248be1491331f239"
+    },
+    {
+      "what": "Solution build",
+      "command": "dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -c Release -p:Platform=x64 --nologo",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 9.6,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:09.39",
+      "commit": "263bebc",
+      "tree": "2e7a1ffe6ff5f00733bffa6db9591412a72b28bb"
+    },
+    {
+      "what": "Format verification",
+      "command": "dotnet format MTM_WinUI3_Library.Workflow_Screenshots.slnx --verify-no-changes --verbosity minimal",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 20.3,
+      "result": "Warnings were encountered while loading the workspace. Set the verbosity option to the 'diagnostic' level to log warnings.",
+      "commit": "263bebc",
+      "tree": "974aaf55ae8440708affee15f53d4746f3b58ce1"
+    },
+    {
+      "what": "Wayfinding library gate",
+      "command": "pwsh -NoProfile -File eng/verify-libraries.ps1 -Library Wayfinding",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 20.5,
+      "result": "01 Head east — Walk 60 m · 02 Turn left toward north — Walk 40 m along Aisle 14 · 03 Approach point — Rack A-12 · Aisle 14 · Bay 3 · Floor 1",
+      "commit": "263bebc",
+      "tree": "d744fc951d4a4a116d1c6b169d467c3afe0a168f"
+    },
+    {
+      "what": "Flow lint",
+      "command": "python -B MTM_DeepSeek/tools/flow.py lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "51 cards, 180 checks. References and dependency graph passed.",
+      "commit": "263bebc",
+      "tree": "dfb460875791916a348305cd323f85232f87871a"
+    },
+    {
+      "what": "Full local CI",
+      "command": "pwsh -NoProfile -File eng/verify-ci.ps1",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 87.7,
+      "result": "All 33 checks passed. · PASS  Spec Kit setup verification (3.4s) · Local CI passed in 87.5s.",
+      "commit": "263bebc",
+      "tree": "b5542f887bc1489bfaa973c972d61c9f56bcc2ce"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "New Core PositionFreshnessResolver, one per transient ViewModel_FactoryWayfinding, selecting through the unchanged PositionPolicy.Resolve",
+      "why": "one resolver per window needs window-scoped state, and Core keeps the contract testable with a fake clock",
+      "rejected": "a static timer or cache inside PositionPolicy, which would share state between windows",
+      "by": "agent",
+      "at": "2027-01-02T11:29:06.407Z"
+    },
+    {
+      "decision": "Clock injected as an optional TimeProvider constructor parameter defaulting to TimeProvider.System",
+      "why": "the container fills an unregistered parameter that has a default, and existing tests pin the options list and the Infrastructure namespace",
+      "rejected": "a DI registration or a FactoryWayfindingOptions property",
+      "by": "agent",
+      "at": "2027-01-02T11:29:06.407Z"
+    },
+    {
+      "decision": "PositionPolicy.MaximumAge(Source) holds the 15 s satellite and 8 s beacon limits and Resolve calls it",
+      "why": "FR-003 keeps the limits in one place and the resolver schedules its timer from the same method",
+      "rejected": "copying the limits into the resolver",
+      "by": "agent",
+      "at": "2027-01-02T11:29:06.407Z"
+    },
+    {
+      "decision": "One clock-driven ITimer due at Timestamp plus limit plus one tick, re-reading the clock on each fire and raising Changed only on a real outcome change",
+      "why": "the boundary itself is still fresh in Resolve, so the first expired instant is one tick later, and a re-read makes an early or late fire harmless",
+      "rejected": "a polling interval, or scheduling exactly on the boundary which would reschedule forever",
+      "by": "agent",
+      "at": "2027-01-02T11:29:06.407Z"
+    },
+    {
+      "decision": "A future timestamp is held but never current, and the timer is set for its own timestamp",
+      "why": "FR-004 rejects it now and the edge case makes it usable once the clock reaches it",
+      "rejected": "discarding the sample, which could never become usable",
+      "by": "agent",
+      "at": "2027-01-02T11:29:06.407Z"
+    },
+    {
+      "decision": "Loss means not current: a still-fresh lower-precedence reading takes over in the same evaluation, and losing the pinned source releases the pin",
+      "why": "the edge cases require fallback with no new callback, and FR-008 releases the pin on the same loss",
+      "rejected": "absolute loss until a new sample arrives",
+      "by": "agent",
+      "at": "2027-01-02T11:29:06.407Z"
+    },
+    {
+      "decision": "ReportLoss(Source) is the forced-loss entry point; the view model calls it for a sample OriginPolicy rejects and for a reading a reloaded map rejects, while SetPositionAsync(null) stays the whole-window clear",
+      "why": "FR-008 needs loss before the age limit and the host's only channel today is SetPositionAsync",
+      "rejected": "adding a public view model loss method with no caller in this card",
+      "by": "agent",
+      "at": "2027-01-02T11:29:06.407Z"
+    },
+    {
+      "decision": "Timer outcomes are marshalled through the DispatcherQueue the page hands the view model, applied inline when it is null or the calling thread owns it",
+      "why": "a timer callback runs off the UI thread while the view model mutates bound state, and handing the queue over keeps the constructor free of a WinRT call so DI and the WinUI tests still construct it",
+      "rejected": "DispatcherQueue.GetForCurrentThread in the constructor, or SynchronizationContext.Current",
+      "by": "agent",
+      "at": "2027-01-02T11:29:06.407Z"
+    },
+    {
+      "decision": "A map reload keeps readings and pin and re-validates the current reading against the new map, dropping one the map rejects",
+      "why": "FR-011 keeps a surviving reading, and one window-scoped timer means nothing per map can leak",
+      "rejected": "disposing and rebuilding the resolver on every reload",
+      "by": "agent",
+      "at": "2027-01-02T11:29:06.407Z"
+    },
+    {
+      "decision": "EndPositionSession on page unload, Dispose on the view model and Reset on no map stop the timer; CancelPendingWork stays search and route only",
+      "why": "Back, Clear and Unwind also call CancelPendingWork, so a reset there would clear the position on navigation",
+      "rejected": "putting the reset inside CancelPendingWork or ApplySession",
+      "by": "agent",
+      "at": "2027-01-02T11:29:06.407Z"
+    },
+    {
+      "decision": "A hand-written fake TimeProvider in the Wayfinding Tests project, linked into the WinUI test project",
+      "why": "NuGet.config lists only CommunityToolkit-Labs, so Microsoft.Extensions.TimeProvider.Testing cannot be restored",
+      "rejected": "the real TimeProvider.System with Task.Delay",
+      "by": "agent",
+      "at": "2027-01-02T11:29:06.407Z"
+    },
+    {
+      "decision": "No TestHost change; a live observation restamps the simulated choices by clicking Reload map",
+      "why": "FR-017 and the non-goal keep the TestHost simulated choices unchanged, and InitializeHostMapState rebuilds them on reload",
+      "rejected": "stamping live samples or adding an age control to the harness",
+      "by": "agent",
+      "at": "2027-01-02T11:29:06.407Z"
+    },
+    {
+      "decision": "Offer replaces a source reading even when older, per data-model Held readings and research D5",
+      "why": "the newest word from a source is what that source reported and task T007 states it",
+      "rejected": "keeping the newer timestamp of the two readings",
+      "by": "agent",
+      "at": "2027-01-02T12:05:18.412Z"
+    },
+    {
+      "decision": "Timer outcomes apply inline when no dispatcher is attached",
+      "why": "research D8 keeps the constructor free of WinRT calls and the page always attaches its DispatcherQueue in its constructor",
+      "rejected": "discovering the queue in the constructor with GetForCurrentThread",
+      "by": "agent",
+      "at": "2027-01-02T12:05:18.412Z"
+    },
+    {
+      "decision": "ApplySession no longer calls CancelPendingWork",
+      "why": "data-model ApplySession row requires it and the request counters still discard stale results",
+      "rejected": "keeping the cancel call on every reload",
+      "by": "agent",
+      "at": "2027-01-02T12:05:18.412Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Plan and design for the per-window Core freshness resolver wired into ViewModel_FactoryWayfinding",
+      "key_finding": "PositionPolicy.Resolve already holds every freshness rule but has no production caller; the view model only lacks a clock and one owned resolver, and CancelPendingWork cannot carry the reset because navigation calls it too"
+    },
+    "tasks": {
+      "summary": "21 tasks over 6 phases: Setup 2 (fake clock, WinUI link), Foundational none, US1 7 (T003 reproduction, T004-T005 tests, T006 limits, T007 resolver, T008 view model, T009 page lines), US2 1 (T010), US3 1 (T011), Polish 10 (T012 guide, T013 hygiene, T014 live observation, T015 gate proof, T016 report, T017 MCP, T018 run record, T019 card tick, T020 review gates, T021 closing gate).",
+      "key_finding": "W02.01 on T005, W02.02 on T010, W02.03 on T011; the only red that can compile against today's code is the stale-sample reproduction T003, because no clock or pin seam exists yet."
+    },
+    "implement": {
+      "summary": "Per-window Core freshness resolver wired into ViewModel_FactoryWayfinding with fake-clock tests, docs, live TestHost observation and verifier evidence"
+    }
+  },
+  "approach": "A Core PositionFreshnessResolver per window holds the newest reading per source and selects through the unchanged PositionPolicy.Resolve, with an injected TimeProvider driving one timer due one tick past each limit. ViewModel_FactoryWayfinding owns it, offers OriginPolicy-accepted samples, applies outcomes through a page-supplied DispatcherQueue, and on loss clears position and route while keeping the destination, the route request and the starting-point prompt.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Hand-written FakeTimeProvider clock in the Wayfinding Tests project, linked into the WinUI test project",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/FakeTimeProvider.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests.csproj"
+      ],
+      "wave": "T001-T002"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Hand-written FakeTimeProvider clock in the Wayfinding Tests project, linked into the WinUI test project",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/FakeTimeProvider.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests.csproj"
+      ],
+      "wave": "T001-T002"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Per-window Core PositionFreshnessResolver, PositionPolicy.MaximumAge, view model wiring and the two page lines; T003 red then green",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.Core/PositionFreshness.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Core/Positioning.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding/ViewModels/ViewModel_FactoryWayfinding.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding/Views/FactoryWayfindingPage.xaml.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/PositionFreshnessResolverTests.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/PositionPolicyTests.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/ViewModel_FactoryWayfindingPositionTests.cs"
+      ],
+      "wave": "T003-T009"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Per-window Core PositionFreshnessResolver, PositionPolicy.MaximumAge, view model wiring and the two page lines; T003 red then green",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.Core/PositionFreshness.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Core/Positioning.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding/ViewModels/ViewModel_FactoryWayfinding.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding/Views/FactoryWayfindingPage.xaml.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/PositionFreshnessResolverTests.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/PositionPolicyTests.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/ViewModel_FactoryWayfindingPositionTests.cs"
+      ],
+      "wave": "T003-T009"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Per-window Core PositionFreshnessResolver, PositionPolicy.MaximumAge, view model wiring and the two page lines; T003 red then green",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.Core/PositionFreshness.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Core/Positioning.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding/ViewModels/ViewModel_FactoryWayfinding.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding/Views/FactoryWayfindingPage.xaml.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/PositionFreshnessResolverTests.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/PositionPolicyTests.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/ViewModel_FactoryWayfindingPositionTests.cs"
+      ],
+      "wave": "T003-T009"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Per-window Core PositionFreshnessResolver, PositionPolicy.MaximumAge, view model wiring and the two page lines; T003 red then green",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.Core/PositionFreshness.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Core/Positioning.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding/ViewModels/ViewModel_FactoryWayfinding.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding/Views/FactoryWayfindingPage.xaml.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/PositionFreshnessResolverTests.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/PositionPolicyTests.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/ViewModel_FactoryWayfindingPositionTests.cs"
+      ],
+      "wave": "T003-T009"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Per-window Core PositionFreshnessResolver, PositionPolicy.MaximumAge, view model wiring and the two page lines; T003 red then green",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.Core/PositionFreshness.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Core/Positioning.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding/ViewModels/ViewModel_FactoryWayfinding.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding/Views/FactoryWayfindingPage.xaml.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/PositionFreshnessResolverTests.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/PositionPolicyTests.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/ViewModel_FactoryWayfindingPositionTests.cs"
+      ],
+      "wave": "T003-T009"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Per-window Core PositionFreshnessResolver, PositionPolicy.MaximumAge, view model wiring and the two page lines; T003 red then green",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.Core/PositionFreshness.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Core/Positioning.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding/ViewModels/ViewModel_FactoryWayfinding.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding/Views/FactoryWayfindingPage.xaml.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/PositionFreshnessResolverTests.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/PositionPolicyTests.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/ViewModel_FactoryWayfindingPositionTests.cs"
+      ],
+      "wave": "T003-T009"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Per-window Core PositionFreshnessResolver, PositionPolicy.MaximumAge, view model wiring and the two page lines; T003 red then green",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.Core/PositionFreshness.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Core/Positioning.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding/ViewModels/ViewModel_FactoryWayfinding.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding/Views/FactoryWayfindingPage.xaml.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/PositionFreshnessResolverTests.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/PositionPolicyTests.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/ViewModel_FactoryWayfindingPositionTests.cs"
+      ],
+      "wave": "T003-T009"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Expiry with no events, retained target, check-in offered, manual no-age and label/rejection wording tests",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/ViewModel_FactoryWayfindingPositionTests.cs"
+      ]
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Boundary proof: limits with event counts, reset/dispose callbacks, forced loss and pin release, two windows, reload, session end and in-flight route discard",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/PositionFreshnessResolverTests.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/ViewModel_FactoryWayfindingPositionTests.cs"
+      ]
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Docs, hygiene pass, live TestHost observation, gate proof, report, MCP record, card run record, card ticks and the closing gate",
+      "files": [
+        "docs/factory-wayfinding/README.md",
+        "specs/021-position-freshness/mtm-verification.md",
+        "specs/021-position-freshness/mtm-mcp.json",
+        "MTM_DeepSeek/.run/W02.json",
+        "MTM_DeepSeek/tasks/W02.md"
+      ],
+      "wave": "T012-T021"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Docs, hygiene pass, live TestHost observation, gate proof, report, MCP record, card run record, card ticks and the closing gate",
+      "files": [
+        "docs/factory-wayfinding/README.md",
+        "specs/021-position-freshness/mtm-verification.md",
+        "specs/021-position-freshness/mtm-mcp.json",
+        "MTM_DeepSeek/.run/W02.json",
+        "MTM_DeepSeek/tasks/W02.md"
+      ],
+      "wave": "T012-T021"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Docs, hygiene pass, live TestHost observation, gate proof, report, MCP record, card run record, card ticks and the closing gate",
+      "files": [
+        "docs/factory-wayfinding/README.md",
+        "specs/021-position-freshness/mtm-verification.md",
+        "specs/021-position-freshness/mtm-mcp.json",
+        "MTM_DeepSeek/.run/W02.json",
+        "MTM_DeepSeek/tasks/W02.md"
+      ],
+      "wave": "T012-T021"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Docs, hygiene pass, live TestHost observation, gate proof, report, MCP record, card run record, card ticks and the closing gate",
+      "files": [
+        "docs/factory-wayfinding/README.md",
+        "specs/021-position-freshness/mtm-verification.md",
+        "specs/021-position-freshness/mtm-mcp.json",
+        "MTM_DeepSeek/.run/W02.json",
+        "MTM_DeepSeek/tasks/W02.md"
+      ],
+      "wave": "T012-T021"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Docs, hygiene pass, live TestHost observation, gate proof, report, MCP record, card run record, card ticks and the closing gate",
+      "files": [
+        "docs/factory-wayfinding/README.md",
+        "specs/021-position-freshness/mtm-verification.md",
+        "specs/021-position-freshness/mtm-mcp.json",
+        "MTM_DeepSeek/.run/W02.json",
+        "MTM_DeepSeek/tasks/W02.md"
+      ],
+      "wave": "T012-T021"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Docs, hygiene pass, live TestHost observation, gate proof, report, MCP record, card run record, card ticks and the closing gate",
+      "files": [
+        "docs/factory-wayfinding/README.md",
+        "specs/021-position-freshness/mtm-verification.md",
+        "specs/021-position-freshness/mtm-mcp.json",
+        "MTM_DeepSeek/.run/W02.json",
+        "MTM_DeepSeek/tasks/W02.md"
+      ],
+      "wave": "T012-T021"
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Docs, hygiene pass, live TestHost observation, gate proof, report, MCP record, card run record, card ticks and the closing gate",
+      "files": [
+        "docs/factory-wayfinding/README.md",
+        "specs/021-position-freshness/mtm-verification.md",
+        "specs/021-position-freshness/mtm-mcp.json",
+        "MTM_DeepSeek/.run/W02.json",
+        "MTM_DeepSeek/tasks/W02.md"
+      ],
+      "wave": "T012-T021"
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Docs, hygiene pass, live TestHost observation, gate proof, report, MCP record, card run record, card ticks and the closing gate",
+      "files": [
+        "docs/factory-wayfinding/README.md",
+        "specs/021-position-freshness/mtm-verification.md",
+        "specs/021-position-freshness/mtm-mcp.json",
+        "MTM_DeepSeek/.run/W02.json",
+        "MTM_DeepSeek/tasks/W02.md"
+      ],
+      "wave": "T012-T021"
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "Docs, hygiene pass, live TestHost observation, gate proof, report, MCP record, card run record, card ticks and the closing gate",
+      "files": [
+        "docs/factory-wayfinding/README.md",
+        "specs/021-position-freshness/mtm-verification.md",
+        "specs/021-position-freshness/mtm-mcp.json",
+        "MTM_DeepSeek/.run/W02.json",
+        "MTM_DeepSeek/tasks/W02.md"
+      ],
+      "wave": "T012-T021"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Dispatched the four independent gates; recorded their real receipts in mtm-verification.md section 8 (verify-tasks PASS 20/20, verify.run PASS 17/17 FRs, review.run PASS approve-with-notes with 1 Medium M1, tdd.verify PASS independent audit with installed command BLOCKED); fixed M1 far-future/maximum-instant timer throw and poisoned state in PositionFreshness.cs with overflow guard, 49.7-day timer clamp and undefined-Pin rejection; pinned clamp/overflow with FakeTimer ceiling and two new resolver tests plus far-future, max-instant and Pin tests (Core 115); reworded spec SC-006 to match FR-011, added README non-page-host caveat and route-requested qualifier, aligned data-model and docs wording, clarified EndPositionSession doc; tdd follow-up re-ran the two survivors and all 9 mutants are killed; final full eng/verify-ci.ps1 exit 0 in 92.6s",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.Core/PositionFreshness.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/FakeTimeProvider.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.Tests/PositionFreshnessResolverTests.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding/ViewModels/ViewModel_FactoryWayfinding.cs",
+        "docs/factory-wayfinding/README.md",
+        "specs/021-position-freshness/spec.md",
+        "specs/021-position-freshness/data-model.md",
+        "specs/021-position-freshness/mtm-verification.md",
+        "MTM_DeepSeek/.run/W02.json"
+      ]
+    }
+  },
+  "risk": {
+    "tier": "normal",
+    "computed": "normal",
+    "reasons": [
+      "11 files changed"
+    ]
+  },
+  "last_action": "Closed implement tasks through the final gate and lint; T020 waits for the orchestrator review gates",
+  "requirements_check": {
+    "ran": "worker",
+    "found": 2
+  },
+  "least_sure": "That a host which never constructs FactoryWayfindingPage gets timer outcomes on a timer thread, which is the inline branch the card specified."
+}

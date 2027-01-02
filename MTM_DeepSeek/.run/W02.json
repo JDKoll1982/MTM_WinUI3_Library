@@ -1,0 +1,26 @@
+{
+  "id": "W02",
+  "status": "verified",
+  "feature_dir": "specs/021-position-freshness",
+  "results": {
+    "W02.01": "Met: PositionFreshnessResolver in Core reads TimeProvider, holds one reading per source and selects through PositionPolicy.Resolve with MaximumAge 15 s satellite and 8 s beacon; ViewModel_FactoryWayfinding builds one resolver per window (optional TimeProvider), offers accepted samples, reports loss on rejected ones; pin suppresses other sources in the resolver; live TestHost showed the satellite label and route with the marker and ring, then the no-location wording after the limit. Tests: PositionFreshnessResolverTests and ViewModel_FactoryWayfindingPositionTests (red T003 Assert.Null failure then green).",
+    "W02.02": "Met: expiry with no events clears CurrentPosition (the null bound value that clears marker and accuracy ring in FactoryMapControl), ActiveRoute and Steps while SelectedAsset and IsRouteRequested stay and StartPointRequested fires once; RouteMessage carries Choose a starting point to calculate the route. and StatusText the no-location wording. Tests: Expiry_AtTheLimitAndOneTickLater_ClearsTheBoundPositionRouteAndSteps_AndKeepsTheTarget, Expiry_WithNoRouteRequested_RaisesNoStartPointRequest_AndKeepsTheSelection, ManualCheckIn_StaysCurrentWhileTheClockPassesBothSensorLimits, label and rejection wording case.",
+    "W02.03": "Met: fake-clock boundaries at 15 s/8 s still fresh and one tick later expired with Changed raised once, zero callbacks after Reset, Dispose, EndPositionSession and a no-map load, forced ReportLoss drops the reading and releases its pin, two windows with separate clocks expire independently, ReloadMapAsync keeps a valid reading and drops a missing-floor reading with The selected floor is not part of the loaded map. Choose a starting point., and a loss during an in-flight route leaves no route published.     Tests: PositionFreshnessResolverTests and ViewModel_FactoryWayfindingPositionTests."
+  },
+  "views": {
+    "24-beacon": "Integration contract only; no pane control built in this card. Each window's ViewModel_FactoryWayfinding creates its one PositionFreshnessResolver with the window's options and TimeProvider; hosts keep handing samples to SetPositionAsync; a null CurrentPosition clears both position layers so FactoryMapControl is unchanged; check-in is the existing starting-point prompt plus StartPointRequested; a later pane pins through Resolver.Pin and reports loss through ReportLoss; the resolver ends on EndPositionSession, Dispose or Reset. Live TestHost observation: fresh Simulated GPS showed Satellite GPS ±5 m with marker, accuracy ring and route, and after a 20 s wait with no input (past the 15 s limit) the marker, ring, route and steps were gone while Rack A-12 stayed selected, the status read No location selected and focus moved to TestHarness.Location. Differences: no status button, no source picker, no forget control and no screen-reader announcement verified."
+  },
+  "evidence_files": [
+    "MTM_WinUI3_Library.Factory_Wayfinding.Core/PositionFreshness.cs",
+    "MTM_WinUI3_Library.Factory_Wayfinding.Core/Positioning.cs",
+    "MTM_WinUI3_Library.Factory_Wayfinding/ViewModels/ViewModel_FactoryWayfinding.cs",
+    "MTM_WinUI3_Library.Factory_Wayfinding.Tests/FakeTimeProvider.cs",
+    "MTM_WinUI3_Library.Factory_Wayfinding.Tests/PositionFreshnessResolverTests.cs",
+    "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/ViewModel_FactoryWayfindingPositionTests.cs",
+    "specs/021-position-freshness/mtm-verification.md",
+    "specs/021-position-freshness/mtm-mcp.json"
+  ],
+  "verification": "Local only. dotnet test Factory_Wayfinding.Tests -c Release -p:Platform=x64 -> Passed 115, Failed 0, exit 0 (110 at the implement run; 5 post-gate resolver tests pin the far-future timer clamp, the maximum-instant overflow guard and the undefined-Pin rejection); dotnet test Factory_Wayfinding.WinUI.Tests -c Release -p:Platform=x64 -> Passed 63, Failed 0, exit 0; dotnet build Workflow_Screenshots.slnx -c Release -p:Platform=x64 -> 0 Warning(s) 0 Error(s); pwsh -NoProfile -File eng/verify-libraries.ps1 -Library Wayfinding -> exit 0 with 115 and 63 passed; pwsh -NoProfile -File eng/verify-ci.ps1 -> exit 0, Local CI passed in 92.6s, all 33 setup checks; python -B MTM_DeepSeek/tools/flow.py lint -> exit 0, 51 cards, 180 checks. T003 red then green, the gate failing with each broken assertion, the four independent gate receipts and the post-gate M1 fix are recorded in specs/021-position-freshness/mtm-verification.md.",
+  "reason": "",
+  "passed_at": "2027-01-02T12:31:51.951508+00:00"
+}
