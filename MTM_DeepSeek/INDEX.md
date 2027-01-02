@@ -14,7 +14,7 @@ Use [00-START-HERE.md](00-START-HERE.md) for startup and recovery. Each group is
 |[management-ui](features/management-ui.md)|[C07](tasks/C07.md) · [C08](tasks/C08.md)|
 |[stable-captures](features/stable-captures.md)|[E01](tasks/E01.md) · [E02](tasks/E02.md)|
 |[popup-alpha](features/popup-alpha.md)|[E03](tasks/E03.md) · [S07](tasks/S07.md)|
-|[video-session](features/video-session.md)|[F01](tasks/F01.md) · [F05](tasks/F05.md)|
+|[video-session](features/video-session.md)|[F01](tasks/F01.md) · [F05](tasks/F05.md) · [F06](tasks/F06.md)|
 |[video-writer](features/video-writer.md)|[F02](tasks/F02.md) · [F03](tasks/F03.md) · [F04](tasks/F04.md)|
 |[review-performance](features/review-performance.md)|[S05](tasks/S05.md) · [S06](tasks/S06.md)|
 |[review-experience](features/review-experience.md)|[S08](tasks/S08.md) · [S09](tasks/S09.md)|
