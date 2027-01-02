@@ -39,4 +39,28 @@ public sealed class PositionPolicyTests
     {
         Assert.Equal(["Manual", "Beacon", "Satellite"], Enum.GetNames<Source>());
     }
+
+    [Theory]
+    [InlineData(Source.Satellite, 15d)]
+    [InlineData(Source.Beacon, 8d)]
+    public void MaximumAge_ReturnsTheExistingLimitForEachSensor(Source source, double seconds)
+    {
+        Assert.Equal(TimeSpan.FromSeconds(seconds), PositionPolicy.MaximumAge(source));
+    }
+
+    [Fact]
+    public void MaximumAge_ReturnsNullForManualCheckIn()
+    {
+        Assert.Null(PositionPolicy.MaximumAge(Source.Manual));
+    }
+
+    [Fact]
+    public void MaximumAge_ReturnsNullForAnUndefinedSource_AndResolveStillRejectsIt()
+    {
+        var now = DateTimeOffset.UnixEpoch;
+        PositionSample undefined = new((Source)42, "F1", 10d, 50d, now, CheckpointId: "d");
+
+        Assert.Null(PositionPolicy.MaximumAge((Source)42));
+        Assert.Null(PositionPolicy.Resolve([undefined], now));
+    }
 }

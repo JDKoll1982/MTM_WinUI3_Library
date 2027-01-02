@@ -29,6 +29,9 @@
     <ProjectReference Include="..\MTM_WinUI3_Library.Factory_Wayfinding\MTM_WinUI3_Library.Factory_Wayfinding.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\MTM_WinUI3_Library.Factory_Wayfinding.Tests\FakeTimeProvider.cs" Link="FakeTimeProvider.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <None Include="..\maps\demo\map.json" Link="demo.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\maps\demo\floor.svg" Link="floor.svg" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

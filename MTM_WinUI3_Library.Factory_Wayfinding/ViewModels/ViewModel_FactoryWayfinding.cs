@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using MTM_WinUI3_Library.Factory_Wayfinding.Core;
 using MTM_WinUI3_Library.Factory_Wayfinding.Infrastructure;
@@ -19,8 +20,10 @@ public sealed class ViewModel_FactoryWayfinding : ObservableObject, IDisposable
 {
     private readonly IService_FactoryWayfindingMapProvider _provider;
     private readonly FactoryWayfindingOptions _options;
+    private readonly PositionFreshnessResolver _freshness;
     private readonly List<NavigationState> _history = new();
 
+    private DispatcherQueue? _dispatcher;
     private CancellationTokenSource? _searchCts;
     private CancellationTokenSource? _routeCts;
     private long _searchRequest;
@@ -59,10 +62,15 @@ public sealed class ViewModel_FactoryWayfinding : ObservableObject, IDisposable
 
     public ViewModel_FactoryWayfinding(
         IService_FactoryWayfindingMapProvider provider,
-        FactoryWayfindingOptions options)
+        FactoryWayfindingOptions options,
+        TimeProvider? timeProvider = null)
     {
         _provider = provider ?? throw new ArgumentNullException(nameof(provider));
         _options = options ?? throw new ArgumentNullException(nameof(options));
+        _freshness = new PositionFreshnessResolver(
+            timeProvider ?? TimeProvider.System,
+            _options.MaximumGpsAccuracyMetres);
+        _freshness.Changed += OnFreshnessChanged;
         AssetTappedCommand = new RelayCommand<string>(assetId =>
         {
             if (!string.IsNullOrWhiteSpace(assetId))
@@ -356,6 +364,33 @@ public sealed class ViewModel_FactoryWayfinding : ObservableObject, IDisposable
         ClearMapIssues();
     }
 
+    /// <summary>
+    /// Hands the window's dispatcher to the view model so a freshness timer outcome is applied on the
+    /// window's own thread. A null queue, or a calling thread that owns the queue, applies inline.
+    /// </summary>
+    public void AttachDispatcher(DispatcherQueue? dispatcher)
+    {
+        _dispatcher = dispatcher;
+    }
+
+    /// <summary>
+    /// Ends this window's position session when the page unloads: stops the freshness timer and clears
+    /// the rejection text, the shown position and the source text, so nothing is raised afterwards. The
+    /// page cancels its own search and route work before calling this; it does not do so itself.
+    /// </summary>
+    public void EndPositionSession()
+    {
+        _freshness.Reset();
+        _currentPosition = null;
+        _currentEndpoint = null;
+        _endpointPrompt = null;
+        _sourceText = "Source: none";
+        _statusText = "No location selected — search and map still work. Choose a starting point to route.";
+        OnPropertyChanged(nameof(CurrentPosition));
+        NotifyPositionText();
+        NotifySelectionProperties();
+    }
+
     public async Task SetPositionAsync(PositionSample? sample)
     {
         if (_disposed)
@@ -365,6 +400,7 @@ public sealed class ViewModel_FactoryWayfinding : ObservableObject, IDisposable
 
         if (_session is null || _map is null)
         {
+            _freshness.Reset();
             _currentPosition = null;
             _currentEndpoint = null;
             _endpointPrompt = null;
@@ -377,6 +413,7 @@ public sealed class ViewModel_FactoryWayfinding : ObservableObject, IDisposable
 
         if (sample is null)
         {
+            _freshness.Reset();
             _currentPosition = null;
             _currentEndpoint = null;
             _endpointPrompt = null;
@@ -390,29 +427,18 @@ public sealed class ViewModel_FactoryWayfinding : ObservableObject, IDisposable
         }
 
         var resolution = OriginPolicy.Resolve(_map, sample, _options.MaximumGpsAccuracyMetres);
+        string? rejection = null;
         if (resolution.Accepted)
         {
-            _currentPosition = resolution.Position ?? sample;
-            _currentEndpoint = resolution.Endpoint;
-            _endpointPrompt = resolution.Prompt;
-            _sourceText = $"Source: {resolution.SourceLabel}";
-            _statusText = resolution.Endpoint is null
-                ? $"{resolution.SourceLabel} · {resolution.Prompt}"
-                : $"{resolution.SourceLabel} · ready for directions.";
+            _freshness.Offer(sample);
         }
         else
         {
-            _currentPosition = null;
-            _currentEndpoint = null;
-            _endpointPrompt = resolution.Rejection;
-            _sourceText = "Source: none";
-            _statusText = resolution.Rejection ?? "Location was rejected. Choose a checkpoint.";
+            _freshness.ReportLoss(sample.Source);
+            rejection = resolution.Rejection ?? "Location was rejected. Choose a checkpoint.";
         }
 
-        OnPropertyChanged(nameof(CurrentPosition));
-        NotifyPositionText();
-        NotifySelectionProperties();
-        await FinishPositionChangeAsync();
+        await ApplyFreshnessAsync(rejection);
     }
 
     public void SetPosition(PositionSample? sample) => _ = SetPositionAsync(sample);
@@ -598,11 +624,16 @@ public sealed class ViewModel_FactoryWayfinding : ObservableObject, IDisposable
 
         _disposed = true;
         CancelPendingWork();
+        _freshness.Changed -= OnFreshnessChanged;
+        _freshness.Dispose();
+        _currentPosition = null;
+        _currentEndpoint = null;
+        _endpointPrompt = null;
+        _sourceText = "Source: none";
     }
 
     private void ApplySession(FactoryWayfindingSession session)
     {
-        CancelPendingWork();
         _viewSessionVersion++;
         _searchRequest++;
         _routeRequest++;
@@ -637,44 +668,7 @@ public sealed class ViewModel_FactoryWayfinding : ObservableObject, IDisposable
             _activeFloorId = _selectedAsset.FloorId;
         }
 
-        if (_currentPosition is { } position &&
-            !floors.Any(floor => floor is not null &&
-                string.Equals(floor.Id, position.FloorId, StringComparison.Ordinal)))
-        {
-            _currentPosition = null;
-            _currentEndpoint = null;
-            _endpointPrompt = "The selected floor is not part of the loaded map. Choose a starting point.";
-            _sourceText = "Source: none";
-            _statusText = "The selected floor is not part of the loaded map. Choose a starting point.";
-        }
-        else if (_currentPosition is { } activePosition)
-        {
-            var resolution = OriginPolicy.Resolve(_map, activePosition, _options.MaximumGpsAccuracyMetres);
-            if (resolution.Accepted)
-            {
-                _currentPosition = resolution.Position ?? activePosition;
-                _currentEndpoint = resolution.Endpoint;
-                _endpointPrompt = resolution.Prompt;
-                _sourceText = $"Source: {resolution.SourceLabel}";
-                _statusText = resolution.Endpoint is null
-                    ? $"{resolution.SourceLabel} · {resolution.Prompt}"
-                    : $"{resolution.SourceLabel} · ready for directions.";
-            }
-            else
-            {
-                _currentPosition = null;
-                _currentEndpoint = null;
-                _endpointPrompt = resolution.Rejection;
-                _sourceText = "Source: none";
-                _statusText = resolution.Rejection ?? "Location was rejected. Choose a checkpoint.";
-            }
-        }
-        else
-        {
-            _currentEndpoint = null;
-            _sourceText = "Source: none";
-            _statusText = "No location selected — search and map still work. Choose a starting point to route.";
-        }
+        TryApplyCurrentPosition();
 
         _activeRoute = null;
         Steps = new ObservableCollection<FactoryWayfindingStepItem>();
@@ -706,6 +700,7 @@ public sealed class ViewModel_FactoryWayfinding : ObservableObject, IDisposable
     private void ApplyNoMap(FactoryWayfindingMapLoadResult result)
     {
         CancelPendingWork();
+        _freshness.Reset();
         _viewSessionVersion++;
         _searchRequest++;
         _routeRequest++;
@@ -1149,12 +1144,88 @@ public sealed class ViewModel_FactoryWayfinding : ObservableObject, IDisposable
         OnPropertyChanged(nameof(MapBannerVisibility));
     }
 
-    private async Task FinishPositionChangeAsync()
+    private void OnFreshnessChanged(object? sender, EventArgs e)
+    {
+        var dispatcher = _dispatcher;
+        if (dispatcher is null || dispatcher.HasThreadAccess)
+        {
+            _ = ApplyFreshnessAsync();
+            return;
+        }
+
+        dispatcher.TryEnqueue(() =>
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _ = ApplyFreshnessAsync();
+        });
+    }
+
+    private async Task ApplyFreshnessAsync(string? emptyPrompt = null)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        var current = TryApplyCurrentPosition(emptyPrompt);
+        OnPropertyChanged(nameof(CurrentPosition));
+        NotifyPositionText();
+        NotifySelectionProperties();
+        await FinishPositionChangeAsync(announceStartPrompt: current is null);
+    }
+
+    private PositionSample? TryApplyCurrentPosition(string? emptyPrompt = null)
+    {
+        var prompt = emptyPrompt;
+        while (true)
+        {
+            var current = _freshness.Current;
+            if (current is null || _map is null)
+            {
+                _currentPosition = null;
+                _currentEndpoint = null;
+                _endpointPrompt = prompt;
+                _sourceText = "Source: none";
+                _statusText = prompt ?? "No location selected — search and map still work. Choose a starting point to route.";
+                return null;
+            }
+
+            var floors = _map.Floors ?? [];
+            if (!floors.Any(floor => floor is not null && string.Equals(floor.Id, current.FloorId, StringComparison.Ordinal)))
+            {
+                prompt = "The selected floor is not part of the loaded map. Choose a starting point.";
+                _freshness.ReportLoss(current.Source);
+                continue;
+            }
+
+            var resolution = OriginPolicy.Resolve(_map, current, _options.MaximumGpsAccuracyMetres);
+            if (resolution.Accepted)
+            {
+                _currentPosition = resolution.Position ?? current;
+                _currentEndpoint = resolution.Endpoint;
+                _endpointPrompt = resolution.Prompt;
+                _sourceText = $"Source: {resolution.SourceLabel}";
+                _statusText = resolution.Endpoint is null
+                    ? $"{resolution.SourceLabel} · {resolution.Prompt}"
+                    : $"{resolution.SourceLabel} · ready for directions.";
+                return _currentPosition;
+            }
+
+            prompt = resolution.Rejection ?? "Location was rejected. Choose a checkpoint.";
+            _freshness.ReportLoss(current.Source);
+        }
+    }
+
+    private async Task FinishPositionChangeAsync(bool announceStartPrompt = false)
     {
         StartSearch(TimeSpan.Zero);
         if (_routeRequested)
         {
-            await RecalculateRouteAsync();
+            await RecalculateRouteAsync(announceStartPrompt: announceStartPrompt);
         }
     }
 

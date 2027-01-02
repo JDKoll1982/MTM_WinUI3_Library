@@ -20,6 +20,17 @@ public static class PositionPolicy
         isSatellite && double.IsFinite(accuracy) && double.IsFinite(maximum)
         && maximum > 0 && accuracy >= 0 && accuracy <= maximum;
 
+    /// <summary>
+    /// Returns the maximum age a reading of the source may have and still be usable, or
+    /// <see langword="null"/> when the source has no age limit.
+    /// </summary>
+    public static TimeSpan? MaximumAge(Source source) => source switch
+    {
+        Source.Satellite => TimeSpan.FromSeconds(15),
+        Source.Beacon => TimeSpan.FromSeconds(8),
+        _ => null,
+    };
+
     // Input is already authenticated against the active map, allowed sources and provider state.
     public static PositionSample? Resolve(IEnumerable<PositionSample> candidates, DateTimeOffset now,
         Source? pinned = null, double maximum = 50) =>
@@ -28,8 +39,9 @@ public static class PositionPolicy
         .Where(s => s.Source switch
         {
             Source.Satellite => s.Accuracy is double a && AcceptFix(true, a, maximum)
-                && now - s.Timestamp <= TimeSpan.FromSeconds(15),
-            Source.Beacon => !string.IsNullOrEmpty(s.BeaconId) && now - s.Timestamp <= TimeSpan.FromSeconds(8),
+                && MaximumAge(Source.Satellite) is TimeSpan satelliteAge && now - s.Timestamp <= satelliteAge,
+            Source.Beacon => !string.IsNullOrEmpty(s.BeaconId)
+                && MaximumAge(Source.Beacon) is TimeSpan beaconAge && now - s.Timestamp <= beaconAge,
             Source.Manual => !string.IsNullOrEmpty(s.CheckpointId),
             _ => false
         })

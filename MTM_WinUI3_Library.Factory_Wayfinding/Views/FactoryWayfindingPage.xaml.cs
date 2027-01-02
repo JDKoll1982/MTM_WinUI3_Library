@@ -31,6 +31,7 @@ public sealed partial class FactoryWayfindingPage : Page
     {
         ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
         InitializeComponent();
+        ViewModel.AttachDispatcher(DispatcherQueue);
         Loaded += OnPageLoaded;
         Unloaded += OnPageUnloaded;
     }
@@ -77,6 +78,7 @@ public sealed partial class FactoryWayfindingPage : Page
         _scrollCommitTimer?.Stop();
         DetachResultsScrollViewer();
         ViewModel.CancelPendingWork();
+        ViewModel.EndPositionSession();
     }
 
     private void EnsureScrollTimer()
