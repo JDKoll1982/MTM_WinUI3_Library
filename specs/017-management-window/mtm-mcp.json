@@ -1,0 +1,33 @@
+{
+  "card": "C08",
+  "servers": {
+    "serena": {
+      "status": "used",
+      "tool": "serena-initial_instructions, serena-serena_repl",
+      "target": "Active Serena session 1fdbe91e with csharp language server; s.lsp.find_symbol on Window_WorkflowScreenshots_Manage in MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Manage.xaml.cs after the redesign and default-size edit",
+      "result": "Serena returned the redesigned Window_WorkflowScreenshots_Manage class at 0-based lines 21-868 with members ApplyDefaultWindowSize, OnRenameClick, OnEditDetailsClick, OnDeleteClick, OnDeleteStepClick, ApplyDialogButtonAutomation, CreateReadOnlyInfoLine, CreateWarningHeader and the dialog fields, confirming the dialog layout and default-size changes are present in the active csharp project."
+    },
+    "microsoft-learn": {
+      "status": "unavailable",
+      "reason": "No Microsoft Learn query was run during this continuation; the WinUI ContentDialog footer order, ListViewItemPresenter template and theme resource keys were verified directly from the installed Microsoft.WindowsAppSDK.WinUI 2.7.0 generic.xaml and the build.",
+      "fallback": "Read the installed Windows App SDK 2.7 generic.xaml for DefaultContentDialogStyle button columns, the ButtonsVisibilityStates and DefaultButtonStates visual states and DefaultListViewItemStyle; validated by Release x64 build, 70 WinUI tests and the final live TestHost check.",
+      "result": "The installed WinUI 2.7 template showed PrimaryButton in the left star column and CloseButton in the right star column, DefaultButton visual states force the accent style on whichever button is the default, and Escape routes through the closing button; that is why the dialogs reverse the role texts so Cancel is the neutral left default and the action is right-most, with PreviewKeyDown Escape handled before the closing action."
+    },
+    "context7": {
+      "status": "out-of-scope",
+      "reason": "No third-party library API was added or changed: the window redesign uses only existing WinUI controls, existing Windows App SDK 2.7.0 theme resources and the already pinned xUnit 2.9.3 and FluentAssertions 8.10.0 packages."
+    },
+    "winapp": {
+      "status": "used",
+      "tool": "winapp-launch_app, winapp-attach_to_pid, winapp-right_click_element, winapp-click_element, winapp-invoke_element, winapp-find_elements, winapp-find_all_elements, winapp-get_snapshot, winapp-get_snapshot_hwnd, winapp-read_element, winapp-get_focused_element, winapp-type_text, winapp-press_key, winapp-press_key_combo, winapp-scroll_element, winapp-take_screenshot_optimized, winapp-restore_window, winapp-close_app",
+      "target": "Release x64 Workflow_Screenshots TestHost over fresh synthetic temp roots (including 15af977ab0b249708c5ebfa68fc90c70, 518a8e2e235248d08cae0f3a57327a70, 94f402793f724b1ca1262d7c8f166bc0); management window at 1280x860, narrow 620x860, short 1280x520, and under dark, High Contrast Black and 150% display scale; Rename, Edit details, Delete workflow and Remove step dialogs; all UI interaction through UIA tools and window screenshots only",
+      "result": "Three passes observed the whole card. Final UIA-only pass: inline notes edit and Save persisted to the synthetic manifest; Diagnostic flow showed diagnostics with only Open folder enabled among per-workflow actions; Edit details inline name error, one-commit save of name/notes/status and focus return to More actions; real screenshot session raised the paused InfoBar and disabled window commands and dialog primary buttons, Stop re-enabled them; empty and unchanged rename refusals kept the dialog; Manage workflows... re-activated the same window and reloaded 8 to 10 workflows with one list element; raw PNG captured with the management window open showed only the host window; TAB traversal and Escape/focus restoration; video workflow enable rules. Closeout pass 2027-01-02: found dialogs rendered light chrome with white dark-theme text after a live dark switch; fixed by RequestedTheme = RootLayout.ActualTheme on the four ContentDialogs and re-observed dark Edit details and Delete workflow dialogs readable. At 620x860 the list stacks above the detail card, the footer wraps to two rows and the step editor stacks rows with no horizontal scrolling; at short 1280x520 the Edit details dialog scrolled internally (ContentScrollViewer with VerticalScrollBar) with Cancel and Save changes pinned; with the TestHost-only slow save (6000 ms) Save changes read IsEnabled False mid-flight, then the dialog closed, list and detail showed Slow saved label and the folder and sidecars were renamed on disk. Dark theme switched live (AppsUseLightTheme 0 + broadcast); High Contrast Black switched live via SPI_SETHIGHCONTRAST; 150% scale applied via SPI_SETLOGICALDPIOVERRIDE 2 and PerMonitorSettings DpiValue 2 gave a 1920x1290 management window (1280x860 DIPs x 1.5) and a 1860x1230 host; right-click did not open the toolbar flyout at 150% so keyboard TAB + Shift+F10 did. Desktop values recorded and restored to baseline afterwards. Review remediation: the out-of-scope modal-owner helper was deleted with its call sites and the TestHost preview tweak reverted; notes drafts are kept across a same-selection reload; management host failure cleanup. Live-found defects fixed across the passes: dialog command buttons resolved by caption instead of template-part name; readable ToString names on rows; dialog theme follows the window. Not observed live: internal-window registry before first show and after close (no UIA surface; covered by new Helper_WorkflowScreenshotInternalWindowsTests and source inspection). Post-remediation smoke on the final binary: 6 synthetic workflows listed, screenshot session saved three host captures (Exclusion check-001/002/003.png, 50154/48281/48227 bytes) while the management window stayed open; the viewed frame shows only the host."
+    },
+    "sonarqube": {
+      "status": "unavailable",
+      "reason": "Standing outcome: Docker is installed but the Docker Desktop Linux engine pipe is not running, localhost:9000 MCP health is unreachable and no project key is configured (docs/agent-environment.md).",
+      "fallback": "Local verification: Release x64 solution build 0 warnings and 0 errors, 114 WinUI facade tests, 335 Workflow Screenshots tests, 89 Factory Wayfinding tests, dotnet format --verify-no-changes and pwsh -NoProfile -File eng/verify-ci.ps1 (exit 0, Local CI passed).",
+      "result": "No SonarQube findings could be read for the changed files and no clean scan is claimed; local analyzers, tests, formatter and the local CI gate stand in place of the connected scan."
+    }
+  }
+}

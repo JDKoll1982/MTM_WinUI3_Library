@@ -1,0 +1,1047 @@
+{
+  "workflow": "companion",
+  "specName": "Workflow management window",
+  "branch": "main",
+  "currentStep": "implement",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T22:39:42.937Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-31T22:42:34.785Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T22:43:40.509Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-31T22:50:30.484Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T22:52:36.824Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T22:58:06.045Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-31T22:59:46.197Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T23:05:29.103Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T23:05:29.103Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T23:05:29.104Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T23:05:29.104Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T23:06:17.158Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T23:06:17.158Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T23:06:17.159Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T23:06:25.830Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T23:06:25.830Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T23:07:45.116Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T23:10:54.469Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T23:10:54.695Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T23:10:58.299Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T23:10:58.518Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-31T23:11:32.093Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T08:45:40.090Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T024",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T08:45:40.293Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T025",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T08:45:40.495Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T026",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T08:45:40.690Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T028",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T08:45:40.889Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T029",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T08:45:41.095Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T030",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T08:45:41.298Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T032",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T08:45:41.495Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T036",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T08:48:19.239Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T08:48:22.944Z"
+    }
+  ],
+  "telemetryInstanceId": "479dd216-ab5f-482a-a263-636fd1a8093b",
+  "request": "Complete MTM_DeepSeek card C08 through the Companion Auto pipeline, evidence-gated, one card only.\n\nRepository: C:\\Users\\johnk\\Source\\repos\\MTM_WinUI3_Library (Windows x64, branch main, clean at 7414976).\n\nRequired startup:\n- Read MTM_DeepSeek/00-START-HERE.md and MTM_DeepSeek/MCP.md first.\n- Run `python -B MTM_DeepSeek/tools/flow.py mcp C08` and confirm the host exposes the required tools and that /speckit.companion.auto is the selected flow. Never simulate the pipeline.\n- Read MTM_DeepSeek/tasks/C08.md and its UI/feature guides (management-ui, including 04-manager.md and any other views the card lists).\n- Current flow state from dispatch: C07 verified, C08 is the next open card.\n\nScope:\n- Only files required by C08 and its spec. Do not edit copilot-muse-bridge/, the TestHost MarqueeText/NuGet changes, unrelated libraries, or existing generated files.\n- Do not start any other card.\n- Do not add dependencies without asking John.\n- Preserve pre-existing work; do not delete anything without listing it and asking John.\n\nConstraints:\n- Genuine Constitution Check against .specify/memory/constitution.md — no rubber-stamping.\n- Inspect before editing; verify APIs and file paths against source and installed versions (.NET 10, Windows App SDK 2.7.0, x64).\n- Failing reproduction first, smallest fix, regression test, then review.\n- Follow .editorconfig and repository naming/style conventions; English only.\n- Local CI only via `pwsh -NoProfile -File eng/verify-ci.ps1` (or the focused library mode where the card directs); never create or trigger GitHub Actions or `.github/workflows/*.yml`.\n- Evidence-gated closeout: run the installed verify-tasks, verify.run, review.run and tdd.verify checks required by the card/kit, keep failures visible, then run `flow.py finish C08` only when evidence and local CI pass. If blocked persistently, use `flow.py block C08` with the specific cause instead of faking completion.\n- John's PC is fast: for winapp UI checks, avoid fixed multi-second pauses; use short bounded waits/polling (~100–250 ms) only until the expected state is verified.\n- Do NOT commit or push any work. John/Muse will review and commit separately.\n\nUse the copilot-muse-bridge if you need a second opinion during C08.\n\nFinal report must use this structure (max ~40 lines):\n- Changed: file — what and why, one line each\n- Verified: command → exit status → key output lines\n- Not verified: anything untested and why\n- Risks/assumptions: ...",
+  "hookRuns": [
+    {
+      "step": "specify",
+      "when": "before",
+      "anchor": "before_specify",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.companion.before-step",
+      "outcome": "skipped",
+      "reason": "companion lifecycle hooks are recorded by the specify command itself",
+      "by": "ai",
+      "at": "2026-12-31T22:39:43.455Z"
+    },
+    {
+      "step": "specify",
+      "when": "before",
+      "anchor": "before_specify",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.git.feature",
+      "outcome": "skipped",
+      "reason": "the project kit prohibits staging, commit and push and every verified card stayed on main",
+      "by": "ai",
+      "at": "2026-12-31T22:39:43.455Z"
+    },
+    {
+      "step": "specify",
+      "when": "after",
+      "anchor": "after_specify",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.agent-context.update",
+      "outcome": "skipped",
+      "reason": "optional hook not taken in the unattended auto run and the spec changes no agent context file",
+      "by": "ai",
+      "at": "2026-12-31T22:42:35.245Z"
+    },
+    {
+      "step": "specify",
+      "when": "after",
+      "anchor": "after_specify",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.companion.after-specify",
+      "outcome": "skipped",
+      "reason": "companion lifecycle hooks are recorded by the specify command itself",
+      "by": "ai",
+      "at": "2026-12-31T22:42:35.245Z"
+    },
+    {
+      "step": "specify",
+      "when": "after",
+      "anchor": "after_specify",
+      "index": 2,
+      "type": "command",
+      "ref": "speckit.git.commit",
+      "outcome": "skipped",
+      "reason": "the project kit prohibits staging, commit and push and every verified card stayed on main",
+      "by": "ai",
+      "at": "2026-12-31T22:42:35.245Z"
+    },
+    {
+      "step": "plan",
+      "when": "before",
+      "anchor": "before_plan",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.companion.before-step",
+      "outcome": "skipped",
+      "reason": "companion lifecycle hooks are recorded by the plan command itself",
+      "by": "ai",
+      "at": "2026-12-31T22:52:04.714Z"
+    },
+    {
+      "step": "plan",
+      "when": "before",
+      "anchor": "before_plan",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.git.commit",
+      "outcome": "skipped",
+      "reason": "the project kit prohibits staging, commit and push and every verified card stayed on main",
+      "by": "ai",
+      "at": "2026-12-31T22:52:04.714Z"
+    },
+    {
+      "step": "plan",
+      "when": "after",
+      "anchor": "after_plan",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.agent-context.update",
+      "outcome": "skipped",
+      "reason": "optional hook not taken in the unattended auto run and the plan changes no agent context file",
+      "by": "ai",
+      "at": "2026-12-31T22:52:04.714Z"
+    },
+    {
+      "step": "plan",
+      "when": "after",
+      "anchor": "after_plan",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.security-review.plan",
+      "outcome": "skipped",
+      "reason": "optional hook not taken in the unattended auto run",
+      "by": "ai",
+      "at": "2026-12-31T22:52:04.714Z"
+    },
+    {
+      "step": "plan",
+      "when": "after",
+      "anchor": "after_plan",
+      "index": 2,
+      "type": "command",
+      "ref": "speckit.companion.after-plan",
+      "outcome": "skipped",
+      "reason": "companion lifecycle hooks are recorded by the plan command itself",
+      "by": "ai",
+      "at": "2026-12-31T22:52:04.714Z"
+    },
+    {
+      "step": "plan",
+      "when": "after",
+      "anchor": "after_plan",
+      "index": 3,
+      "type": "command",
+      "ref": "speckit.git.commit",
+      "outcome": "skipped",
+      "reason": "the project kit prohibits staging, commit and push and every verified card stayed on main",
+      "by": "ai",
+      "at": "2026-12-31T22:52:04.714Z"
+    },
+    {
+      "step": "tasks",
+      "when": "before",
+      "anchor": "before_tasks",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.companion.before-step",
+      "outcome": "skipped",
+      "reason": "companion lifecycle is recorded by the tasks command writer",
+      "by": "ai",
+      "at": "2026-12-31T22:58:00.219Z"
+    },
+    {
+      "step": "tasks",
+      "when": "before",
+      "anchor": "before_tasks",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.git.commit",
+      "outcome": "skipped",
+      "reason": "the kit and card prohibit staging, commit and push",
+      "by": "ai",
+      "at": "2026-12-31T22:58:00.219Z"
+    },
+    {
+      "step": "tasks",
+      "when": "after",
+      "anchor": "after_tasks",
+      "index": 0,
+      "type": "command",
+      "ref": "speckit.security-review.tasks",
+      "outcome": "skipped",
+      "reason": "optional hook not dispatched in this unattended tasks step",
+      "by": "ai",
+      "at": "2026-12-31T22:58:00.219Z"
+    },
+    {
+      "step": "tasks",
+      "when": "after",
+      "anchor": "after_tasks",
+      "index": 1,
+      "type": "command",
+      "ref": "speckit.companion.after-tasks",
+      "outcome": "skipped",
+      "reason": "companion lifecycle is recorded by the tasks command writer",
+      "by": "ai",
+      "at": "2026-12-31T22:58:00.219Z"
+    },
+    {
+      "step": "tasks",
+      "when": "after",
+      "anchor": "after_tasks",
+      "index": 2,
+      "type": "command",
+      "ref": "speckit.tdd.plan",
+      "outcome": "skipped",
+      "reason": "optional hook not dispatched in this unattended tasks step",
+      "by": "ai",
+      "at": "2026-12-31T22:58:00.219Z"
+    },
+    {
+      "step": "tasks",
+      "when": "after",
+      "anchor": "after_tasks",
+      "index": 3,
+      "type": "command",
+      "ref": "speckit.git.commit",
+      "outcome": "skipped",
+      "reason": "the kit and card prohibit staging, commit and push",
+      "by": "ai",
+      "at": "2026-12-31T22:58:00.219Z"
+    }
+  ],
+  "expectations": [
+    "Changing any workflow operation, its error codes, its file formats or schema versions",
+    "Changing the C07 title-bar workflows menu, the initialize window, the review window, the capture pipeline, video recording, hotkeys or settings",
+    "Any other card (C07, E, F, S, W, H or Z work)",
+    "Adding packages or dependencies, or replacing the shared management command path",
+    "Watching the output folder for changes made outside the window",
+    "Reproducing the mockups' fictional palette, navy title bar, footer, shadows and sample text",
+    "Committing or pushing the work, or creating or triggering GitHub Actions workflows"
+  ],
+  "context": [
+    "area: MTM_WinUI3_Library.Workflow_Screenshots Windows, ViewModels, Controls, Helpers, Services (Window_WorkflowScreenshots_Initialize and Window_WorkflowScreenshots_Review are the patterns; no management window exists yet; Helper_WorkflowScreenshotInternalWindows Register/Unregister/Contains; Service_WorkflowScreenshotManagementCommands is the shared layer; IService_WorkflowScreenshotService.OpenManagementWindow returns NotAvailable; AddWorkflowScreenshots registrations)",
+    "area: WorkflowScreenshotTitleBarButton.xaml.cs and Helper_WorkflowScreenshotToolbarMenu.cs (C07 menu labels, automation names, confirmations and dialog copy reused for the same actions)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core model Model_WorkflowScreenshotWorkflowManagement.cs (summary fields, management result, step edit request operations Rename/MoveUp/MoveDown/Delete) and Helper_WorkflowScreenshotWindowClassification (internal-window exclusion)",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests (xUnit 2.9.3 and FluentAssertions 8.10.0 windowless facade tests; existing command-layer and toolbar-menu unit tests; the WinUI library grants no InternalsVisibleTo) and TestHost (synthetic fixture under temp root)",
+    "area: Workflow_Screenshots_Spec.md lines 60-125 and 330-352, MTM_DeepSeek/ui/BUILD.md construction recipe, UI guides 04-manager, 09-rename, 10-details, 05-steps, 11-delete, MTM_DeepSeek/tasks/C08.md and the .run/C08.json form",
+    "constraint: constitution - x:Bind only, ObservableProperty/RelayCommand, code-behind for window/focus plumbing, Core platform-neutral, AddWorkflowScreenshots registration, theme resources and automation properties, .NET 10 with Windows App SDK 2.7.0 x64, no new packages, tests back every behavioural change",
+    "constraint: card C08 non-negotiables - C08 only, one T-numbered task per check C08.01 to C08.04, local CI only via eng/verify-ci.ps1, no GitHub Actions or workflows file, no commit or push, synthetic data only, short bounded UI waits",
+    "constraint: MTM_DeepSeek/MCP.md - five MCP dispositions in specs/017-management-window/mtm-mcp.json, live WinApp observation of all five views on the built TestHost",
+    "tool: serena find_symbol OpenManagementWindow returned the interface member, the Service_WorkflowScreenshots implementation (line 385) and the command-layer unit test; platform documentation tools are used from plan onward"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Choosing `Manage workflows…` MUST open one library-owned workflow management window, or bring the already open window to the front; a second management window MUST NOT be created while one is open.",
+      "tasks": [
+        "T003",
+        "T013",
+        "T014",
+        "T025",
+        "T026"
+      ]
+    },
+    "FR-002": {
+      "title": "The shared workflow screenshot service's management entry point MUST open or activate that window instead of reporting management as unavailable, and MUST return its existing refusal unchanged when the window cannot be shown.",
+      "tasks": [
+        "T004",
+        "T007",
+        "T009",
+        "T025"
+      ]
+    },
+    "FR-003": {
+      "title": "The management window MUST register itself as an internal library window before it is first shown, MUST unregister when it closes, and MUST be excluded from workflow discovery and from every capture or recording of the host while it is open.",
+      "tasks": [
+        "T012",
+        "T026"
+      ]
+    },
+    "FR-004": {
+      "title": "Every management action in the window, including inline saves and dialog commits, MUST go through the one shared management command path the title-bar workflows menu uses.",
+      "tasks": [
+        "T008",
+        "T010",
+        "T012",
+        "T017",
+        "T026"
+      ]
+    },
+    "FR-005": {
+      "title": "The window MUST list every workflow the shared service returns, in the order returned (sorted by name), and each row MUST show the workflow name, capture mode (`Screenshots` or `Video`), completion status (`In progress`, `Completed` or `Incomplete`), the step count for a screenshot workflow or the video count for a video workflow, and the last activity time.",
+      "tasks": [
+        "T005",
+        "T008",
+        "T011",
+        "T015",
+        "T016"
+      ]
+    },
+    "FR-006": {
+      "title": "The window MUST provide a search box that filters the list case-insensitively by workflow name as the operator types, shows a no-matching message when nothing matches, and restores the full list when cleared.",
+      "tasks": [
+        "T008",
+        "T010",
+        "T011",
+        "T015",
+        "T016"
+      ]
+    },
+    "FR-007": {
+      "title": "Selecting a workflow MUST show in the detail pane its notes (or a clear empty state), its full folder path and the exact names of its manifest, activity, controls, review, annotation and video files, marking each file that is absent as not present; the folder path MUST be selectable.",
+      "tasks": [
+        "T005",
+        "T008",
+        "T011",
+        "T015",
+        "T016"
+      ]
+    },
+    "FR-008": {
+      "title": "The window MUST offer inline editing of workflow notes and of each screenshot step's name, each with save and cancel, committing through the shared management path and leaving image and video bytes untouched.",
+      "tasks": [
+        "T008",
+        "T010",
+        "T011",
+        "T012",
+        "T017",
+        "T018"
+      ]
+    },
+    "FR-009": {
+      "title": "The window MUST offer, for the selected workflow and in this order, the actions `Resume capture`, `Open review`, `Rename…`, `Edit steps…`, `Edit details…`, `Delete…` and `Open folder`, plus `Manage workflows…`, which brings the window to the front and reloads the list from the service.",
+      "tasks": [
+        "T005",
+        "T008",
+        "T011",
+        "T012",
+        "T017",
+        "T018"
+      ]
+    },
+    "FR-010": {
+      "title": "For a video workflow the window MUST disable `Resume capture`, `Open review` and `Edit steps…`, show no step list or step editing, and keep `Rename…`, `Edit details…`, `Delete…` and `Open folder` enabled.",
+      "tasks": [
+        "T008",
+        "T010",
+        "T011",
+        "T017",
+        "T018"
+      ]
+    },
+    "FR-011": {
+      "title": "For a workflow with diagnostics or without a readable manifest, the window MUST show the diagnostics and disable every action except `Open folder`.",
+      "tasks": [
+        "T008",
+        "T010",
+        "T011",
+        "T017",
+        "T018"
+      ]
+    },
+    "FR-012": {
+      "title": "`Edit steps…` MUST show a step editor for the selected screenshot workflow listing each step's number, file name, step name, trigger and time and allowing one step operation at a time: rename a step, move it up or down, or delete it after confirmation; `Move up` MUST be disabled on the first step and `Move down` on the last; after a move the moved step MUST be re-selected and its new position announced.",
+      "tasks": [
+        "T005",
+        "T008",
+        "T010",
+        "T011",
+        "T012",
+        "T017",
+        "T018"
+      ]
+    },
+    "FR-013": {
+      "title": "After a successful rename, details edit, step edit or delete the window MUST reload the list and detail pane from the service, keep the same workflow selected (under its new name after a rename) with its row scrolled into view, and after a delete select the nearest remaining workflow or none when the list is empty.",
+      "tasks": [
+        "T008",
+        "T010",
+        "T012",
+        "T017",
+        "T018"
+      ]
+    },
+    "FR-014": {
+      "title": "Every management command in the window MUST be disabled for as long as any capture or recording session is active in either mode, and MUST be re-enabled as soon as the session stops, whether the session starts or stops from the title-bar button, a hotkey or the capture window, and without the window being reopened.",
+      "tasks": [
+        "T010",
+        "T023",
+        "T024"
+      ]
+    },
+    "FR-015": {
+      "title": "A command dispatched after a session has started MUST be refused with the shared session-active refusal and MUST change nothing.",
+      "tasks": [
+        "T010",
+        "T023",
+        "T024"
+      ]
+    },
+    "FR-016": {
+      "title": "A refusal from the service MUST be shown in an InfoBar with its error code and message, inside the window or inside the dialog that caused it, and MUST leave the window or dialog open with the operator's draft text and selected workflow or step intact.",
+      "tasks": [
+        "T005",
+        "T008",
+        "T010",
+        "T012",
+        "T023",
+        "T024"
+      ]
+    },
+    "FR-017": {
+      "title": "A successful action MUST clear an earlier error InfoBar, the InfoBar MUST be dismissible, and showing it MUST NOT take focus away from an edit in progress.",
+      "tasks": [
+        "T008",
+        "T010",
+        "T011",
+        "T023",
+        "T024"
+      ]
+    },
+    "FR-018": {
+      "title": "`Rename…` MUST open a dialog on the management window with a `New workflow name` box holding the current name selected, and `Rename` and `Cancel` buttons; Escape and `Cancel` MUST close without changing anything; Enter MUST submit only a valid, changed name; an invalid, unchanged or colliding name MUST keep the dialog open with the refusal in the dialog's InfoBar; the list MUST refresh only after the service succeeds; a session that starts while the dialog is open MUST disable submission.",
+      "tasks": [
+        "T008",
+        "T010",
+        "T012",
+        "T019",
+        "T020"
+      ]
+    },
+    "FR-019": {
+      "title": "`Edit details…` MUST open a dialog on the management window with the display name, a multiline `Notes` box, a `Completion` choice of `In progress`, `Completed` and `Incomplete`, a read-only capture mode line, and `Save` and `Cancel`; the dialog MUST scroll inside itself on short windows; one `Save` MUST commit name, notes and completion through the shared management path; `Save` MUST be disabled while the operation runs; a failed field MUST be marked inline next to that field; focus MUST return to the control that opened the dialog when it closes.",
+      "tasks": [
+        "T010",
+        "T012",
+        "T019",
+        "T021"
+      ]
+    },
+    "FR-020": {
+      "title": "`Delete…` MUST open a confirmation on the management window showing the exact workflow name, the wrapped absolute folder path and what deleting does, with `Cancel` as the default button and a destructive `Delete workflow` button; Escape MUST NOT delete; the delete MUST carry the exact workflow name and folder path the operator saw; the list entry MUST be removed only after the service confirms; a failed delete MUST keep the selection and show the refusal in an InfoBar.",
+      "tasks": [
+        "T010",
+        "T012",
+        "T019",
+        "T022"
+      ]
+    },
+    "FR-021": {
+      "title": "The window and its dialogs MUST take every colour from the application's theme resources with no literal colours or fixed font sizes, MUST follow the four-pixel spacing scale (16 outer padding, 12 between groups, 8 between related controls, 4 inside dense sections), and MUST let text wrap or end in an ellipsis in flexible containers rather than fixed heights.",
+      "tasks": [
+        "T011",
+        "T028"
+      ]
+    },
+    "FR-022": {
+      "title": "The window MUST switch to a narrow layout through a visual state driven by an adaptive trigger on a measured content width, stacking the detail pane below the list with no forced horizontal scrolling and keeping the command row reachable; the step editor MUST stack its columns into rows at narrow widths.",
+      "tasks": [
+        "T011",
+        "T028"
+      ]
+    },
+    "FR-023": {
+      "title": "Every interactive control MUST carry a stable automation identifier using the `Workflow.Manager` or `Workflow.Steps` prefix and a readable automation name; status and error messages MUST be announced politely; every command MUST be reachable with the keyboard alone in a logical focus order; a dialog MUST move focus into it on open and return focus to the control that opened it on close or cancel.",
+      "tasks": [
+        "T005",
+        "T008",
+        "T011",
+        "T012",
+        "T027",
+        "T028"
+      ]
+    },
+    "FR-024": {
+      "title": "While the window is open, a change to the active-session state MUST update its command enable states and its paused-during-session message live, and activating the window again MUST reload the list from the service.",
+      "tasks": [
+        "T010",
+        "T012",
+        "T023",
+        "T028"
+      ]
+    },
+    "FR-025": {
+      "title": "UI updates MUST be marshalled to the window's dispatcher, and subscriptions to service state changes MUST be removed when the window closes, so a closed window is never updated.",
+      "tasks": [
+        "T010",
+        "T012",
+        "T023"
+      ]
+    },
+    "FR-026": {
+      "title": "The window and its view model MUST be resolved through the library's single existing registration extension, using existing services only, with no new package or dependency.",
+      "tasks": [
+        "T014"
+      ]
+    },
+    "FR-027": {
+      "title": "`Manage workflows…` chosen from the title-bar workflows menu while the management window is open MUST bring that window to the front and reload its list rather than opening another window.",
+      "tasks": [
+        "T003",
+        "T013",
+        "T014",
+        "T025",
+        "T026"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 10,
+    "projectedTasks": 12,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Open a library-owned workflow management window that lists, shows and edits saved workflows through the shared management command layer while staying internal and session-locked",
+  "size": "normal",
+  "workflow_name": "Default",
+  "unattended": true,
+  "planBlocks": [
+    "calls",
+    "code",
+    "states",
+    "screens"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "code",
+    "states",
+    "screens"
+  ],
+  "verified": [
+    {
+      "what": "The plan's diagrams and code references",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/017-management-window --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "[plan-check] plan.md: 3 call paths, 16 lines, 2 screens, 24 parts, 1 code block, 1 state block (6 states). Every cited file and line checks out."
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "OpenManagementWindow delegates to a new IService_WorkflowScreenshotManagementWindow host injected through one optional Service_WorkflowScreenshots constructor parameter; the host owns the single window via a lazily resolved transient factory from AddWorkflowScreenshots and returns its result unchanged; with no host registered the service keeps the existing NotAvailable refusal.",
+      "why": "Lets a windowless test call the shared entry point and observe an open instead of NotAvailable, keeps one management window per service, and breaks the DI cycle because the host holds a lazy factory instead of depending on the service.",
+      "rejected": "Constructing the window inside Service_WorkflowScreenshots like OpenReviewAsync (untestable windowless and circular with the view model's command layer); a bare Func constructor parameter (no named seam, no single-instance holder); InternalsVisibleTo (still cannot build a WinUI window without a UI thread).",
+      "by": "agent",
+      "at": "2026-12-31T22:52:00.443Z"
+    },
+    {
+      "decision": "Added the pure public helper Helper_WorkflowScreenshotManagementView plus Models/Model_WorkflowScreenshotManagementView.cs for row, detail, filter, action, selection, rename validation, refusal text and step row projection; ViewModel_WorkflowScreenshots_Manage holds no WinUI runtime call and takes its marshaller through AttachDispatcher(Action<Action>), defaulting to inline execution.",
+      "why": "The spec's verification plan asks for tests of summary fields, detail files and absent-file marking, filtering, enable rules, lockout and re-enable, and refusal state that preserves draft and selection; Helper_WorkflowScreenshotToolbarMenu is the verified pure-projection precedent and the Initialize view model shows the CommunityToolkit partial-property and RelayCommand style.",
+      "rejected": "Testing the window only through UI Automation (slow and no draft-state assertions); exposing internal helpers or adding InternalsVisibleTo; duplicating Core validation in the window.",
+      "by": "agent",
+      "at": "2026-12-31T22:52:00.443Z"
+    },
+    {
+      "decision": "The rename, edit details and delete confirmations are ContentDialogs built in Window_WorkflowScreenshots_Manage.xaml.cs following the verified C07 toolbar dialog pattern, with XamlRoot taken from the window root, drafts and InfoBar text in the view model, DefaultButton Close for rename and delete, PrimaryButtonClick always cancelling the default and dispatching once, SelectAll on the rename name box, a ScrollViewer inside edit details, inline field errors, and focus into the dialog and back to the opener.",
+      "why": "WinUI 3 throws unless ContentDialog.XamlRoot is set before ShowAsync and a Window has no XamlRoot property; the programmatic dialog is the existing verified copy and keeps x:Bind on the window XAML itself.",
+      "rejected": "Three extra XAML UserControl dialogs with x:Bind (more files for the same behaviour); inline panels instead of dialogs for rename and details (guide owners say Manage window ContentDialog).",
+      "by": "agent",
+      "at": "2026-12-31T22:52:00.443Z"
+    },
+    {
+      "decision": "IsPaused comes from service.IsCapturing for both modes, every command CanExecute is Helper_WorkflowScreenshotManagementView.IsActionEnabled(command, row, isCapturing, isBusy) with the same manifest-ready and video rules as the toolbar menu, OnServiceStateChanged posts ApplySessionState through the injected marshaller and re-enables on the first state notification, and Dispose unsubscribes and makes posted callbacks no-ops.",
+      "why": "StateChanged already fires on session start and stop and is raised on the host dispatcher when possible; mirroring the toolbar enable rules keeps menu and window in agreement; guarding disposed callbacks satisfies the closed-window requirement without throwing.",
+      "rejected": "Calling DispatcherQueue.GetForCurrentThread inside the view model like the Initialize view model (UI-thread bound and untestable); polling or a timer instead of the state change event.",
+      "by": "agent",
+      "at": "2026-12-31T22:52:00.443Z"
+    },
+    {
+      "decision": "The window root uses a VisualStateManager with AdaptiveTrigger.MinWindowWidth for the wide and narrow layouts and each step row uses its own VisualStateManager with AdaptiveTrigger to stack its columns; the breakpoint is derived from measured minimum content widths (about 300 list + 420 detail + paddings and gap, rounded to 800 epx) and re-measured on the test host in C08.04.",
+      "why": "FR-022 asks for a visual state driven by an adaptive trigger on a measured content width, and the construction recipe asks for a breakpoint from measured minimum content widths rather than a screen resolution.",
+      "rejected": "Code-behind SizeChanged with a fixed breakpoint like the review window (does not satisfy FR-022); a fixed device-resolution check.",
+      "by": "agent",
+      "at": "2026-12-31T22:52:00.443Z"
+    },
+    {
+      "decision": "The management window registers with Helper_WorkflowScreenshotInternalWindows.Register(this) in its constructor before Activate and unregisters in Closed, exactly like the Initialize and Review windows; no test seam is added for registration and C08.01 proves it live on the test host.",
+      "why": "The helper stays internal as the spec assumes, tracks raw window handles with no windowless surface, and a public probe or InternalsVisibleTo would be a test-only public surface; C08.01 is an inspection check on the running test host.",
+      "rejected": "Making Helper_WorkflowScreenshotInternalWindows public or adding a public Contains wrapper; a register/unregister abstraction (an interface with one implementation).",
+      "by": "agent",
+      "at": "2026-12-31T22:52:00.443Z"
+    },
+    {
+      "decision": "Reused every pinned label, dialog string, message and error code from the spec and C07 verbatim; added only the window title Workflow Screenshots Management, the Delete workflow button, the no-match message No workflows match the search., and the Workflow.Manager and Workflow.Steps automation identifiers listed in contracts/management-window-ui.md.",
+      "why": "The card and spec pin the labels and error codes, and reusing the C07 strings keeps the menu and window consistent; the contract file is the single identifier list implementation and tests read from.",
+      "rejected": "Shorter labels or new error text (breaks pinned values and the shared command layer's messages).",
+      "by": "agent",
+      "at": "2026-12-31T22:52:00.443Z"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "The narrow breakpoint of 800 effective pixels is provisional until the minimum content widths are measured and recorded on the running test host in C08.04.",
+      "step": "plan"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Planned the manage window as Window_WorkflowScreenshots_Manage plus ViewModel_WorkflowScreenshots_Manage, a pure Helper_WorkflowScreenshotManagementView projection seam, and an IService_WorkflowScreenshotManagementWindow host behind the existing OpenManagementWindow entry point, with no Core change and no new package.",
+      "key_finding": "OpenManagementWindow returns a result synchronously and the service currently constructs its other windows directly, so opening a testable window needs a small host seam behind the service constructor and the view model must avoid WinUI runtime calls to stay windowless-testable."
+    },
+    "tasks": {
+      "summary": "36 tasks in 10 phases: shared models, helper, host, service entry point, view model and window with four failing reproductions (T001-T014), manager and detail view (T015-T016), actions and inline editing (T017-T018), three dialogs (T019-T022), session lockout and InfoBar (T023-T024), internal-window and shared command path (T025-T026), automation, theme, keyboard and narrow layout (T027-T028), five linked views and card record (T029-T032), narrative spec, README, validation and gate lines (T033-T036).",
+      "key_finding": "Each C08 check sits on exactly one task line (T023 C08.03, T026 C08.01, T028 C08.04, T029 C08.02); all product code is in Phase 2 with the four failing reproductions first; shared test classes and mtm-verification.md run as single-task waves across phases."
+    }
+  },
+  "approach": "Add the library-owned management window and view model in the WinUI library, have Service_WorkflowScreenshots.OpenManagementWindow delegate to a single-instance window host that is injected through one optional constructor parameter and registered in AddWorkflowScreenshots, and route every action, inline save and dialog commit through Service_WorkflowScreenshotManagementCommands. Projection, enable rules, selection and refusal text live in the pure Helper_WorkflowScreenshotManagementView so windowless tests pin them; the window registers as internal before Activate, unregisters on Closed, and locks every command from StateChanged with dispatcher marshalling.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Added the four failing reproductions (helper projection, view model, entry point and reworded obsolete expectation) that fail to compile today",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Helper_WorkflowScreenshotManagementViewTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/ViewModel_WorkflowScreenshots_ManageTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshots_OpenManagementWindowTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshots_OpenWorkflowFolderAsyncTests.cs"
+      ],
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Added the four failing reproductions (helper projection, view model, entry point and reworded obsolete expectation) that fail to compile today",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Helper_WorkflowScreenshotManagementViewTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/ViewModel_WorkflowScreenshots_ManageTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshots_OpenManagementWindowTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshots_OpenWorkflowFolderAsyncTests.cs"
+      ],
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Added the four failing reproductions (helper projection, view model, entry point and reworded obsolete expectation) that fail to compile today",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Helper_WorkflowScreenshotManagementViewTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/ViewModel_WorkflowScreenshots_ManageTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshots_OpenManagementWindowTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshots_OpenWorkflowFolderAsyncTests.cs"
+      ],
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Added the four failing reproductions (helper projection, view model, entry point and reworded obsolete expectation) that fail to compile today",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Helper_WorkflowScreenshotManagementViewTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/ViewModel_WorkflowScreenshots_ManageTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshots_OpenManagementWindowTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshots_OpenWorkflowFolderAsyncTests.cs"
+      ],
+      "wave": "T001-T004"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Added the management view records, the single management-window host interface and the updated OpenManagementWindow XML documentation",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Models/Model_WorkflowScreenshotManagementView.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotManagementWindow.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotService.cs"
+      ],
+      "wave": "T005-T007"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Added the management view records, the single management-window host interface and the updated OpenManagementWindow XML documentation",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Models/Model_WorkflowScreenshotManagementView.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotManagementWindow.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotService.cs"
+      ],
+      "wave": "T005-T007"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Added the management view records, the single management-window host interface and the updated OpenManagementWindow XML documentation",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Models/Model_WorkflowScreenshotManagementView.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotManagementWindow.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotService.cs"
+      ],
+      "wave": "T005-T007"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Added the pure management view projection helper and delegated OpenManagementWindow to the optional management-window host with dispatcher marshalling",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Helpers/Helper_WorkflowScreenshotManagementView.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs"
+      ],
+      "wave": "T008-T009"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Added the pure management view projection helper and delegated OpenManagementWindow to the optional management-window host with dispatcher marshalling",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Helpers/Helper_WorkflowScreenshotManagementView.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs"
+      ],
+      "wave": "T008-T009"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Added ViewModel_WorkflowScreenshots_Manage with observable list, selection, drafts, dialog drafts, session lockout, dispatcher hook and dispose",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/ViewModels/ViewModel_WorkflowScreenshots_Manage.cs"
+      ]
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Added Window_WorkflowScreenshots_Manage.xaml with theme resources, four-epx spacing, adaptive narrow layout and the pinned automation identifiers",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Manage.xaml"
+      ]
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Added the management window code-behind with internal-window registration, dispatcher attach, dialogs, focus return and activation reload",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Manage.xaml.cs"
+      ]
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Registered the manage view model, window, lazy window factory and management-window host in AddWorkflowScreenshots",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Infrastructure/ServiceCollectionExtensions.cs"
+      ]
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Added Service_WorkflowScreenshotManagementWindow hosting the single management window per service",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshotManagementWindow.cs"
+      ]
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Extended Helper_WorkflowScreenshotManagementViewTests with the full US1 contract (order, video count, search restore, empty list, exact selection)",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Helper_WorkflowScreenshotManagementViewTests.cs"
+      ]
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "Observed Edit details on a short 1280x520 window scrolling inside ContentScrollViewer with Cancel/Save pinned, and with a TestHost-only synthetic slow save read Save changes IsEnabled False mid-flight then the dialog closed with the renamed workflow committed",
+      "files": [
+        "specs/017-management-window/mtm-verification.md",
+        "MTM_WinUI3_Library.Workflow_Screenshots.TestHost/TestHostFixture.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.TestHost/App.xaml.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.TestHost/Helpers/Helper_DelayingWorkflowScreenshotService.cs"
+      ]
+    },
+    "T024": {
+      "status": "DONE",
+      "did": "Screenshot session lockout, paused message, disable and re-enable and rename refusals observed live; video recording session lockout deferred to card F06 by owner decision",
+      "files": [
+        "specs/017-management-window/mtm-verification.md"
+      ]
+    },
+    "T025": {
+      "status": "DONE",
+      "did": "Extended the OpenManagementWindow tests with the host dispatcher rule, direct call without a host window and existing passthrough/refusal/reuse/commands entry coverage; internal registry handle logic covered by new tests; concrete window reuse exercised live",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshots_OpenManagementWindowTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Helper_WorkflowScreenshotInternalWindowsTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshots.cs"
+      ]
+    },
+    "T026": {
+      "status": "DONE",
+      "did": "Verified single-window reactivation, reload, capture exclusion with three host captures taken while the management window was open, register/unregister call sites and handle-level registry tests",
+      "files": [
+        "specs/017-management-window/mtm-verification.md",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Helpers/Helper_WorkflowScreenshotInternalWindows.cs"
+      ]
+    },
+    "T028": {
+      "status": "DONE",
+      "did": "Observed light, dark and High Contrast Black themes live, 150% display scale with a 1920x1290 management window, 620x860 narrow layout and step editor re-measure, keyboard traversal; fixed dialog RequestedTheme; recorded and restored every desktop value",
+      "files": [
+        "specs/017-management-window/mtm-verification.md",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Windows/Window_WorkflowScreenshots_Manage.xaml.cs"
+      ]
+    },
+    "T029": {
+      "status": "DONE",
+      "did": "Consolidated the five-view check from the three live passes with view results recorded in the report and run record",
+      "files": [
+        "specs/017-management-window/mtm-verification.md"
+      ]
+    },
+    "T030": {
+      "status": "DONE",
+      "did": "Wrote the C08 run record with four results, five view results, repository-relative evidence files and verification commands",
+      "files": [
+        "MTM_DeepSeek/.run/C08.json"
+      ]
+    },
+    "T032": {
+      "status": "DONE",
+      "did": "Ticked the four C08 card checkboxes after their tests and live inspections passed",
+      "files": [
+        "MTM_DeepSeek/tasks/C08.md"
+      ]
+    },
+    "T036": {
+      "status": "DONE",
+      "did": "Recorded the four gate receipts from fresh read-only passes after remediation (verify-tasks PASS, verify.run PASS after delta, review.run PASS approve-with-notes, tdd.verify PASS with reproducible red baseline and the command's BLOCKED profile check kept visible) and ran the final verify-ci exit 0 in 72.3s",
+      "files": [
+        "specs/017-management-window/mtm-verification.md"
+      ]
+    }
+  }
+}
