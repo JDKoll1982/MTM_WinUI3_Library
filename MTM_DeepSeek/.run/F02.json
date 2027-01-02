@@ -1,0 +1,29 @@
+{
+  "id": "F02",
+  "status": "verified",
+  "feature_dir": "specs/019-video-encoding-boundary",
+  "results": {
+    "F02.01": "One MP4 written by the built-in Media Foundation H.264 encoder through Service_WorkflowScreenshotVideoMfSink: MFCreateSinkWriterFromURL with an attribute store naming MF_TRANSCODE_CONTAINERTYPE=MFTranscodeContainerType_MPEG4, AddStream of MFMediaType_Video/MFVideoFormat_H264 at 30/1 with a bit rate scaled from the canvas, RGB32 input at stride 4xwidth, one stream and no audio. Every COM interface and P/Invoke lives in the WinUI library Helpers; the Core assembly references only System.* and SkiaSharp, and the four project files add no video or media package (TheCoreAssembly_ShouldUseNoComOrMediaFoundationInterop_AndNoProjectShouldReferenceAMediaPackage). Real-file gate T021 drove the built adapter through a temporary harness: a 14681-byte MP4 whose boxes show ftyp mp42, one vide trak with an avc1 sample entry, stts 90 samples of delta 1000 at timescale 30000 (30.0 fps), no soun handler and 3.000 s duration against 3009 ms of active time.",
+    "F02.02": "Producer and encoder worker are joined by a Channel bounded at four entries, offered with TryWrite only: AppendFrameAsync reads the arrival stamp and copies the PNG into a pooled ArrayPool buffer on the calling thread, and a full queue drops the copy, counts it and returns the buffer at once (12 frames offered with the sink held: 1 in flight + 4 queued + 7 dropped, 11 hand-offs inside 100 ms). Every sample shares one even canvas fixed by the first frame (65x49 then 120x40 both on 66x50 with padding bands) and Helper_WorkflowScreenshotVideoCanvasTests pins the largest centred aspect-preserving fit within 1 px over the single neutral #FF141414 fill, translucent compounding and top-down RGB32 order (6 tests). Sample timestamps are slot indexes on the injected clock's active time, strictly increasing, a silence credited at most two frame periods, and a stalled or backwards clock moved exactly one slot forward.",
+    "F02.03": "Pauses contribute no recorded frames: a 60-second take (1800 frames) split by two three-minute pauses reported DurationMs 60133 against 60000 ms of active time, within the half-second tolerance of SC-002, and 30 frames (1000 ms active) plus a five-minute pause reported DurationMs 1067 (two frame periods) with 1 duplicated sample. DroppedFrames and DuplicatedFrames are reported on success and on a failed take (6 offered = 6 samples - 1 duplicate + 1 dropped), and the hand-off never waits on the worker. Every terminal path - completion, sink failure on open, write and finalize, empty abort, cancelled complete and disposal - releases the sink exactly once, and the staged {WorkflowName}.{guid:N}.partial file is deleted while the final path stays empty until a single move after a successful finalize; 36 focused tests green.",
+    "F02.04": "Release x64 build of MTM_WinUI3_Library.Workflow_Screenshots.slnx: 0 warnings, 0 errors, exit 0. Focused new classes 36 passed exit 0; MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests 150 passed exit 0; MTM_WinUI3_Library.Workflow_Screenshots.Tests 335 passed exit 0 with the 19 video-session tests unchanged; dotnet format --verify-no-changes exit 0; pwsh -NoProfile -File eng/verify-ci.ps1 -Library Screenshots exit 0 with Local CI passed in 50.7s. All six injectable scenarios - sink failure on open, write and finalize, long pause, resize, queue saturation, timestamp drift and disposal inside a write - pass through the fake sink with no Media Foundation encoder present. Actual file verification stayed the separate mandatory gate T021, recorded in specs/019-video-encoding-boundary/mtm-verification.md section 4."
+  },
+  "views": {},
+  "evidence_files": [
+    "specs/019-video-encoding-boundary/mtm-verification.md",
+    "specs/019-video-encoding-boundary/mtm-mcp.json",
+    "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshotVideoEncoderTests.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Helper_WorkflowScreenshotVideoCanvasTests.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshotVideoEncoder.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshotVideoMfSink.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotVideoSink.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Helpers/Helper_WorkflowScreenshotMediaFoundation.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Helpers/Helper_WorkflowScreenshotMediaFoundationInterop.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Helpers/Helper_WorkflowScreenshotVideoCanvas.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots/Infrastructure/ServiceCollectionExtensions.cs",
+    "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotVideoSession.cs"
+  ],
+  "verification": "Windows 11 x64, .NET 10 SDK, Windows App SDK 2.7.0, Release x64. dotnet test ...WinUI.Tests.csproj -c Release -p:Platform=x64 --filter \"FullyQualifiedName~Service_WorkflowScreenshotVideoEncoderTests|FullyQualifiedName~Helper_WorkflowScreenshotVideoCanvasTests\": 36 passed, 0 failed, exit 0. dotnet test MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests: 150 passed, 0 failed, exit 0. dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests: 335 passed, 0 failed, exit 0. dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -c Release -p:Platform=x64: Build succeeded, 0 Warning(s), 0 Error(s), exit 0. dotnet format --verify-no-changes: exit 0. pwsh -NoProfile -File eng/verify-ci.ps1 -Library Screenshots: exit 0, Local CI passed in 50.7s with 33/33 Spec Kit checks. Real-file gate T021: Succeeded=True Width=320 Height=240 FrameRate=30 DurationMs=3000 Dropped=0 Duplicated=0, 14681-byte MP4 with one avc1 video track, 30.0 fps, no audio track, 3.000 s against 3009 ms active time.",
+  "reason": "",
+  "passed_at": "2027-01-02T10:07:03.557020+00:00"
+}

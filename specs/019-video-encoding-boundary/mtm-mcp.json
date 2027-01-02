@@ -1,0 +1,33 @@
+{
+  "card": "F02",
+  "servers": {
+    "serena": {
+      "status": "unavailable",
+      "reason": "The serena MCP server is connected in this session but exposes no callable tools: routing it returned that initial_instructions and serena_repl are configured yet unavailable, so no symbol or reference lookup could be made.",
+      "fallback": "Repository search with Select-String and direct file views located IService_WorkflowScreenshotVideoEncoder, its implementation sites and Helper_WorkflowScreenshotBitmap; the Release x64 build and both test suites confirmed every usage.",
+      "result": "Symbols and call sites were read from source and confirmed by the compiler and the 146-test WinUI facade and 335-test Core suites; no language-server reference search cross-checked usages in this run."
+    },
+    "microsoft-learn": {
+      "status": "used",
+      "tool": "microsoft-learn-microsoft_docs_search, microsoft-learn-microsoft_docs_fetch",
+      "target": "Source-generated COM interop page (GeneratedComInterface, derived interfaces, Marshal incompatibilities) and the ComObject.FinalRelease page, plus the sink writer encode-video tutorial",
+      "result": "The source-generation page confirmed a derived GeneratedComInterface declares only its own methods with the base interface as a C# base, and that some Marshal APIs are incompatible with source-generated COM, which is why every wrapper is created as a UniqueInstance and released with ComObject.FinalRelease. The tutorial and header fetch confirmed the MFCreateSinkWriterFromURL, AddStream, SetInputMediaType, BeginWriting, WriteSample and Finalize sequence used in Service_WorkflowScreenshotVideoMfSink."
+    },
+    "context7": {
+      "status": "used",
+      "tool": "context7-resolve-library-id, context7-query-docs",
+      "target": "SkiaSharp 3.119.4 at /dotnet/skiasharp: SKSurface.Create overloads and SKImage sampling options",
+      "result": "Resolved /dotnet/skiasharp and served 3.119.4; the API listing confirmed SKSurface.Create(SKImageInfo, IntPtr pixels, int rowBytes) wraps a caller-owned canvas buffer without copying, which is what Helper_WorkflowScreenshotVideoCanvas.Compose uses so no per-frame native bitmap is allocated."
+    },
+    "winapp": {
+      "status": "out-of-scope",
+      "reason": "Card F02 adds a Windows encoding adapter and its tests: it changes no XAML, view, view model, window or toolbar, has no linked UI guide and runs entirely off the interface thread, so no live window observation applies."
+    },
+    "sonarqube": {
+      "status": "unavailable",
+      "reason": "The user-level SonarQube MCP server answers and lists three projects (MTM_Waitlist, MTM_WIP_Application, MTM_Receiving_Application); none is this repository and no project key is bound for it, so no findings could be read for the changed files.",
+      "fallback": "Local verification on the final tree: Release x64 solution build with 0 warnings and 0 errors, 32 focused encoder and canvas tests, 146 WinUI facade tests, 335 Core tests, dotnet format --verify-no-changes and pwsh -NoProfile -File eng/verify-ci.ps1.",
+      "result": "No SonarQube findings were read and no clean scan is claimed; the local analyzers, tests, formatter and local CI gate stand in place of the connected scan."
+    }
+  }
+}

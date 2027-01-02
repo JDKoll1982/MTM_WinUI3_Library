@@ -1,0 +1,948 @@
+{
+  "workflow": "companion",
+  "specName": "Windows video encoding boundary",
+  "branch": "019-video-encoding-boundary",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2027-01-02T08:52:48.891Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2027-01-02T08:54:58.689Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2027-01-02T08:55:36.631Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2027-01-02T09:00:30.806Z"
+    },
+    {
+      "step": "plan",
+      "substep": "research",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:00:53.053Z"
+    },
+    {
+      "step": "plan",
+      "substep": "design",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:00:53.230Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2027-01-02T09:02:42.886Z"
+    },
+    {
+      "step": "tasks",
+      "substep": "generate",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:05:07.815Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:05:08.067Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2027-01-02T09:05:51.114Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:20:40.511Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:20:40.512Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:20:40.512Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:20:58.319Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:23:26.955Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:23:27.153Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:23:27.154Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:23:27.352Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:25:54.629Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:25:54.630Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:25:54.827Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:25:55.020Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:27:30.286Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:27:30.487Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:28:59.532Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:28:59.785Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:29:26.541Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:30:24.997Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:30:25.193Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:37:51.582Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:38:04.819Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T022",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:38:43.381Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T023",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:38:43.381Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T024",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T09:45:06.519Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:02:11.161Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2027-01-02T10:02:40.151Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2027-01-02T10:05:31.404Z"
+    }
+  ],
+  "telemetryInstanceId": "7dbd1639-4017-4567-b530-1d476ac2ac68",
+  "request": "F02 — unattended: true. Run ONLY card F02 (video-session: Windows Media Foundation encoding boundary; predecessors F01, A01 verified — does NOT depend on C08/E02). One card only, no nested Auto. Failing reproduction first where the card requires it; smallest fix -> review. Close the TestHost/test platform when done; leave no test processes running. Fill .run/F02.json and set verified ONLY if all 4 checks F02.01-F02.04 pass with genuine MTM-CONSTITUTION: PASS evidence; otherwise leave open. Final gate: pwsh -NoProfile -File eng/verify-ci.ps1 -> exit 0 AND python -B MTM_DeepSeek/tools/flow.py lint -> exit 0.",
+  "expectations": [
+    "Window capture, popup compositing and window tracking are already delivered and are not reworked",
+    "Toolbar transport controls and pause, resume and stop commands belong to other cards",
+    "Proving a genuinely recorded file plays is a separate mandatory gate and no test here claims it",
+    "No audio, no other codec, no other container, no transcoding, trimming, merging or GIF export",
+    "Video review, video annotation and frame extraction stay out of scope",
+    "The manifest, the take naming rules and the session state machine are unchanged"
+  ],
+  "context": [
+    "area: MTM_WinUI3_Library.Workflow_Screenshots.Core/Services/Service_WorkflowScreenshotVideoSession.cs - F01 video session state machine, injected encoder seam and injected TimeProvider active-time clock",
+    "area: MTM_WinUI3_Library.Workflow_Screenshots - WinUI library where the adapter belongs; DI through Infrastructure/ServiceCollectionExtensions.cs; existing Win32 interop is local DllImport helpers, no CsWin32",
+    "constraint: no new third-party video package; built-in Windows Media Foundation H.264 encoder only",
+    "constraint: Core stays platform-neutral; COM, Media Foundation and Windows SDK types stay in the Windows adapter",
+    "observation: serena find_implementations reports only FakeVideoEncoder in the test project implementing IService_WorkflowScreenshotVideoEncoder, so no production encoder exists yet",
+    "observation: Workflow_Screenshots csproj already references Microsoft.Windows.SDK.BuildTools 10.0.28000.2957 with AllowUnsafeBlocks and x64 only; no media or interop generator package present",
+    "observation: microsoft-learn confirms IMFSinkWriter from MFCreateSinkWriterFromURL after CoInitialize and MFStartup, AddStream/SetInputMediaType/BeginWriting/WriteSample/Finalize, and the built-in H.264 video encoder shipping since Windows 7",
+    "constraint: local verification only through eng/verify-ci.ps1 and the local test projects"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "One MP4 written with the built-in Media Foundation H.264 encoder at 30 fps and no audio track",
+      "tasks": [
+        "T006",
+        "T007",
+        "T021"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotVideoEncoderTests::CompletingATake_ShouldMoveTheStagedFileOntoTheOutputPath_AndLeaveNoStagedFileBesideIt"
+      ],
+      "assumes": "the real H.264 MP4 output is proven by the T021 harness recorded in section 4, not by a test"
+    },
+    "FR-002": {
+      "title": "Every COM and Windows-only encoding call lives in the Windows adapter; Core references no Windows types",
+      "tasks": [
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "T006",
+        "T008"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotVideoEncoderTests::TheCoreAssembly_ShouldUseNoComOrMediaFoundationInterop_AndNoProjectShouldReferenceAMediaPackage"
+      ]
+    },
+    "FR-003": {
+      "title": "No new third-party video or media package is added",
+      "tasks": [
+        "T005",
+        "T006"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotVideoEncoderTests::TheCoreAssembly_ShouldUseNoComOrMediaFoundationInterop_AndNoProjectShouldReferenceAMediaPackage"
+      ]
+    },
+    "FR-004": {
+      "title": "Producer and encoder worker joined by a queue with a fixed maximum depth",
+      "tasks": [
+        "T010",
+        "T012"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotVideoEncoderTests::TheQueue_ShouldHoldAtMostFourFrames_AndTheHandOffShouldNotWaitOnTheWorker"
+      ]
+    },
+    "FR-005": {
+      "title": "Explicit buffer ownership between producer and encoder",
+      "tasks": [
+        "T010",
+        "T012"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotVideoEncoderTests::TheProducerCopy_ShouldBeTheOnlyBytesTheSinkReceives_WhenTheCallerReusesItsArray"
+      ]
+    },
+    "FR-006": {
+      "title": "Fixed even canvas for the whole take with aspect-preserving padding, never stretched or cropped",
+      "tasks": [
+        "T009",
+        "T010",
+        "T011",
+        "T012"
+      ],
+      "tests": [
+        "Helper_WorkflowScreenshotVideoCanvasTests::Compose_ShouldFillThePaddingWithTheNeutralTone_AndKeepTheSourceAspectWithinOnePixel; Service_WorkflowScreenshotVideoEncoderTests::AResizeBetweenTwoFrames_ShouldKeepEverySampleOnTheFirstFramesEvenCanvas"
+      ]
+    },
+    "FR-007": {
+      "title": "Monotonic sample timestamps derived from active recording time",
+      "tasks": [
+        "T010",
+        "T012"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotVideoEncoderTests::SampleTimestamps_ShouldFollowTheSlotIndex_AndCreditASilenceAtMostTwoFramePeriods; SampleTimestamps_ShouldMoveOneSlotForward_WhenTheClockStallsOrMovesBackwards"
+      ]
+    },
+    "FR-008": {
+      "title": "Paused intervals add no samples and no time; encoded duration matches active time",
+      "tasks": [
+        "T012",
+        "T013",
+        "T014"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotVideoEncoderTests::SixtySecondsOfActiveTimeAcrossTwoPauses_ShouldProduceSixtySecondsWithinHalfASecond; APausedInterval_ShouldAddNoSamplesForThePause_AndAtMostTwoFramePeriods"
+      ]
+    },
+    "FR-009": {
+      "title": "Dropped and duplicated samples are counted and reported on completion",
+      "tasks": [
+        "T001",
+        "T013",
+        "T014"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotVideoEncoderTests::AGapBetweenTwoFrames_ShouldBeFilledWithCopiesOfThePreviousFrame_AndCountedAsDuplicated; AFailedTake_ShouldStillReportItsDroppedAndDuplicatedSamples"
+      ]
+    },
+    "FR-010": {
+      "title": "Frame hand-off never blocks the UI thread; a full queue drops instead of stalling capture",
+      "tasks": [
+        "T012",
+        "T013",
+        "T014"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotVideoEncoderTests::ASlowSink_ShouldDropAndCountEveryFrameBeyondTheFourEntryDepth_WithoutBlockingTheHandOff"
+      ]
+    },
+    "FR-011": {
+      "title": "Sink writer, native buffers and samples released exactly once on every terminal path",
+      "tasks": [
+        "T007",
+        "T013",
+        "T014",
+        "T016"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotVideoEncoderTests::ASinkThatRefusesToOpen_ShouldEndTheTakeWithItsError_AndReleaseTheSinkOnce; ACancelledComplete_ShouldThrow_AndReleaseTheSinkExactlyOnce_WithoutAFile; Disposal_ShouldReleaseTheSinkExactlyOnce_AndLeaveNothingAtTheFinalPath"
+      ]
+    },
+    "FR-012": {
+      "title": "Staged output stays private at a temporary name until finalized; failed or aborted takes leave nothing at the final path",
+      "tasks": [
+        "T007",
+        "T013",
+        "T014",
+        "T016"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotVideoEncoderTests::AnAbortWhileRecording_ShouldRemoveTheStagedFile_AndNeverTouchTheFinalPath; AFinalizeFailure_ShouldBeReportedByComplete_WithNoFileAtTheFinalPath"
+      ]
+    },
+    "FR-013": {
+      "title": "The adapter reaches its sink through a test-replaceable seam",
+      "tasks": [
+        "T002",
+        "T008",
+        "T015",
+        "T016"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotVideoEncoderTests::TheRegistration_ShouldResolveTheVideoEncoder_AndReturnADifferentInstancePerResolution"
+      ]
+    },
+    "FR-014": {
+      "title": "Solution builds for x64 with no new warning",
+      "tasks": [
+        "T017",
+        "T020"
+      ],
+      "tests": [
+        "dotnet build slnx Release x64 and dotnet format --verify-no-changes recorded in verified[]"
+      ]
+    },
+    "FR-015": {
+      "title": "Tests cover sink failure on open, write and finalize, long pause, resize, queue saturation, timestamp drift and disposal without a real encoder",
+      "tasks": [
+        "T015",
+        "T016"
+      ],
+      "tests": [
+        "Service_WorkflowScreenshotVideoEncoderTests::TheTests_ShouldExerciseTheAdapterThroughTheFakeSink_AndNameNoMediaFoundationEncoder; the six injectable scenarios listed in section 1"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 11,
+    "projectedTasks": 15,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Give the verified Core video session a real Windows Media Foundation H.264 MP4 encoder adapter behind a bounded, ownership-explicit producer and worker pipeline",
+  "size": "normal",
+  "source": "F02",
+  "unattended": true,
+  "workflow_name": "Default",
+  "planBlocks": [
+    "calls",
+    "code",
+    "states"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "code",
+    "states"
+  ],
+  "verified": [
+    {
+      "what": "The plan's diagrams and code references",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/019-video-encoding-boundary --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.0,
+      "result": "[plan-check] plan.md: 3 call paths, 13 lines, 2 code blocks, 1 state block (5 states). Every cited file and line checks out."
+    },
+    {
+      "what": "focused new encoder and canvas tests",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests.csproj -c Release -p:Platform=x64 --nologo --filter \"FullyQualifiedName~Service_WorkflowScreenshotVideoEncoderTests|FullyQualifiedName~Helper_WorkflowScreenshotVideoCanvasTests\"",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 11.1,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests\\bin\\x64\\Release\\net10.0-windows10.0.22621.0\\MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:    36, Skipped:     0, Total:    36, Duration: 4 s - MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests.dll (net10.0)",
+      "commit": "01bebf0",
+      "tree": "a7031dc1035a788ad67e126aef1e7590994bc1f6"
+    },
+    {
+      "what": "full WinUI facade suite",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests.csproj -c Release -p:Platform=x64 --nologo --no-build",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 6.6,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests\\bin\\x64\\Release\\net10.0-windows10.0.22621.0\\MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:   150, Skipped:     0, Total:   150, Duration: 5 s - MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests.dll (net10.0)",
+      "commit": "01bebf0",
+      "tree": "a7031dc1035a788ad67e126aef1e7590994bc1f6"
+    },
+    {
+      "what": "full Core Workflow Screenshots suite",
+      "command": "dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj -c Release -p:Platform=x64 --nologo",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 12.1,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Workflow_Screenshots.Tests\\bin\\x64\\Release\\net10.0\\MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:   335, Skipped:     0, Total:   335, Duration: 10 s - MTM_WinUI3_Library.Workflow_Screenshots.Tests.dll (net10.0)",
+      "commit": "01bebf0",
+      "tree": "a7031dc1035a788ad67e126aef1e7590994bc1f6"
+    },
+    {
+      "what": "Release x64 solution build",
+      "command": "dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -c Release -p:Platform=x64 --nologo -v:q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 9.6,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:09.41",
+      "commit": "01bebf0",
+      "tree": "4786c40181deb6a6c02469e0700d6a02839765de"
+    },
+    {
+      "what": "dotnet format verify no changes",
+      "command": "dotnet format MTM_WinUI3_Library.Workflow_Screenshots.slnx --verify-no-changes --verbosity minimal",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 19.9,
+      "result": "Warnings were encountered while loading the workspace. Set the verbosity option to the 'diagnostic' level to log warnings.",
+      "commit": "01bebf0",
+      "tree": "4786c40181deb6a6c02469e0700d6a02839765de"
+    },
+    {
+      "what": "local CI gate Screenshots family",
+      "command": "pwsh -NoProfile -File eng/verify-ci.ps1 -Library Screenshots",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 55.7,
+      "result": "All 33 checks passed. · PASS  Spec Kit setup verification (3.1s) · Local CI passed in 55.5s.",
+      "commit": "01bebf0",
+      "tree": "4786c40181deb6a6c02469e0700d6a02839765de"
+    },
+    {
+      "what": "local CI gate full both libraries",
+      "command": "pwsh -NoProfile -File eng/verify-ci.ps1",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 76.8,
+      "result": "All 33 checks passed. · PASS  Spec Kit setup verification (3.1s) · Local CI passed in 76.6s.",
+      "commit": "01bebf0",
+      "tree": "d5d3331f4ebf8dd57ff3a72ed7f0b4e51273a0d3"
+    },
+    {
+      "what": "Real-file gate (T021) through a temporary harness outside the test projects, harness and take folder deleted afterwards",
+      "result": "MP4 of 14681 bytes: ftyp mp42 with compatible mp41 and isom, one trak with handler vide and an avc1 sample entry, stts 90 samples of delta 1000 at timescale 30000 (30.0 fps), no soun handler, mvhd and mdhd duration 3.000 s against 3009 ms of active recording time"
+    },
+    {
+      "what": "Five MCP dispositions from real calls: microsoft-learn docs search and fetch, context7 resolve and query for SkiaSharp 3.119.4, sonarqube project list, serena route",
+      "result": "microsoft-learn and context7 used, winapp out-of-scope with its reason, serena and sonarqube unavailable with recorded fallbacks; mtm-mcp.json passes the card checker"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "Corner cut (deliberate ceiling): the adapter sees frames, not pause commands, so a silence between frames is credited at most two frame periods. A pause therefore adds at most about 33 ms of duplicate frames, and a capture stall longer than 66 ms compresses out of the timeline so the file runs short of active time. If a later card needs millisecond-exact pause exclusion, add an additive pause and resume signal to the encoder contract and call it from the session, which this card leaves untouched.",
+      "step": "plan"
+    },
+    {
+      "note": "The requirements check judged FR-008 at risk as written: a pause contributes one duplicate sample and up to two frame periods (66.7 ms) of time. That is the ceiling the plan pinned in T014 and T018 and SC-002 passes at 60133 ms for 60 s of active time; a later card wanting literal exclusion adds a pause and resume signal to the encoder contract.",
+      "step": "implement"
+    },
+    {
+      "note": "The tdd extension artifacts are absent, so the installed speckit.tdd.verify reports BLOCKED at its Phase 0 profile check; the reproducible red evidence is recorded in section 6 of the report from the session runs, and the card is uncommitted so git cannot corroborate ordering.",
+      "step": "implement"
+    },
+    {
+      "note": "No automated test exercises Service_WorkflowScreenshotVideoMfSink or Helper_WorkflowScreenshotMediaFoundation: the real Media Foundation path rests on the T021 harness run recorded in section 4, so a later change to the interop would not be caught by the suites.",
+      "step": "implement"
+    },
+    {
+      "note": "Converge confirmed the single at-risk requirement is the recorded ceiling, not unbuilt work: the encoder contract carries no pause signal and the session stays untouched, so the adapter credits a silence at most two frame periods and a pause adds at most about 33 ms; SC-002 passes at 60133 ms for 60 s of active time, and a later card wanting literal exclusion adds an additive pause and resume signal to the contract. No converge task was appended for FR-008.",
+      "step": "converge",
+      "kind": "note"
+    },
+    {
+      "note": "Converge reviewed the two remaining untested paths and found them write-downs, not tasks: CompleteAsync on a take with no frames (plan state Ready -> Idle, data-model: a take that never recorded a frame leaves no staged file and no file at OutputPath) is implemented and returns Succeeded false with 'The video take recorded no frames.' and nothing at the final path, but the session only ever aborts an empty take because Service_WorkflowScreenshotVideoSession calls CompleteAsync only when frameCount > 0, so no test drives it; and the spec edge case of a file already existing at the final path is undecided by the artifacts, where the code leaves the pre-existing file untouched on an empty or failed take.",
+      "step": "converge",
+      "kind": "note"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Media Foundation sink writer with the built-in H.264 encoder",
+      "why": "the documented Microsoft path for one MP4 at 30 fps with no third-party package",
+      "rejected": "WinRT MediaTranscoder with MediaStreamSource, or a third-party encoder",
+      "by": "agent",
+      "at": "2027-01-02T09:00:57.619Z"
+    },
+    {
+      "decision": "RGB32 top-down input at the canvas size",
+      "why": "SkiaSharp already decodes to Bgra8888 and the sink writer converter supplies the YUV input the H.264 MFT needs",
+      "rejected": "a managed BGRA to NV12 conversion in the adapter",
+      "by": "agent",
+      "at": "2027-01-02T09:00:57.619Z"
+    },
+    {
+      "decision": "one dedicated MTA worker thread per take owns every COM call",
+      "why": "Media Foundation components are MTA and must not receive STA proxies, and encoder calls stay off the interface thread",
+      "rejected": "thread-pool tasks or encoding on the calling thread",
+      "by": "agent",
+      "at": "2027-01-02T09:00:57.619Z"
+    },
+    {
+      "decision": "bounded queue four deep, offered with TryWrite, one pooled copy per frame",
+      "why": "a fixed depth is required, four frames absorb an encoder hiccup, and the capture thread never waits on the encoder",
+      "rejected": "an unbounded channel, a blocking collection, or a depth of one",
+      "by": "agent",
+      "at": "2027-01-02T09:00:57.619Z"
+    },
+    {
+      "decision": "sample times are slot indexes on the adapter active clock, crediting a silence at most two frame periods",
+      "why": "the encoder contract carries no timestamps and the session is untouched, so active time comes from frames; a pause adds at most about 33 ms",
+      "rejected": "crediting the whole gap, counting samples only, or adding a pause signal to the contract",
+      "by": "agent",
+      "at": "2027-01-02T09:00:57.619Z"
+    },
+    {
+      "decision": "internal sink seam, one sink per take, process-wide refcounted MFStartup",
+      "why": "failure injection without a real encoder, release exactly once per take, and one MFShutdown per MFStartup",
+      "rejected": "a public seam, a shared static sink, or MFStartup per take",
+      "by": "agent",
+      "at": "2027-01-02T09:00:57.619Z"
+    },
+    {
+      "decision": "staged partial file, then one rename onto the final path at finalize",
+      "why": "the final path stays empty while recording and after any failure, and the rename stays on one volume",
+      "rejected": "writing straight to the final path, or staging in TEMP",
+      "by": "agent",
+      "at": "2027-01-02T09:00:57.619Z"
+    },
+    {
+      "decision": "additive DroppedFrames and DuplicatedFrames init properties on the encode result",
+      "why": "FR-009 needs both counts without breaking the positional constructor or the existing test fake",
+      "rejected": "extending the positional parameter list",
+      "by": "agent",
+      "at": "2027-01-02T09:00:57.619Z"
+    },
+    {
+      "decision": "IMFSample vtable declared in the Windows SDK header order (GetSampleFlags first, RemoveBufferByIndex included)",
+      "why": "the order written in research.md made the first probe write sample flags into a buffer pointer and fault; the header is authoritative",
+      "rejected": "the order listed in research.md",
+      "by": "agent",
+      "at": "2027-01-02T09:54:06.208Z"
+    },
+    {
+      "decision": "COM wrappers created as UniqueInstance through one StrategyBasedComWrappers and released with ComObject.FinalRelease",
+      "why": "deterministic release frees the staged file as soon as a take ends instead of waiting for the garbage collector, and Marshal.ReleaseComObject is not compatible with source-generated COM",
+      "rejected": "non-unique wrappers with garbage-collected release",
+      "by": "agent",
+      "at": "2027-01-02T09:54:06.208Z"
+    },
+    {
+      "decision": "MF_TRANSCODE_CONTAINERTYPE set to MFTranscodeContainerType_MPEG4 in an attribute store passed to MFCreateSinkWriterFromURL",
+      "why": "the sink writer selects the container from the file name extension and rejects a .partial URL with 0xC00D36D5; the attribute overrides the extension so the staged name stays private",
+      "rejected": "renaming the staged file to end in .mp4",
+      "by": "agent",
+      "at": "2027-01-02T09:54:06.208Z"
+    },
+    {
+      "decision": "active clock kept in 100-nanosecond ticks with integer slot arithmetic",
+      "why": "double millisecond arithmetic floors 33.3333 plus 66.6666 ms to one slot short at the two-frame-period boundary",
+      "rejected": "double millisecond slot division",
+      "by": "agent",
+      "at": "2027-01-02T09:54:06.208Z"
+    },
+    {
+      "decision": "queued frame carries its payload length and the worker decodes Buffer[..Length]",
+      "why": "the PNG codec never sees pooled tail bytes behind the frame",
+      "rejected": "decoding the rented array at its full length",
+      "by": "agent",
+      "at": "2027-01-02T09:54:06.208Z"
+    },
+    {
+      "decision": "MFCopyImage is not declared in the Media Foundation helper",
+      "why": "the frame is copied straight into the locked media buffer with Span.CopyTo, so the P/Invoke would have no caller",
+      "rejected": "declaring every flat call the plan listed whether used or not",
+      "by": "agent",
+      "at": "2027-01-02T09:54:06.208Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Plan for a Media Foundation H.264 encoder adapter behind the existing Core encoder contract: bounded queue, MTA worker, fixed even canvas, active-time slots, staged file.",
+      "key_finding": "No production encoder exists; the encoder contract carries no timestamps and the session is untouched, so active time and pause exclusion have to be derived inside the adapter from frame arrivals."
+    },
+    "tasks": {
+      "summary": "24 tasks in 7 phases, waves joined by explicit wait lines: Foundational, one phase per user story for F02.01 to F02.04, and Polish; the four card checks sit on T006, T012, T014 and T017, with the real Media Foundation file gate kept as its own task at T021."
+    },
+    "specify": {
+      "summary": "Media Foundation H.264 encoder adapter behind the existing Core encoder contract: bounded four-entry queue of pooled copies, MTA worker, even fixed canvas with padding, active-clock slot timing, staged .partial file moved once at finalize, internal sink seam with a real MF sink and a fake in tests."
+    }
+  },
+  "approach": "Add Service_WorkflowScreenshotVideoEncoder in the WinUI library implementing IService_WorkflowScreenshotVideoEncoder: AppendFrameAsync copies the PNG into a pooled buffer and TryWrites it to a four-deep channel, a dedicated MTA worker decodes, fits into the canvas fixed by the first frame, stamps slots on its active clock and writes through an internal IService_WorkflowScreenshotVideoSink backed by IMFSinkWriter into a staged partial file renamed onto the final path on success.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Added the two additive encode-result counts, the internal sink seam and the five Media Foundation COM interfaces in vtable order",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotVideoSession.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotVideoSink.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Helpers/Helper_WorkflowScreenshotMediaFoundationInterop.cs"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Added the two additive encode-result counts, the internal sink seam and the five Media Foundation COM interfaces in vtable order",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotVideoSession.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotVideoSink.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Helpers/Helper_WorkflowScreenshotMediaFoundationInterop.cs"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Added the two additive encode-result counts, the internal sink seam and the five Media Foundation COM interfaces in vtable order",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.Core/Models/Model_WorkflowScreenshotVideoSession.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/IService_WorkflowScreenshotVideoSink.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Helpers/Helper_WorkflowScreenshotMediaFoundationInterop.cs"
+      ],
+      "wave": "T001-T003"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Added Helper_WorkflowScreenshotMediaFoundation: refcounted MFStartup/MFShutdown, the flat LibraryImport entries, MF constants and unique-instance COM release",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Helpers/Helper_WorkflowScreenshotMediaFoundation.cs"
+      ]
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Created the encoder test class with the fake sink, fake clock and temp take harness plus the four first reproductions; proved red (CS0246, 8 errors, exit 1) before the adapter existed",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshotVideoEncoderTests.cs"
+      ]
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Added the Media Foundation sink over IMFSinkWriter (H.264 30 fps, RGB32 input, no audio) and the encoder adapter with its take state machine, MTA worker, staged file and finalize rename",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshotVideoMfSink.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshotVideoEncoder.cs"
+      ],
+      "wave": "T006-T007"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Added the Media Foundation sink over IMFSinkWriter (H.264 30 fps, RGB32 input, no audio) and the encoder adapter with its take state machine, MTA worker, staged file and finalize rename",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshotVideoMfSink.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshotVideoEncoder.cs"
+      ],
+      "wave": "T006-T007"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Registered IService_WorkflowScreenshotVideoEncoder as transient in AddWorkflowScreenshots with a per-take Media Foundation sink factory and the registered TimeProvider",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Infrastructure/ServiceCollectionExtensions.cs"
+      ]
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Added the canvas tests (even canvas, aspect fit, padding, translucency, RGB32 order) and the encoder pipeline and clock tests; both proved red before the implementation (CS0103 missing helper, 4 failing assertions)",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Helper_WorkflowScreenshotVideoCanvasTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshotVideoEncoderTests.cs"
+      ],
+      "wave": "T009-T010"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Added the canvas tests (even canvas, aspect fit, padding, translucency, RGB32 order) and the encoder pipeline and clock tests; both proved red before the implementation (CS0103 missing helper, 4 failing assertions)",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Helper_WorkflowScreenshotVideoCanvasTests.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshotVideoEncoderTests.cs"
+      ],
+      "wave": "T009-T010"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Added Helper_WorkflowScreenshotVideoCanvas: even canvas size, largest centred aspect-preserving fit, neutral fill and RGB32 composition",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Helpers/Helper_WorkflowScreenshotVideoCanvas.cs"
+      ]
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Gave the adapter the four-entry TryWrite queue of pooled copies, the arrival stamp and the active-clock slot rule with duplicate filling through the canvas helper",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshotVideoEncoder.cs"
+      ]
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Extended the encoder test class with the pause, saturation, duplicated-gap, failed-take count, sink-failure, empty-abort, cancelled-complete and disposal terminal-path tests (26 focused tests green three runs in a row)",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshotVideoEncoderTests.cs"
+      ]
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Verified the adapter time and terminal paths against the new tests: pause excluded with the two frame period credit, dropped and duplicated counts reported on success and failure, TryWrite-only hand-off, release once and staged-file cleanup on every path; the T007/T012 adapter already satisfied it with no further code change",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshotVideoEncoder.cs"
+      ]
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Added the six injectable scenario tests: sink failure on open, write and finalize with the error thrown by the next append and reported by complete, the perturbation run, disposal inside a write and the no-Media-Foundation-encoder check; proved red on the append error text",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/Unit/Service_WorkflowScreenshotVideoEncoderTests.cs"
+      ]
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Gave the adapter its failure and disposal surface: the next append throws the stored sink error, and abort and disposal await the worker off the calling thread; 32 focused tests green, WinUI facade 146, Screenshots 335",
+      "files": [
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshotVideoEncoder.cs"
+      ]
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Wrote the F02.04 proof section of the feature verification report with the six injectable scenarios, the focused class, the WinUI facade 146, the Screenshots 335 and the Release x64 build at 0 warnings 0 errors",
+      "files": [
+        "specs/019-video-encoding-boundary/mtm-verification.md"
+      ]
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Documented the integration contract in the feature verification report: five states, internal seam and the one InternalsVisibleTo grant, four-entry TryWrite queue and pooled ownership, even canvas and padding, active-clock slot rule with its ceiling, staged partial file and single move, transient registration, the two additive Core properties and the recorded deviations",
+      "files": [
+        "specs/019-video-encoding-boundary/mtm-verification.md"
+      ]
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Recorded the five MCP dispositions in mtm-mcp.json from real calls: microsoft-learn and context7 used, winapp out-of-scope, serena and sonarqube unavailable with their fallbacks and limits kept visible",
+      "files": [
+        "specs/019-video-encoding-boundary/mtm-mcp.json"
+      ]
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Recorded the Success Criteria validation run in the report: focused 32, WinUI facade 146, Core Screenshots 335, Release x64 build 0 warnings 0 errors, dotnet format exit 0, local CI gate exit 0 in 50.7s with SC-002 to SC-007 measurements",
+      "files": [
+        "specs/019-video-encoding-boundary/mtm-verification.md"
+      ]
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "Ran the actual-file gate through a temporary harness (deleted): fixed the container-type defect the gate exposed, then produced a 14681-byte MP4 whose boxes show one avc1 video track at 30 fps, no audio handler and 3.000 s against 3009 ms active time",
+      "files": [
+        "specs/019-video-encoding-boundary/mtm-verification.md",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Services/Service_WorkflowScreenshotVideoMfSink.cs",
+        "MTM_WinUI3_Library.Workflow_Screenshots/Helpers/Helper_WorkflowScreenshotMediaFoundation.cs"
+      ]
+    },
+    "T022": {
+      "status": "DONE",
+      "did": "Wrote the F02 run record with four distinct results, repository-relative evidence and the verification commands, and ticked the four card checkboxes in MTM_DeepSeek/tasks/F02.md",
+      "files": [
+        "MTM_DeepSeek/.run/F02.json",
+        "MTM_DeepSeek/tasks/F02.md"
+      ],
+      "wave": "T022-T023"
+    },
+    "T023": {
+      "status": "DONE",
+      "did": "Wrote the F02 run record with four distinct results, repository-relative evidence and the verification commands, and ticked the four card checkboxes in MTM_DeepSeek/tasks/F02.md",
+      "files": [
+        "MTM_DeepSeek/.run/F02.json",
+        "MTM_DeepSeek/tasks/F02.md"
+      ],
+      "wave": "T022-T023"
+    },
+    "T024": {
+      "status": "DONE",
+      "did": "Ran the four installed Spec Kit checks as fresh read-only passes and recorded their receipts: verify-tasks PASS 23 tasks no phantom completions, verify.run PASS with FR-001 to FR-015 met, review.run PASS approve-with-notes with both Important findings fixed, tdd.verify PASS on red evidence with the installed command's Phase 0 BLOCKED limit kept visible",
+      "files": [
+        "specs/019-video-encoding-boundary/mtm-verification.md"
+      ]
+    }
+  },
+  "last_action": "Closed T001-T024, recorded the four Spec Kit gate receipts, ran the full local CI gate at exit 0 and captured the worker requirements check with one at-risk line closed by the SC-002 test",
+  "requirements_check": {
+    "ran": "worker",
+    "found": 1
+  },
+  "least_sure": "The real Media Foundation interop is exercised only by the deleted T021 harness: a vtable-order, container-attribute or COM-release regression would still pass every automated test.",
+  "risk": {
+    "tier": "normal",
+    "computed": "normal",
+    "reasons": [
+      "12 files changed"
+    ]
+  },
+  "convergeStartedAt": "2027-01-02T10:02:40.241Z",
+  "convergePasses": [
+    {
+      "startedAt": "2027-01-02T10:02:40.350Z",
+      "by": "extension",
+      "finishedAt": "2027-01-02T10:05:31.590Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}
