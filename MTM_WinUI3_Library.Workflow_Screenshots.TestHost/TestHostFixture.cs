@@ -31,6 +31,20 @@ public sealed class TestHostFixture : IDisposable
 
     public string SettingsFilePath => Path.Combine(RootPath, "settings.json");
 
+    /// <summary>
+    /// Synthetic delay added to the details save by the test host only. Off unless the launch set
+    /// MTM_TESTHOST_MANAGEMENT_SAVE_DELAY_MS, so the disabled Save state can be observed while saving.
+    /// </summary>
+    public TimeSpan ManagementSaveDelay { get; } = ReadManagementSaveDelay();
+
+    private static TimeSpan ReadManagementSaveDelay()
+    {
+        var raw = Environment.GetEnvironmentVariable("MTM_TESTHOST_MANAGEMENT_SAVE_DELAY_MS");
+        return int.TryParse(raw, out var milliseconds) && milliseconds > 0
+            ? TimeSpan.FromMilliseconds(Math.Min(milliseconds, 30000))
+            : TimeSpan.Zero;
+    }
+
     public Model_WorkflowScreenshotSettings Current { get; }
 
     public bool SimulateWriteFailure { get; private set; }

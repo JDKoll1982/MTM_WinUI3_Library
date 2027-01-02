@@ -25,6 +25,11 @@ public partial class App : Application
             var services = new ServiceCollection();
             services.AddWorkflowScreenshots(options => options.AppName = "Synthetic Capture Laboratory");
             services.AddSingleton<IService_WorkflowScreenshotSettingsStore>(new TestHostSettingsStore(_fixture));
+            services.AddSingleton<Service_WorkflowScreenshots>();
+            services.AddSingleton<IService_WorkflowScreenshotService>(provider =>
+                new Helper_DelayingWorkflowScreenshotService(
+                    provider.GetRequiredService<Service_WorkflowScreenshots>(),
+                    _fixture));
             _services = services.BuildServiceProvider();
 
             var screenshotService = _services.GetRequiredService<IService_WorkflowScreenshotService>();

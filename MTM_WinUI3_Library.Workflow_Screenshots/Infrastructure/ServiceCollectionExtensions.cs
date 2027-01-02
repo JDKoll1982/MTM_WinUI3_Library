@@ -41,6 +41,12 @@ public static class ServiceCollectionExtensions
         services.AddTransient<View_WorkflowScreenshots_Settings>();
         services.AddTransient<ViewModel_WorkflowScreenshots_Initialize>();
         services.AddTransient<Window_WorkflowScreenshots_Initialize>();
+
+        services.AddTransient<ViewModel_WorkflowScreenshots_Manage>();
+        services.AddTransient<Window_WorkflowScreenshots_Manage>();
+        services.AddSingleton<Func<Window_WorkflowScreenshots_Manage>>(provider =>
+            () => provider.GetRequiredService<Window_WorkflowScreenshots_Manage>());
+        services.AddSingleton<IService_WorkflowScreenshotManagementWindow, Service_WorkflowScreenshotManagementWindow>();
         return services;
     }
 }

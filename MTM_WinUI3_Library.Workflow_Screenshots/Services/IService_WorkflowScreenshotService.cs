@@ -139,8 +139,9 @@ public interface IService_WorkflowScreenshotService
     Task<Model_WorkflowScreenshotManagementResult> OpenWorkflowFolderAsync(string workflowName);
 
     /// <summary>
-    /// Opens (or activates) the workflow management window. Until that window exists the result is
-    /// a <c>NotAvailable</c> refusal so callers never fail silently.
+    /// Opens or activates the one library-owned workflow management window instead of reporting
+    /// management as unavailable, and returns the existing refusal unchanged when the window
+    /// cannot be shown.
     /// </summary>
     Model_WorkflowScreenshotManagementResult OpenManagementWindow();
 }

@@ -36,6 +36,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     private readonly Service_WorkflowScreenshotWindowTracker _windowTracker;
     private readonly Service_WorkflowScreenshotWorkflowCommands _workflowCommands;
     private readonly Action<string> _openFolder;
+    private readonly IService_WorkflowScreenshotManagementWindow? _managementWindow;
     private Service_WorkflowScreenshotSemanticCapture? _semanticCapture;
     private Window_WorkflowScreenshots_Review? _reviewWindow;
     private readonly SemaphoreSlim _captureGate = new(1, 1);
@@ -67,7 +68,8 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         Service_WorkflowScreenshotWindowHooks hooks,
         Service_WorkflowScreenshotUiObserver uiObserver,
         Model_WorkflowScreenshotLibraryOptions options,
-        Action<string>? openFolder = null)
+        Action<string>? openFolder = null,
+        IService_WorkflowScreenshotManagementWindow? managementWindow = null)
     {
         _settingsStore = settingsStore ?? throw new ArgumentNullException(nameof(settingsStore));
         _workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
@@ -80,6 +82,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         _windowTracker = new Service_WorkflowScreenshotWindowTracker(_imageDiff);
         _workflowCommands = new Service_WorkflowScreenshotWorkflowCommands(_workspace);
         _openFolder = openFolder ?? Helper_WorkflowScreenshotExplorer.OpenFolder;
+        _managementWindow = managementWindow;
 
         _settings = _settingsStore.Load();
         _settings.Normalize();
@@ -419,8 +422,47 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         return Model_WorkflowScreenshotManagementResult.Ok(validation.Result.WorkflowName);
     }
 
-    public Model_WorkflowScreenshotManagementResult OpenManagementWindow() =>
-        Model_WorkflowScreenshotManagementResult.Fail("NotAvailable", "Workflow management is not available yet.");
+    public Model_WorkflowScreenshotManagementResult OpenManagementWindow()
+    {
+        if (_managementWindow is null)
+        {
+            return Model_WorkflowScreenshotManagementResult.Fail(
+                "NotAvailable",
+                "Workflow management is not available yet.");
+        }
+
+        var host = _hostWindow;
+        if (TryEnqueueThroughHostDispatcher(
+                hostAttached: host is not null,
+                hostHasThreadAccess: host?.DispatcherQueue.HasThreadAccess ?? false,
+                enqueueToHost: action => host!.DispatcherQueue.TryEnqueue(() => action()),
+                callback: () => _managementWindow.OpenOrActivate()))
+        {
+            return Model_WorkflowScreenshotManagementResult.Ok();
+        }
+
+        return _managementWindow.OpenOrActivate();
+    }
+
+    /// <summary>
+    /// Decides whether a window call has to be marshalled to the attached host window's dispatcher,
+    /// the same rule <see cref="OpenInitializeWindow"/> applies: only when a host window is attached
+    /// and the caller is not on its UI thread. Returns false when the caller should invoke directly.
+    /// </summary>
+    internal static bool TryEnqueueThroughHostDispatcher(
+        bool hostAttached,
+        bool hostHasThreadAccess,
+        Action<Action> enqueueToHost,
+        Action callback)
+    {
+        if (!hostAttached || hostHasThreadAccess)
+        {
+            return false;
+        }
+
+        enqueueToHost(callback);
+        return true;
+    }
 
     private bool TryResolveRepoRoot(out string repoRoot, out Model_WorkflowScreenshotManagementResult failure)
     {

@@ -128,7 +128,7 @@ public sealed class Service_WorkflowScreenshots_OpenWorkflowFolderAsyncTests : I
     }
 
     [Fact]
-    public void OpenManagementWindow_ShouldReturnNotAvailable_UntilTheManagementWindowExists()
+    public void OpenManagementWindow_ShouldReturnNotAvailable_OnlyWhenNoWindowHostIsRegistered()
     {
         using var service = CreateService(_ => { });
 
@@ -137,6 +137,20 @@ public sealed class Service_WorkflowScreenshots_OpenWorkflowFolderAsyncTests : I
         result.Success.Should().BeFalse();
         result.ErrorCode.Should().Be("NotAvailable");
         result.ErrorMessage.Should().Be("Workflow management is not available yet.");
+    }
+
+    [Fact]
+    public void OpenManagementWindow_ShouldReturnAnInjectedHostsOkResultUnchanged()
+    {
+        var host = new StubManagementWindowHost();
+        using var service = CreateService(_ => { }, host);
+
+        var result = service.OpenManagementWindow();
+
+        result.Success.Should().BeTrue();
+        result.Should().BeSameAs(host.Result);
+        result.WorkflowName.Should().Be("Print Single Rack Label");
+        host.Calls.Should().Be(1);
     }
 
     public void Dispose()
@@ -163,7 +177,9 @@ public sealed class Service_WorkflowScreenshots_OpenWorkflowFolderAsyncTests : I
         session.Stop();
     }
 
-    private Service_WorkflowScreenshots CreateService(Action<string> openFolder)
+    private Service_WorkflowScreenshots CreateService(
+        Action<string> openFolder,
+        IService_WorkflowScreenshotManagementWindow? managementWindow = null)
     {
         var settingsStore = new FixedSettingsStore(_root);
         var workspace = new Service_WorkflowScreenshotWorkspace();
@@ -177,7 +193,22 @@ public sealed class Service_WorkflowScreenshots_OpenWorkflowFolderAsyncTests : I
             new Service_WorkflowScreenshotWindowHooks(),
             new Service_WorkflowScreenshotUiObserver(),
             new Model_WorkflowScreenshotLibraryOptions { AppName = "TestApp" },
-            openFolder);
+            openFolder,
+            managementWindow);
+    }
+
+    private sealed class StubManagementWindowHost : IService_WorkflowScreenshotManagementWindow
+    {
+        public Model_WorkflowScreenshotManagementResult Result { get; } =
+            Model_WorkflowScreenshotManagementResult.Ok("Print Single Rack Label");
+
+        public int Calls { get; private set; }
+
+        public Model_WorkflowScreenshotManagementResult OpenOrActivate()
+        {
+            Calls++;
+            return Result;
+        }
     }
 
     private sealed class FixedSettingsStore(string root) : IService_WorkflowScreenshotSettingsStore

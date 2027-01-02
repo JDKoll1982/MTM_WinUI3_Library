@@ -13,7 +13,21 @@ internal static class Helper_WorkflowScreenshotInternalWindows
     public static void Register(Microsoft.UI.Xaml.Window window)
     {
         ArgumentNullException.ThrowIfNull(window);
-        var hwnd = WindowNative.GetWindowHandle(window);
+        RegisterHandle(WindowNative.GetWindowHandle(window));
+    }
+
+    public static void Unregister(Microsoft.UI.Xaml.Window window)
+    {
+        if (window is null)
+        {
+            return;
+        }
+
+        UnregisterHandle(WindowNative.GetWindowHandle(window));
+    }
+
+    internal static void RegisterHandle(IntPtr hwnd)
+    {
         if (hwnd == IntPtr.Zero)
         {
             return;
@@ -25,14 +39,8 @@ internal static class Helper_WorkflowScreenshotInternalWindows
         }
     }
 
-    public static void Unregister(Microsoft.UI.Xaml.Window window)
+    internal static void UnregisterHandle(IntPtr hwnd)
     {
-        if (window is null)
-        {
-            return;
-        }
-
-        var hwnd = WindowNative.GetWindowHandle(window);
         if (hwnd == IntPtr.Zero)
         {
             return;
