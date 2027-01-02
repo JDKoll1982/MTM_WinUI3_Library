@@ -10,9 +10,12 @@ namespace MTM_WinUI3_Library.Factory_Wayfinding.Infrastructure;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers the read-only wayfinding page and control around an already validated map.
-    /// Kept for demos and existing hosts; plan files are resolved from maps/&lt;site&gt; or the
-    /// configured PlanDirectory.
+    /// Registers the read-only wayfinding page and control around an already validated map, the
+    /// highest-precedence map source: it wins over a map file path and over a complete
+    /// <c>SiteRoot</c> plus <c>Site</c> pair, and those losing settings are ignored. Its plan
+    /// images come from <c>PlanDirectory</c> when set, otherwise from maps/&lt;site&gt;. This
+    /// overload also registers <c>FactoryMap</c>, <c>IAssetSearchService</c> and
+    /// <c>IRouteService</c> as singletons for demos and existing hosts.
     /// </summary>
     public static IServiceCollection AddFactoryWayfinding(this IServiceCollection services, FactoryMap validatedMap)
     {
@@ -21,8 +24,16 @@ public static class ServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Registers the map provider, per-window view model, page and control. Configure exactly
-    /// one local map source: a validated snapshot, a map file path, or a site root and site.
+    /// Registers the map provider, per-window view model, page and control. The map source
+    /// follows one precedence, enforced here and applied at every load: <c>ValidatedMap</c>, then
+    /// <c>MapFilePath</c>, then a complete <c>SiteRoot</c> plus <c>Site</c> pair. A source that
+    /// loses is never read, opened
+    /// or validated and never chooses the plan image folder, which is <c>PlanDirectory</c> or
+    /// maps/&lt;site&gt; for a validated map, the map file's own folder for <c>MapFilePath</c>,
+    /// and &lt;SiteRoot&gt;/&lt;Site&gt; for a site pair. A lone <c>SiteRoot</c> or <c>Site</c> is
+    /// rejected with an <see cref="ArgumentException"/>, as is a configuration naming no source.
+    /// Only a validated map additionally registers <c>FactoryMap</c>, <c>IAssetSearchService</c>
+    /// and <c>IRouteService</c>.
     /// </summary>
     public static IServiceCollection AddFactoryWayfinding(
         this IServiceCollection services,
@@ -34,8 +45,26 @@ public static class ServiceCollectionExtensions
         var options = new FactoryWayfindingOptions();
         configure(options);
 
+        var hasSiteRoot = !string.IsNullOrWhiteSpace(options.SiteRoot);
+        var hasSiteName = !string.IsNullOrWhiteSpace(options.Site);
+        if (hasSiteRoot && !hasSiteName)
+        {
+            throw new ArgumentException(
+                "Factory Wayfinding requires both SiteRoot and Site. Site is missing.",
+                nameof(configure));
+        }
+
+        if (!hasSiteRoot && hasSiteName)
+        {
+            throw new ArgumentException(
+                "Factory Wayfinding requires both SiteRoot and Site. SiteRoot is missing.",
+                nameof(configure));
+        }
+
+        // Every check runs before the first AddSingleton, so a rejected configuration leaves the
+        // caller's service collection unchanged.
         var hasMapFile = !string.IsNullOrWhiteSpace(options.MapFilePath);
-        var hasSite = !string.IsNullOrWhiteSpace(options.SiteRoot) && !string.IsNullOrWhiteSpace(options.Site);
+        var hasSite = hasSiteRoot && hasSiteName;
         if (options.ValidatedMap is null && !hasMapFile && !hasSite)
         {
             throw new ArgumentException(

@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <RootNamespace>MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests</RootNamespace>
+    <AssemblyName>MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <Platforms>x64</Platforms>
+    <Platform>x64</Platform>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsSdkPackageVersion>10.0.28000.87</WindowsSdkPackageVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.9" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.7.0" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2957" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MTM_WinUI3_Library.Factory_Wayfinding.Core\MTM_WinUI3_Library.Factory_Wayfinding.Core.csproj" />
+    <ProjectReference Include="..\MTM_WinUI3_Library.Factory_Wayfinding\MTM_WinUI3_Library.Factory_Wayfinding.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\maps\demo\map.json" Link="demo.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\maps\demo\floor.svg" Link="floor.svg" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

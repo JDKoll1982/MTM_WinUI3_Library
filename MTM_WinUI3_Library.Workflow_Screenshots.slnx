@@ -20,6 +20,9 @@
   <Project Path="MTM_WinUI3_Library.Factory_Wayfinding.Tests/MTM_WinUI3_Library.Factory_Wayfinding.Tests.csproj">
     <Platform Project="x64" />
   </Project>
+  <Project Path="MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests.csproj">
+    <Platform Project="x64" />
+  </Project>
   <Project Path="MTM_WinUI3_Library.Factory_Wayfinding/MTM_WinUI3_Library.Factory_Wayfinding.csproj">
     <Platform Project="x64" />
   </Project>

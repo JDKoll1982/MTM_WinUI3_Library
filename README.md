@@ -15,6 +15,7 @@ Reusable WinUI 3 libraries shared across MTM desktop applications.
 | `MTM_WinUI3_Library.Factory_Wayfinding` | Preview: WinUI 3 `FactoryMapControl` and `FactoryWayfindingPage` with local Mapsui layers, search, details, routing, back stack and `AddFactoryWayfinding` DI registration; positioning providers and map editor are not implemented yet. |
 | `MTM_WinUI3_Library.Factory_Wayfinding.Cli` | `factory-map` map validation, search, route inspection, CSV draft import and benchmark. |
 | `MTM_WinUI3_Library.Factory_Wayfinding.Tests` | xUnit tests for the Factory Wayfinding Core and CLI (xUnit `Assert`). |
+| `MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests` | Windows-targeted xUnit tests for the `AddFactoryWayfinding` options contract, lifetimes and map source precedence (xUnit `Assert`). |
 
 ## Requirements
 
@@ -35,6 +36,7 @@ Tested commands:
 
 ```powershell
 dotnet test MTM_WinUI3_Library.Factory_Wayfinding.Tests/MTM_WinUI3_Library.Factory_Wayfinding.Tests.csproj -p:Platform=x64
+dotnet test MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests.csproj -p:Platform=x64
 dotnet build MTM_WinUI3_Library.Factory_Wayfinding/MTM_WinUI3_Library.Factory_Wayfinding.csproj -p:Platform=x64
 dotnet run --project MTM_WinUI3_Library.Factory_Wayfinding.Cli -- validate maps/demo/map.json F1 dock rack
 dotnet run --project MTM_WinUI3_Library.Factory_Wayfinding.Cli -- search maps/demo/map.json "Rack A-12" --from d
@@ -58,8 +60,12 @@ Key APIs: `Service_FactoryMapStore` (`LoadAsync`, `Validate`, `SaveAsync` with a
 
 WinUI surfaces: `AddFactoryWayfinding(options => ...)` registers `FactoryWayfindingOptions`,
 `IService_FactoryWayfindingMapProvider`, `ViewModel_FactoryWayfinding`, `FactoryWayfindingPage`
-and `FactoryMapControl`. Configure `MapFilePath`, `SiteRoot` + `Site`, or `ValidatedMap` (the
-validated-map overload remains for demos and also registers Core search/route services).
+and `FactoryMapControl`. The map source follows one precedence, enforced at registration and
+applied at every load: `ValidatedMap`, then `MapFilePath`, then a complete `SiteRoot` + `Site` pair. A source that loses
+precedence is never read and never chooses the plan folder, `PlanDirectory` applies to a validated
+map only, and a lone `SiteRoot` or `Site` is rejected at registration with a message naming the
+missing half. Only a validated map also registers `FactoryMap`, `IAssetSearchService` and
+`IRouteService`; the validated-map overload remains for demos.
 `FactoryMapControl` renders separate in-memory layers for the local floor plan (sanitized SVG
 rasterized locally, or PNG/JPEG), asset footprints, route, accuracy ring, origin, selection halo
 and pins. The page provides search with debounce, result selection, details card, Show on map,
@@ -346,6 +352,7 @@ dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -p:Platform=x64
 dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj -p:Platform=x64
 dotnet test MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests.csproj -p:Platform=x64
 dotnet test MTM_WinUI3_Library.Factory_Wayfinding.Tests/MTM_WinUI3_Library.Factory_Wayfinding.Tests.csproj -p:Platform=x64
+dotnet test MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests.csproj -p:Platform=x64
 ```
 
 ## Spec-driven development

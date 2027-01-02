@@ -17,6 +17,7 @@ Reusable WinUI 3 libraries for MTM desktop applications. Work autonomously insid
 | `MTM_WinUI3_Library.Factory_Wayfinding.Cli` | `factory-map` CLI: map validation, search, route inspection, CSV draft import and benchmark. |
 | `MTM_WinUI3_Library.Factory_Wayfinding.TestHost` | Local WinUI wayfinding harness over the synthetic demo map: simulated positions, edge closure, reload and projection verification. |
 | `MTM_WinUI3_Library.Factory_Wayfinding.Tests` | xUnit tests for Wayfinding Core and CLI (xUnit `Assert`). |
+| `MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests` | Windows-targeted xUnit tests for the Wayfinding WinUI adapter: `AddFactoryWayfinding` registration guards, source precedence and map provider (xUnit `Assert`). |
 
 ## Requirements
 
@@ -35,6 +36,7 @@ dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -p:Platform=x64
 dotnet test MTM_WinUI3_Library.Workflow_Screenshots.Tests/MTM_WinUI3_Library.Workflow_Screenshots.Tests.csproj -p:Platform=x64
 dotnet test MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests/MTM_WinUI3_Library.Workflow_Screenshots.WinUI.Tests.csproj -p:Platform=x64
 dotnet test MTM_WinUI3_Library.Factory_Wayfinding.Tests/MTM_WinUI3_Library.Factory_Wayfinding.Tests.csproj -p:Platform=x64
+dotnet test MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests.csproj -c Release -p:Platform=x64
 
 # Individual WinUI library build
 dotnet build MTM_WinUI3_Library.Factory_Wayfinding/MTM_WinUI3_Library.Factory_Wayfinding.csproj -p:Platform=x64

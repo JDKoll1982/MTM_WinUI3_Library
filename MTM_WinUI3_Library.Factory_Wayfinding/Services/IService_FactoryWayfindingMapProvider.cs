@@ -36,7 +36,7 @@ public sealed class Service_FactoryWayfindingMapProvider : IService_FactoryWayfi
         {
             if (_options.ValidatedMap is not null)
             {
-                var planDirectory = ResolvePlanDirectory(_options.ValidatedMap, null);
+                var planDirectory = ResolveValidatedMapPlanDirectory(_options.ValidatedMap);
                 if (planDirectory is not null)
                 {
                     var validation = FactoryMapValidator.Validate(_options.ValidatedMap, planDirectory);
@@ -141,21 +141,11 @@ public sealed class Service_FactoryWayfindingMapProvider : IService_FactoryWayfi
             },
             sourcePath);
 
-    private string? ResolvePlanDirectory(FactoryMap map, string? mapFilePath)
+    private string? ResolveValidatedMapPlanDirectory(FactoryMap map)
     {
         if (!string.IsNullOrWhiteSpace(_options.PlanDirectory))
         {
             return Path.GetFullPath(_options.PlanDirectory);
-        }
-
-        if (!string.IsNullOrWhiteSpace(mapFilePath))
-        {
-            return Path.GetDirectoryName(Path.GetFullPath(mapFilePath));
-        }
-
-        if (!string.IsNullOrWhiteSpace(_options.SiteRoot) && !string.IsNullOrWhiteSpace(_options.Site))
-        {
-            return Path.Combine(Path.GetFullPath(_options.SiteRoot), _options.Site);
         }
 
         if (!string.IsNullOrWhiteSpace(map.Site))

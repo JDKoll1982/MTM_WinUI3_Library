@@ -18,6 +18,7 @@ try {
     if ($Library -ne 'Screenshots') {
         Invoke-CheckedProcess python @('-B','eng/wayfinding/guard.py','.')
         Invoke-CheckedProcess dotnet (@('test',"$way.Tests/$way.Tests.csproj") + $common)
+        Invoke-CheckedProcess dotnet (@('test',"${way}.WinUI.Tests/${way}.WinUI.Tests.csproj") + $common)
         Invoke-CheckedProcess dotnet (@('build',"$way.TestHost/$way.TestHost.csproj") + $common)
         $cli=@('run','--project',"$way.Cli/$way.Cli.csproj",'-c','Release','-p:Platform=x64','--')
         Invoke-CheckedProcess dotnet ($cli+@('validate','maps/demo/map.json','F1','dock','rack'))
