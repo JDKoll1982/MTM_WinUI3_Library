@@ -124,7 +124,11 @@
 
                 <Border Style="{StaticResource Surface}" Visibility="{x:Bind ViewModel.ActiveVisibility, Mode=OneWay}">
                     <StackPanel Spacing="12">
-                        <TextBlock Style="{StaticResource Label}" Text="{x:Bind ViewModel.ActiveSummary, Mode=OneWay}" />
+                        <!-- The summary is the polite live region: it changes once per committed capture and never while frames are sampled. -->
+                        <TextBlock Style="{StaticResource Label}" AutomationProperties.LiveSetting="Polite"
+                                   Text="{x:Bind ViewModel.ActiveSummary, Mode=OneWay}" />
+                        <TextBlock Style="{StaticResource Hint}" Text="{x:Bind ViewModel.SettlingSummary, Mode=OneWay}"
+                                   Visibility="{x:Bind ViewModel.SettlingVisibility, Mode=OneWay}" />
                         <TextBlock Style="{StaticResource Hint}" Text="{x:Bind ViewModel.ActivePath, Mode=OneWay}" IsTextSelectionEnabled="True" />
                         <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.PendingCompletionVisibility, Mode=OneWay}">
                             <InfoBar IsClosable="False" IsOpen="True" Severity="Warning"

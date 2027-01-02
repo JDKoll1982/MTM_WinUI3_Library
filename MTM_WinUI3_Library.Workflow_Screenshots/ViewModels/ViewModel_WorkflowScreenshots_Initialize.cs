@@ -52,6 +52,9 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
     public partial string ActivePath { get; set; } = string.Empty;
 
     [ObservableProperty]
+    public partial string SettlingSummary { get; set; } = string.Empty;
+
+    [ObservableProperty]
     public partial string WorkspaceSummary { get; set; } = string.Empty;
 
     [ObservableProperty]
@@ -95,6 +98,15 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
         ? Visibility.Collapsed : Visibility.Visible;
 
     partial void OnStatusMessageChanged(string value) => OnPropertyChanged(nameof(StatusVisibility));
+
+    /// <summary>Static settling text shown while a run samples; carries no frame count and no preview.</summary>
+    private const string SettlingText = "Sampling the screen until it settles…";
+
+    public Visibility SettlingVisibility =>
+        _service.IsSettling && !string.IsNullOrWhiteSpace(SettlingSummary)
+            ? Visibility.Visible : Visibility.Collapsed;
+
+    partial void OnSettlingSummaryChanged(string value) => OnPropertyChanged(nameof(SettlingVisibility));
 
     public bool IsCapturing => _service.IsCapturing;
 
@@ -291,6 +303,7 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
             if (isCapturing)
             {
                 ActiveSummary = $"Capturing \"{_service.ActiveWorkflowName}\" • Saved steps: {_service.ActiveStepCount}";
+                SettlingSummary = _service.IsSettling ? SettlingText : string.Empty;
                 ActivePath = string.IsNullOrEmpty(outputDirectory)
                     ? string.Empty
                     : $"Raw screenshots: {Path.Combine(outputDirectory, _service.ActiveWorkflowName ?? string.Empty, "raw")}";
@@ -303,6 +316,7 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
             else
             {
                 ActiveSummary = string.Empty;
+                SettlingSummary = string.Empty;
                 ActivePath = string.Empty;
                 CanStart = state.NameValid && state.RepoRootResolved && !state.WorkflowExists;
                 CanStartOver = state.NameValid && state.RepoRootResolved && state.WorkflowExists;
@@ -402,7 +416,16 @@ public partial class ViewModel_WorkflowScreenshots_Initialize : ObservableObject
 
     private void OnServiceStateChanged(object? sender, EventArgs e)
     {
-        var dispatcher = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
+        Microsoft.UI.Dispatching.DispatcherQueue? dispatcher = null;
+        try
+        {
+            dispatcher = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
+        }
+        catch (System.Runtime.InteropServices.COMException)
+        {
+            // A host without the WinUI runtime (a unit test) has no dispatcher on the thread; refresh inline.
+        }
+
         if (dispatcher is not null && !dispatcher.HasThreadAccess)
         {
             dispatcher.TryEnqueue(Refresh);

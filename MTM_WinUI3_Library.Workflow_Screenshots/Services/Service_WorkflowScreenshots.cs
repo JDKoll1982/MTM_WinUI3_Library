@@ -22,6 +22,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     private const int UiPollIntervalMs = 500;
     private const double UiPollChangeThresholdPercent = 0.2;
     private const double InteractiveCaptureMinimumChangePercent = 0.0001;
+    private const string UnavailableWindowMessage = "The application window is minimized or not visible.";
 
     private readonly IService_WorkflowScreenshotSettingsStore _settingsStore;
     private readonly Service_WorkflowScreenshotWorkspace _workspace;
@@ -38,8 +39,8 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     private Service_WorkflowScreenshotSemanticCapture? _semanticCapture;
     private Window_WorkflowScreenshots_Review? _reviewWindow;
     private readonly SemaphoreSlim _captureGate = new(1, 1);
-    private readonly object _debounceSync = new();
-    private readonly HashSet<IntPtr> _pendingAutoCaptureWindows = new();
+    private readonly object _autoCaptureSync = new();
+    private readonly Dictionary<IntPtr, SettlingRunState> _settlingRuns = new();
     private readonly PointerEventHandler _pointerReleasedHandler;
     private readonly KeyEventHandler _keyUpHandler;
 
@@ -47,9 +48,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     private Window? _hostWindow;
     private IntPtr _hwnd;
     private Window_WorkflowScreenshots_Initialize? _initializeWindow;
-    private CancellationTokenSource? _autoCaptureCts;
-    private IntPtr _preferredAutoCaptureWindow;
-    private bool _forceNextAutoCapture;
+    private Service_WorkflowScreenshotSettledFramePolicy? _settlingPolicy;
     private bool _suppressObserver;
     private bool _initialCapturePending;
     private int _sessionGeneration;
@@ -102,6 +101,17 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
 
     public bool IsCapturing => _session.IsActive;
 
+    public bool IsSettling
+    {
+        get
+        {
+            lock (_autoCaptureSync)
+            {
+                return _settlingRuns.Count > 0;
+            }
+        }
+    }
+
     public string? ActiveWorkflowName => _session.WorkflowName;
 
     public int ActiveStepCount => _session.StepCount;
@@ -117,6 +127,32 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
     public Model_WorkflowScreenshotCaptureResult? LastSavedCapture => _lastSavedCapture;
 
     public Model_WorkflowScreenshotSettings CurrentSettings => _settings;
+
+    /// <summary>Time source of the settled-frame policy; tests set a fake clock before the first run.</summary>
+    internal TimeProvider SettlingTimeProvider { get; set; } = TimeProvider.System;
+
+    /// <summary>Wait the settling loop awaits between samples instead of Task.Delay.</summary>
+    internal Func<TimeSpan, CancellationToken, Task> SettlingDelayAsync { get; set; } =
+        static (delay, token) => Task.Delay(delay, token);
+
+    /// <summary>The host window handle Attach otherwise sets; tests set it to drive the loop windowless.</summary>
+    internal IntPtr HostWindowHandle
+    {
+        get => _hwnd;
+        set => _hwnd = value;
+    }
+
+    /// <summary>The one settled-frame policy the service owns, so the earlier card's rules are reused.</summary>
+    internal Service_WorkflowScreenshotSettledFramePolicy SettlingPolicy =>
+        _settlingPolicy ??= new Service_WorkflowScreenshotSettledFramePolicy(timeProvider: SettlingTimeProvider);
+
+    /// <summary>The session generation a test starts its settling run with.</summary>
+    internal int CurrentSessionGeneration => _sessionGeneration;
+
+    /// <summary>Windowless seam: reports the session window as open so the host-only activity rule can be tested.</summary>
+    internal bool SessionWindowOpenForTests { get; set; }
+
+    private bool IsSessionWindowOpen => _initializeWindow is not null || SessionWindowOpenForTests;
 
     public string HotkeyStatus
     {
@@ -560,7 +596,6 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         }
 
         var generation = _sessionGeneration;
-        CancelPendingAutoCapture();
         var outcome = await CaptureStepAsync(
             Enum_WorkflowScreenshotCaptureTrigger.Manual,
             string.IsNullOrWhiteSpace(stepName) ? "Manual capture" : stepName,
@@ -855,7 +890,9 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         var viewModel = new ViewModel_WorkflowScreenshots_Initialize(this, _settingsStore, _workspace);
         var window = new Window_WorkflowScreenshots_Initialize(viewModel);
         _initializeWindow = window;
-        _suppressObserver = true;
+        // An active session keeps observing while its window is open, so the window can report the
+        // settling state; only the session window's own UI Automation events are ignored.
+        _suppressObserver = !_session.IsActive;
         window.Closed += (_, _) =>
         {
             if (ReferenceEquals(_initializeWindow, window))
@@ -887,7 +924,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         _captureGate.Dispose();
     }
 
-    private async Task RunInitialCaptureAsync(int generation)
+    internal async Task RunInitialCaptureAsync(int generation)
     {
         var gateAcquired = false;
         try
@@ -922,7 +959,7 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             if (generation == _sessionGeneration)
             {
                 _initialCapturePending = false;
-                _suppressObserver = _initializeWindow is not null;
+                _suppressObserver = false;
                 if (_session.IsActive)
                 {
                     _ = RunUiPollLoopAsync(generation);
@@ -948,79 +985,91 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
                 || !_session.IsActive
                 || _suppressObserver
                 || !_settings.AutoCaptureOnUiChange
-                || _initializeWindow is not null
                 || _hwnd == IntPtr.Zero)
             {
                 continue;
             }
 
+            await RunUiPollTickAsync(generation);
+        }
+    }
+
+    /// <summary>
+    /// One poll tick: the tracker observes every candidate window so its poll baseline stays current,
+    /// a window that is already settling is never restarted by its own animation, and the run of a
+    /// window that closed is forgotten.
+    /// </summary>
+    internal async Task RunUiPollTickAsync(int generation)
+    {
+        try
+        {
             if (!await _captureGate.WaitAsync(0))
             {
-                continue;
+                return;
+            }
+        }
+        catch (ObjectDisposedException)
+        {
+            return;
+        }
+
+        try
+        {
+            if (generation != _sessionGeneration || !_session.IsActive || _suppressObserver)
+            {
+                return;
             }
 
-            try
+            _windowTracker.Prune(hwnd => Helper_WorkflowScreenshotWin32.IsWindow(hwnd));
+            var candidates = GetCaptureCandidates();
+            ForgetClosedWindowRuns(candidates);
+            foreach (var window in candidates)
             {
-                if (generation != _sessionGeneration
-                    || !_session.IsActive)
+                if (generation != _sessionGeneration || !_session.IsActive)
                 {
                     return;
                 }
 
                 if (_suppressObserver)
                 {
+                    return;
+                }
+
+                if (!_windowCapture.IsWindowCapturable(window))
+                {
                     continue;
                 }
 
-                _windowTracker.Prune(hwnd => Helper_WorkflowScreenshotWin32.IsWindow(hwnd));
-                var candidates = GetCaptureCandidates();
-                foreach (var window in candidates)
+                try
                 {
-                    if (generation != _sessionGeneration || !_session.IsActive)
+                    var observed = await _windowCapture.CapturePngAsync(window);
+                    if (_windowTracker.Observe(window, observed, UiPollChangeThresholdPercent)
+                        && !SettlingPolicy.IsRunning(window))
                     {
-                        return;
-                    }
-
-                    if (_suppressObserver)
-                    {
-                        break;
-                    }
-
-                    if (!_windowCapture.IsWindowCapturable(window))
-                    {
-                        continue;
-                    }
-
-                    try
-                    {
-                        var observed = await _windowCapture.CapturePngAsync(window);
-                        if (_windowTracker.Observe(window, observed, UiPollChangeThresholdPercent))
-                        {
-                            OnUiActivityDetected(window);
-                        }
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        return;
-                    }
-                    catch
-                    {
-                        // A window can close or reject PrintWindow between enumeration and capture.
+                        OnUiActivityDetected(window);
                     }
                 }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+                catch
+                {
+                    // A window can close or reject PrintWindow between enumeration and capture.
+                }
             }
-            catch (OperationCanceledException)
-            {
-                return;
-            }
-            catch
-            {
-                // A polling tick must never surface as an application error.
-            }
-            finally
-            {
-                _captureGate.Release();
-            }
+        }
+        catch (OperationCanceledException)
+        {
+            // A cancelled tick ends the loop that owns it.
+        }
+        catch
+        {
+            // A polling tick must never surface as an application error.
+        }
+        finally
+        {
+            _captureGate.Release();
         }
     }
 
@@ -1084,14 +1133,13 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
             var targetWindow = ResolveCaptureTarget(preferredWindow);
             if (targetWindow == IntPtr.Zero || !_windowCapture.IsWindowCapturable(targetWindow))
             {
-                var unavailable = "The application window is minimized or not visible.";
-                LastError = unavailable;
+                LastError = UnavailableWindowMessage;
                 _lastStepOutcome = Enum_WorkflowScreenshotCaptureOutcome.Unavailable;
                 RaiseStateChanged();
                 return new Model_WorkflowScreenshotStepOutcome(
                     Enum_WorkflowScreenshotCaptureOutcome.Unavailable,
                     null,
-                    unavailable);
+                    UnavailableWindowMessage);
             }
 
             var png = await _windowCapture.CapturePngAsync(targetWindow, cancellationToken);
@@ -1103,49 +1151,14 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
                     null);
             }
 
-            var minimumChangePercent = minimumChangePercentOverride
-                ?? _settings.AutoCaptureMinimumChangePercent;
-            if (requireSignificantChange
-                && !_windowTracker.RequiresSave(targetWindow, png, minimumChangePercent))
-            {
-                _lastStepOutcome = Enum_WorkflowScreenshotCaptureOutcome.BelowThreshold;
-                RaiseStateChanged();
-                return new Model_WorkflowScreenshotStepOutcome(
-                    Enum_WorkflowScreenshotCaptureOutcome.BelowThreshold,
-                    null,
-                    null);
-            }
-
-            if (generation != _sessionGeneration)
-            {
-                return new Model_WorkflowScreenshotStepOutcome(
-                    Enum_WorkflowScreenshotCaptureOutcome.Superseded,
-                    null,
-                    null);
-            }
-
-            var saved = _session.SaveCapture(
+            return SubmitCapture(
+                targetWindow,
                 png,
                 trigger,
                 stepName,
-                _windowCapture.GetWindowTitle(targetWindow));
-            if (saved is null)
-            {
-                return new Model_WorkflowScreenshotStepOutcome(
-                    Enum_WorkflowScreenshotCaptureOutcome.Inactive,
-                    null,
-                    null);
-            }
-
-            _windowTracker.MarkCaptured(targetWindow, png);
-            _lastSavedCapture = saved;
-            _lastStepOutcome = Enum_WorkflowScreenshotCaptureOutcome.Saved;
-            LastError = null;
-            RaiseStateChanged();
-            return new Model_WorkflowScreenshotStepOutcome(
-                Enum_WorkflowScreenshotCaptureOutcome.Saved,
-                saved,
-                null);
+                requireSignificantChange,
+                minimumChangePercentOverride,
+                generation);
         }
         catch (OperationCanceledException)
         {
@@ -1168,6 +1181,73 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         }
     }
 
+    /// <summary>
+    /// The one submit path: the saved-frame minimum-change filter, duplicate suppression, the save,
+    /// the tracker snapshot and the outcome bookkeeping every trigger and the settling loop share.
+    /// The caller holds the capture gate.
+    /// </summary>
+    private Model_WorkflowScreenshotStepOutcome SubmitCapture(
+        IntPtr targetWindow,
+        byte[] png,
+        Enum_WorkflowScreenshotCaptureTrigger trigger,
+        string? stepName,
+        bool requireSignificantChange,
+        double? minimumChangePercentOverride,
+        int generation)
+    {
+        if (generation != _sessionGeneration || !_session.IsActive)
+        {
+            return new Model_WorkflowScreenshotStepOutcome(
+                Enum_WorkflowScreenshotCaptureOutcome.Superseded,
+                null,
+                null);
+        }
+
+        var minimumChangePercent = minimumChangePercentOverride
+            ?? _settings.AutoCaptureMinimumChangePercent;
+        if (requireSignificantChange
+            && !_windowTracker.RequiresSave(targetWindow, png, minimumChangePercent))
+        {
+            _lastStepOutcome = Enum_WorkflowScreenshotCaptureOutcome.BelowThreshold;
+            RaiseStateChanged();
+            return new Model_WorkflowScreenshotStepOutcome(
+                Enum_WorkflowScreenshotCaptureOutcome.BelowThreshold,
+                null,
+                null);
+        }
+
+        if (generation != _sessionGeneration)
+        {
+            return new Model_WorkflowScreenshotStepOutcome(
+                Enum_WorkflowScreenshotCaptureOutcome.Superseded,
+                null,
+                null);
+        }
+
+        var saved = _session.SaveCapture(
+            png,
+            trigger,
+            stepName,
+            _windowCapture.GetWindowTitle(targetWindow));
+        if (saved is null)
+        {
+            return new Model_WorkflowScreenshotStepOutcome(
+                Enum_WorkflowScreenshotCaptureOutcome.Inactive,
+                null,
+                null);
+        }
+
+        _windowTracker.MarkCaptured(targetWindow, png);
+        _lastSavedCapture = saved;
+        _lastStepOutcome = Enum_WorkflowScreenshotCaptureOutcome.Saved;
+        LastError = null;
+        RaiseStateChanged();
+        return new Model_WorkflowScreenshotStepOutcome(
+            Enum_WorkflowScreenshotCaptureOutcome.Saved,
+            saved,
+            null);
+    }
+
     private void OnToggleHotkey()
     {
         if (_session.IsActive)
@@ -1179,36 +1259,12 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         OpenInitializeWindow();
     }
 
-    private void OnInteractiveActivityDetected()
-    {
-        MarkInteractiveCapture();
-        OnUiActivityDetected();
-    }
+    internal void OnInteractiveActivityDetected() => OnUiActivityDetected(interactive: true);
 
-    private void OnPopupActivityDetected(IntPtr popupWindow)
-    {
-        MarkInteractiveCapture();
-        OnUiActivityDetected(ResolvePopupOwner(popupWindow));
-    }
+    internal void OnPopupActivityDetected(IntPtr popupWindow) =>
+        OnUiActivityDetected(ResolvePopupOwner(popupWindow), interactive: true);
 
-    private void MarkInteractiveCapture()
-    {
-        if (!_session.IsActive
-            || _suppressObserver
-            || !_settings.AutoCaptureOnUiChange
-            || _hostWindow is null
-            || _initializeWindow is not null)
-        {
-            return;
-        }
-
-        lock (_debounceSync)
-        {
-            _forceNextAutoCapture = true;
-        }
-    }
-
-    private void OnUiActivityDetected(IntPtr preferredWindow = default)
+    internal void OnUiActivityDetected(IntPtr preferredWindow = default, bool interactive = false)
     {
         if (!_session.IsActive)
         {
@@ -1217,112 +1273,335 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
 
         if (_suppressObserver
             || !_settings.AutoCaptureOnUiChange
-            || _hostWindow is null
-            || _initializeWindow is not null)
+            || _hwnd == IntPtr.Zero)
         {
             return;
         }
 
-        preferredWindow = ResolvePopupOwner(preferredWindow);
-        CancellationToken token;
-        lock (_debounceSync)
+        if (IsSessionWindowOpen && preferredWindow == IntPtr.Zero)
         {
-            if (preferredWindow != IntPtr.Zero)
-            {
-                _pendingAutoCaptureWindows.Add(preferredWindow);
-                _preferredAutoCaptureWindow = preferredWindow;
-            }
-
-            _autoCaptureCts?.Cancel();
-            _autoCaptureCts?.Dispose();
-            _autoCaptureCts = new CancellationTokenSource();
-            token = _autoCaptureCts.Token;
+            // While the session window is open only activity that names its window counts: the
+            // poll tick's frame change, a host popup and host pointer or key input. Process-wide
+            // interactive events and popups owned by the session window name no host window.
+            return;
         }
 
-        _ = RunDebouncedAutoCaptureAsync(token, _sessionGeneration);
+        var target = ResolveCaptureTarget(ResolvePopupOwner(preferredWindow));
+        if (target == IntPtr.Zero || !_windowCapture.IsWindowCapturable(target))
+        {
+            LastError = UnavailableWindowMessage;
+            _lastStepOutcome = Enum_WorkflowScreenshotCaptureOutcome.Unavailable;
+            RaiseStateChanged();
+            return;
+        }
+
+        SettlingRunState run;
+        lock (_autoCaptureSync)
+        {
+            if (_settlingRuns.TryGetValue(target, out var previous))
+            {
+                CancelQuietly(previous.Cancellation);
+            }
+
+            run = new SettlingRunState(
+                target,
+                SettlingPolicy.Begin(target, _settings.AutoCaptureSettleDelayMs),
+                interactive);
+            _settlingRuns[target] = run;
+        }
+
+        RaiseStateChanged();
+        _ = RunDebouncedAutoCaptureAsync(run, _sessionGeneration);
     }
 
-    private async Task RunDebouncedAutoCaptureAsync(CancellationToken token, int generation)
+    /// <summary>
+    /// The per-window settling loop: wait the clamped settle delay outside the capture gate, take one
+    /// frame under the gate and let the Core policy decide; only the run's final candidate is submitted.
+    /// </summary>
+    private async Task RunDebouncedAutoCaptureAsync(SettlingRunState run, int generation)
     {
         try
         {
-            await Task.Delay(Math.Clamp(_settings.AutoCaptureSettleDelayMs, 100, 5000), token);
+            var nextDelay = ClampSettleDelay(_settings.AutoCaptureSettleDelayMs);
+            while (true)
+            {
+                try
+                {
+                    await SettlingDelayAsync(nextDelay, run.Cancellation.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+
+                if (!IsRunCurrent(run, generation))
+                {
+                    return;
+                }
+
+                byte[]? frame;
+                try
+                {
+                    await _captureGate.WaitAsync(run.Cancellation.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+                catch (ObjectDisposedException)
+                {
+                    return;
+                }
+
+                try
+                {
+                    if (!IsRunCurrent(run, generation))
+                    {
+                        return;
+                    }
+
+                    frame = await _windowCapture.CapturePngAsync(run.Window, run.Cancellation.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+                catch
+                {
+                    // A sample that cannot be read is observed as an empty frame, which resets the run.
+                    frame = null;
+                }
+                finally
+                {
+                    ReleaseCaptureGate();
+                }
+
+                if (!IsRunCurrent(run, generation))
+                {
+                    return;
+                }
+
+                var decision = SettlingPolicy.Observe(run.Window, run.Generation, frame);
+                if (decision.Outcome == Enum_WorkflowScreenshotSettleOutcome.Continue)
+                {
+                    nextDelay = decision.NextDelay;
+                    continue;
+                }
+
+                if (decision.Outcome == Enum_WorkflowScreenshotSettleOutcome.Superseded)
+                {
+                    return;
+                }
+
+                if (!EndRun(run))
+                {
+                    // Cancelled or superseded just before the end: nothing is logged and nothing is saved.
+                    return;
+                }
+
+                if (decision.Outcome == Enum_WorkflowScreenshotSettleOutcome.TimedOut)
+                {
+                    RecordSettleTimeout(run.Window, decision, generation);
+                }
+
+                if (decision.HasCandidate)
+                {
+                    await SubmitSettledCandidateAsync(run, decision.Candidate!, generation);
+                }
+
+                return;
+            }
         }
-        catch (OperationCanceledException)
+        finally
+        {
+            EndRun(run);
+            run.Cancellation.Dispose();
+        }
+    }
+
+    private void RecordSettleTimeout(IntPtr window, Model_WorkflowScreenshotSettleDecision decision, int generation)
+    {
+        if (generation != _sessionGeneration || !_session.IsActive || !decision.Warning)
         {
             return;
         }
 
-        if (token.IsCancellationRequested
-            || generation != _sessionGeneration
+        var title = _windowCapture.GetWindowTitle(window);
+        var windowName = string.IsNullOrWhiteSpace(title) ? "The application window" : title!;
+        var outcome = decision.HasCandidate
+            ? "The last valid frame was passed to the capture filter."
+            : "No valid frame was captured, so nothing was saved.";
+        RecordAppLogEvent(
+            "Warning",
+            $"{windowName} stopped settling and {decision.FrameCount} captures were compared. {outcome}");
+        _session.SaveActivityLog();
+    }
+
+    private async Task SubmitSettledCandidateAsync(SettlingRunState run, byte[] candidate, int generation)
+    {
+        if (generation != _sessionGeneration
             || !_session.IsActive
-            || _suppressObserver
+            || run.Cancellation.IsCancellationRequested
             || !_settings.AutoCaptureOnUiChange)
         {
             return;
         }
 
-        List<IntPtr> targets;
-        bool forceInteractiveCapture;
-        lock (_debounceSync)
+        try
         {
-            forceInteractiveCapture = _forceNextAutoCapture;
-            _forceNextAutoCapture = false;
-            if (_pendingAutoCaptureWindows.Count == 0)
-            {
-                targets = [IntPtr.Zero];
-            }
-            else
-            {
-                var preferred = _preferredAutoCaptureWindow;
-                targets = _pendingAutoCaptureWindows
-                    .OrderBy(window => window == preferred ? 0 : 1)
-                    .ToList();
-                _pendingAutoCaptureWindows.Clear();
-                _preferredAutoCaptureWindow = IntPtr.Zero;
-            }
+            await _captureGate.WaitAsync();
+        }
+        catch (ObjectDisposedException)
+        {
+            return;
         }
 
-        foreach (var target in targets)
+        try
         {
-            if (token.IsCancellationRequested
-                || generation != _sessionGeneration
+            // The run has left the dictionary by now, so switching automatic capture off while this
+            // candidate waits for the capture gate is checked here as well as through cancellation.
+            if (generation != _sessionGeneration
                 || !_session.IsActive
-                || _suppressObserver
+                || run.Cancellation.IsCancellationRequested
                 || !_settings.AutoCaptureOnUiChange)
             {
                 return;
             }
 
-            if (target != IntPtr.Zero && !GetCaptureCandidates().Contains(target))
-            {
-                continue;
-            }
-
-            await CaptureStepAsync(
+            SubmitCapture(
+                run.Window,
+                candidate,
                 Enum_WorkflowScreenshotCaptureTrigger.UiChange,
                 "Screen change",
                 requireSignificantChange: true,
-                generation,
-                token,
-                preferredWindow: target,
-                minimumChangePercentOverride: forceInteractiveCapture
-                    ? InteractiveCaptureMinimumChangePercent
-                    : null);
+                run.Interactive ? InteractiveCaptureMinimumChangePercent : null,
+                generation);
+        }
+        finally
+        {
+            ReleaseCaptureGate();
+        }
+    }
+
+    private void ReleaseCaptureGate()
+    {
+        try
+        {
+            _captureGate.Release();
+        }
+        catch (ObjectDisposedException)
+        {
+            // The service was disposed while this run held the gate.
+        }
+    }
+
+    private bool IsRunCurrent(SettlingRunState run, int generation)
+    {
+        if (run.Cancellation.IsCancellationRequested
+            || generation != _sessionGeneration
+            || !_session.IsActive)
+        {
+            return false;
+        }
+
+        lock (_autoCaptureSync)
+        {
+            return _settlingRuns.TryGetValue(run.Window, out var current) && ReferenceEquals(current, run);
+        }
+    }
+
+    private bool EndRun(SettlingRunState run)
+    {
+        lock (_autoCaptureSync)
+        {
+            if (!_settlingRuns.TryGetValue(run.Window, out var current) || !ReferenceEquals(current, run))
+            {
+                return false;
+            }
+
+            _settlingRuns.Remove(run.Window);
+        }
+
+        RaiseStateChanged();
+        return true;
+    }
+
+    private static TimeSpan ClampSettleDelay(int settleDelayMs) =>
+        TimeSpan.FromMilliseconds(Math.Clamp(
+            settleDelayMs,
+            Service_WorkflowScreenshotSettledFramePolicy.MinimumDelayMs,
+            Service_WorkflowScreenshotSettledFramePolicy.MaximumDelayMs));
+
+    private static void CancelQuietly(CancellationTokenSource cancellation)
+    {
+        try
+        {
+            cancellation.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+            // The run already ended and disposed its own source.
         }
     }
 
     private void CancelPendingAutoCapture()
     {
-        lock (_debounceSync)
+        List<SettlingRunState> runs;
+        lock (_autoCaptureSync)
         {
-            _autoCaptureCts?.Cancel();
-            _autoCaptureCts?.Dispose();
-            _autoCaptureCts = null;
-            _pendingAutoCaptureWindows.Clear();
-            _preferredAutoCaptureWindow = IntPtr.Zero;
-            _forceNextAutoCapture = false;
+            runs = _settlingRuns.Values.ToList();
+            _settlingRuns.Clear();
+            // The policy is reset in the same critical section that empties the dictionary so a run
+            // begun on another thread cannot have its entries wiped by a stale reset.
+            _settlingPolicy?.Reset();
         }
+
+        foreach (var run in runs)
+        {
+            CancelQuietly(run.Cancellation);
+        }
+
+        if (runs.Count > 0)
+        {
+            RaiseStateChanged();
+        }
+    }
+
+    private void ForgetClosedWindowRuns(IReadOnlyList<IntPtr> candidates)
+    {
+        List<SettlingRunState> closed;
+        lock (_autoCaptureSync)
+        {
+            closed = _settlingRuns.Values.Where(run => !candidates.Contains(run.Window)).ToList();
+            foreach (var run in closed)
+            {
+                _settlingRuns.Remove(run.Window);
+            }
+        }
+
+        if (closed.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var run in closed)
+        {
+            CancelQuietly(run.Cancellation);
+            SettlingPolicy.Forget(run.Window);
+        }
+
+        RaiseStateChanged();
+    }
+
+    private sealed class SettlingRunState(IntPtr window, long generation, bool interactive)
+    {
+        public IntPtr Window { get; } = window;
+
+        public long Generation { get; } = generation;
+
+        public bool Interactive { get; } = interactive;
+
+        public CancellationTokenSource Cancellation { get; } = new();
     }
 
     private List<IntPtr> GetCaptureCandidates()
@@ -1415,9 +1694,15 @@ public sealed class Service_WorkflowScreenshots : IService_WorkflowScreenshotSer
         _hooks.RegisterHotkeys(_settings.CaptureNowHotkey, _settings.ToggleSessionHotkey);
     }
 
-    private void OnRootPointerReleased(object sender, PointerRoutedEventArgs e) => OnInteractiveActivityDetected();
+    private void OnRootPointerReleased(object sender, PointerRoutedEventArgs e) => OnHostInputActivity();
 
-    private void OnRootKeyUp(object sender, KeyRoutedEventArgs e) => OnInteractiveActivityDetected();
+    private void OnRootKeyUp(object sender, KeyRoutedEventArgs e) => OnHostInputActivity();
+
+    /// <summary>
+    /// Pointer or key input on the host window's own content: genuine host activity that names the
+    /// host window, so it still settles while the session window is open.
+    /// </summary>
+    private void OnHostInputActivity() => OnUiActivityDetected(_hwnd, interactive: true);
 
     private string ResolveAppName()
     {

@@ -10,6 +10,13 @@ public interface IService_WorkflowScreenshotService
 {
     bool IsCapturing { get; }
 
+    /// <summary>
+    /// True while any window's settled-frame automatic capture run is still waiting its settle delay
+    /// or sampling frames; false while idle and once every run has ended. The default reports idle
+    /// for an implementation that runs no settling capture.
+    /// </summary>
+    bool IsSettling => false;
+
     string? ActiveWorkflowName { get; }
 
     int ActiveStepCount { get; }
