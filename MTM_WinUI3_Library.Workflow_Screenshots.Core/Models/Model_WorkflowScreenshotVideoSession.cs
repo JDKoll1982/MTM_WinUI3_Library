@@ -106,4 +106,15 @@ public sealed record Model_WorkflowScreenshotVideoEncodeResult(
     int Height,
     double FrameRate,
     long DurationMs,
-    string? Error);
+    string? Error)
+{
+    /// <summary>
+    /// Frames offered while the encoder queue was full and dropped; reported on success and failure.
+    /// </summary>
+    public int DroppedFrames { get; init; }
+
+    /// <summary>
+    /// Samples repeated from the previous frame to cover skipped slots; reported on success and failure.
+    /// </summary>
+    public int DuplicatedFrames { get; init; }
+}

@@ -36,6 +36,10 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<Service_WorkflowScreenshotUiObserver>();
         services.AddSingleton<IService_WorkflowScreenshotService, Service_WorkflowScreenshots>();
         services.AddSingleton<Service_WorkflowScreenshotManagementCommands>();
+        services.AddTransient<IService_WorkflowScreenshotVideoEncoder>(provider =>
+            new Service_WorkflowScreenshotVideoEncoder(
+                () => new Service_WorkflowScreenshotVideoMfSink(),
+                provider.GetRequiredService<TimeProvider>()));
 
         services.AddTransient<ViewModel_WorkflowScreenshots_Settings>();
         services.AddTransient<View_WorkflowScreenshots_Settings>();
