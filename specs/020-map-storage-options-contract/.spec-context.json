@@ -1,0 +1,857 @@
+{
+  "workflow": "companion",
+  "specName": "Factory Wayfinding options contract — one documented map source rule",
+  "branch": "020-map-storage-options-contract",
+  "currentStep": "implement",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2027-01-02T10:11:11.177Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2027-01-02T10:14:12.801Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2027-01-02T10:14:41.304Z"
+    },
+    {
+      "step": "plan",
+      "substep": "research",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:18:54.446Z"
+    },
+    {
+      "step": "plan",
+      "substep": "design",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:18:54.647Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:19:00.620Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2027-01-02T10:19:44.859Z"
+    },
+    {
+      "step": "tasks",
+      "substep": "generate",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:25:18.022Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:25:18.255Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2027-01-02T10:26:56.717Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:27:38.134Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:27:38.135Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:27:38.136Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:27:38.136Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:30:11.174Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:30:11.174Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:30:11.175Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:30:11.175Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:31:40.628Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:31:40.629Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:31:40.629Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:32:30.987Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:33:15.222Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:33:42.352Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:33:42.353Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:39:03.173Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:39:42.189Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:39:42.397Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:39:42.397Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:39:42.611Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:39:42.611Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T023",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T10:39:42.831Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T022",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T11:12:47.935Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2027-01-02T11:12:48.212Z"
+    }
+  ],
+  "telemetryInstanceId": "78d4e176-fbe9-4e4e-a056-334a42ffcff1",
+  "request": "unattended: true\n\nRun the real `speckit.companion.specify` step for a FRESH card in repository C:\\Users\\johnk\\Source\\repos\\MTM_WinUI3_Library (branch main, HEAD c5f6287, clean tree). Do NOT commit or push anything; local CI only, never GitHub Actions. One card only, no nested Auto; do not re-use another card's folder.\n\nRequest (the exact dispatch):\n\"/speckit.companion.auto W12 — unattended: true. Run ONLY card W12 (map-storage: implement the options contract; predecessors A02, A01 verified — does NOT depend on C08/E02/F02). One card only, no nested Auto. Failing reproduction first where the card requires it; smallest fix -> review. Close the TestHost/test platform when done; leave no test processes running. Fill .run/W12.json and set verified ONLY if all 3 checks W12.01-W12.03 pass with genuine MTM-CONSTITUTION: PASS evidence; otherwise leave open. Final gate: pwsh -NoProfile -File eng/verify-ci.ps1 -> exit 0 AND python -B MTM_DeepSeek/tools/flow.py lint -> exit 0.\"\n\nGround truth already verified by the orchestrator: `python -B MTM_DeepSeek/tools/flow.py lint` exit 0 (51 cards, 180 checks reported), `status` shows A01 and A02 verified and W12 open, no `specs/*` folder exists for W12 yet, no `MTM_DeepSeek/.run/W12.json` exists yet, branch main is clean at HEAD c5f6287, no `.specify/companion.yml`.\n\nCard text (MTM_DeepSeek/tasks/W12.md):\n\"# W12 · Resolve options contract drift\nFeature **map-storage** · Required predecessors **A02 A01** · Check **way**\nOpen MTM_WinUI3_Library.Factory_Wayfinding/ServiceCollectionExtensions.cs. Locate its actual implementation before editing. Read Factory_Wayfinding_Spec.md lines 145-172 in the repository root. Compare spec/ snapshot if different.\nOriginal findings W12. Extension documentation asks for one map source, but the guard accepts multiple and options define precedence.\n## Verify each item independently\n- W12.01 Choose documented precedence for backward compatibility or introduce strict mode with migration. Reject partial SiteRoot or Site pairs. Exercise file, site and validated snapshot paths.\n- W12.02 Keep current namespace compatibility. Check both overloads and nested scopes before assigning a new public default.\n- W12.03 Assert documented behavior for zero, one, multiple and incomplete sources. Check direct Core DI registrations only with ValidatedMap.\n## Before leaving this card\nUse one distinct Spec Kit task per check. Update each checkbox only after its test or inspection passes. Add separate tasks for extra work. Preserve the local check IDs. Run the required verification gate. Record actual outcomes in the evidence form. Resume using 00-START-HERE.md.\"\n\nNote: the card's narrative line numbers (Factory_Wayfinding_Spec.md 145-172) currently land on the \"Library Structure / Public API Surface\" section; the operative requirement is the W12 finding text above. The card's check is `way`: verification gate is `eng/verify-ci.ps1` and finally `flow.py finish W12` runs the Wayfinding library. The work is in the Factory Wayfinding Core + WinUI adapter (`AddFactoryWayfinding` DI extension, options/models, map store/snapshot validation, search/route services) and the `MTM_WinUI3_Library.Factory_Wayfinding.Tests` project — locate the real implementation first with serena symbol/reference search before writing the spec.\n\nFollow the specify command's own body exactly: read MTM_DeepSeek/00-START-HERE.md, MTM_DeepSeek/MCP.md, MTM_DeepSeek/EVIDENCE.md, .specify/memory/constitution.md, `.github/instructions/factory-wayfinding.instructions.md`, the current Factory_Wayfinding_Spec.md, the existing Factory Wayfinding options/DI/store code and tests; use MCP tools for real (serena for symbols/references, microsoft-learn only if a Microsoft API question arises, context7 only if a third-party API like Mapsui matters to the finding, record actual observations). Create the feature folder the way this project starts a spec, classify size, write the full spec.md with user stories, functional requirements and success criteria traceable to W12.01-W12.03 (including the documented precedence model, partial-pair rejection, file/site/validated-snapshot paths, namespace compatibility across both overloads and nested scopes, and direct Core DI registrations only with ValidatedMap), and record the Companion context. Do not write production code in this step.\n\nReturn concisely: the feature directory created, the size verdict, checks mapped, real current behaviour observed (what the code actually does today about multiple sources, partial SiteRoot/Site pairs, overloads, namespace scopes and direct Core DI), any blockers, and the exact routing output for the next step.",
+  "unattended": true,
+  "concerns": [
+    {
+      "note": "Card W12 left a choice between documented precedence for backward compatibility and a strict mode with migration; this unattended run chose documented precedence and treats a losing source as fully ignored, including the plan folder.",
+      "step": "specify",
+      "resolved": {
+        "how": "Documented precedence is now built, documented in the options, both overloads, the host guide and the README, and asserted through the public registration and load surface in 48 tests (W12.01 precedence and plan-folder cases).",
+        "by": "ai",
+        "at": "2027-01-02T10:50:42.928Z"
+      }
+    },
+    {
+      "note": "SonarQube analysis of the touched files was not available: the connected server lists only MTM_Waitlist, MTM_WIP_Application and MTM_Receiving_Application, so no project covers MTM_WinUI3_Library; the check rests on the local analyzers, format run and tests.",
+      "step": "implement"
+    },
+    {
+      "note": "FR-001's single source choice is re-derived from the mutable singleton FactoryWayfindingOptions on each LoadAsync; a host that mutated the options object after registration would change the source.",
+      "step": "implement"
+    },
+    {
+      "note": "ViewModel_FactoryWayfinding.ResolvePlanDirectory keeps its plan-directory fallbacks (research D7); they are unreachable through the provider today because it publishes a plan folder for every branch except a validated map with no plan directory and no site.",
+      "step": "implement"
+    },
+    {
+      "note": "Task T022 (the four local review gates verify-tasks, verify.run, review.run and tdd.verify) is open for the orchestrator's independent agents; the report leaves their four lines pending.",
+      "step": "implement"
+    }
+  ],
+  "expectations": [
+    "Adding a strict mode that rejects multiple sources, a new option to switch behaviour, or a migration step for hosts that set several sources.",
+    "Changing what a map file or a site folder contains, how maps are validated, or how validation issues are reported.",
+    "Changing the CLI, the TestHost, the view model user interface, positioning or routing behaviour.",
+    "Changing which map provider, page or controls are registered, or their lifetimes."
+  ],
+  "context": [
+    "area: MTM_WinUI3_Library.Factory_Wayfinding/ServiceCollectionExtensions.cs - both AddFactoryWayfinding overloads, namespace MTM_WinUI3_Library.Factory_Wayfinding.Infrastructure while the file sits at the project root",
+    "area: MTM_WinUI3_Library.Factory_Wayfinding/Infrastructure/FactoryWayfindingOptions.cs - ValidatedMap doc says it takes precedence over file paths; class doc names three sources",
+    "area: MTM_WinUI3_Library.Factory_Wayfinding/Services/IService_FactoryWayfindingMapProvider.cs - LoadAsync order ValidatedMap, MapFilePath, SiteRoot+Site and ResolvePlanDirectory prefer PlanDirectory, map file folder, site folder, app maps folder",
+    "area: MTM_WinUI3_Library.Factory_Wayfinding.Core/Services/Service_FactoryMapStore.cs - LoadAsync and LoadFileAsync validate the plan file beside the map",
+    "area: MTM_WinUI3_Library.Factory_Wayfinding.Tests targets net10.0 and references Core and Cli only, so no existing test covers the options contract or the registration",
+    "constraint: constitution II namespaces match folder, V tests in the matching Tests project, VI documentation stays in sync with code",
+    "constraint: Factory_Wayfinding_Spec.md is byte-identical to the MTM_DeepSeek/spec snapshot; lines 145-172 hold Library Structure and Public API Surface with no options contract text, so the card finding text is the operative requirement",
+    "tooling: serena find_symbol and find_referencing_symbols resolved AddFactoryWayfinding[0] and [1], FactoryWayfindingOptions and Service_FactoryWayfindingMapProvider; microsoft-learn Service lifetimes confirmed singletons shared across scopes and transient per resolution"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Chose the effective map source once at registration in the order validated map, map file path, complete site pair; losing settings are never read, opened or validated",
+      "tasks": [
+        "T006",
+        "T008",
+        "T010",
+        "T013"
+      ],
+      "tests": [
+        "Service_FactoryWayfindingMapProviderTests::LoadAsync_WithAllThreeSources_PublishesTheValidatedMapAndOpensNoLosingSource",
+        "LoadAsync_WithAValidatedMapAndAMapFilePath_PublishesTheValidatedMapAndNeverOpensTheFile",
+        "LoadAsync_WithAMapFileAndACompleteSitePair_PublishesTheMapFileAndNeverOpensTheSite"
+      ]
+    },
+    "FR-002": {
+      "title": "A losing source never chooses the plan image folder; a validated map uses PlanDirectory when set, otherwise maps/<ValidatedMap.Site>",
+      "tasks": [
+        "T005",
+        "T006",
+        "T008"
+      ],
+      "tests": [
+        "Service_FactoryWayfindingMapProviderTests::LoadAsync_WithAValidatedMapBesideACompleteSitePair_PublishesTheValidatedMapPlanFolder",
+        "LoadAsync_WithAValidatedMapAndAnExplicitPlanDirectory_PublishesThatDirectory"
+      ]
+    },
+    "FR-003": {
+      "title": "A map file uses its own folder and a complete site pair uses <SiteRoot>/<Site>; PlanDirectory is ignored for both",
+      "tasks": [
+        "T006",
+        "T008"
+      ],
+      "tests": [
+        "Service_FactoryWayfindingMapProviderTests::LoadAsync_WithAMapFileAlone_PublishesThatMapAndItsOwnFolder",
+        "LoadAsync_WithACompleteSitePairAlone_PublishesTheSiteMapAndItsSiteFolder",
+        "LoadAsync_WithAMapFileAndAnExplicitPlanDirectory_IgnoresThePlanDirectory",
+        "LoadAsync_WithASitePairAndAnExplicitPlanDirectory_IgnoresThePlanDirectory"
+      ]
+    },
+    "FR-004": {
+      "title": "A partial SiteRoot or Site pair is rejected at registration with an ArgumentException naming both settings, whatever else is set",
+      "tasks": [
+        "T009",
+        "T010",
+        "T011",
+        "T013"
+      ],
+      "tests": [
+        "ServiceCollectionExtensionsTests::AddFactoryWayfinding_WithA...Site..._ThrowsNamingBothSettings (9 cases)",
+        "Service_FactoryWayfindingMapProviderTests::AddFactoryWayfinding_WithAPartialSitePair_ThrowsNamingBothSettings"
+      ]
+    },
+    "FR-005": {
+      "title": "A registration with no map source throws an ArgumentException naming ValidatedMap, MapFilePath and SiteRoot with Site",
+      "tasks": [
+        "T010",
+        "T013"
+      ],
+      "tests": [
+        "Service_FactoryWayfindingMapProviderTests::AddFactoryWayfinding_WithNoSourceSet_ThrowsTheDocumentedZeroSourceMessage",
+        "AddFactoryWayfinding_WithEverySourceBlankOrWhitespace_ThrowsTheDocumentedZeroSourceMessage"
+      ]
+    },
+    "FR-006": {
+      "title": "Options and source combination are validated before any service is added, so a rejected registration leaves the collection unchanged",
+      "tasks": [
+        "T010",
+        "T011"
+      ],
+      "tests": [
+        "ServiceCollectionExtensionsTests::AddFactoryWayfinding_WithALoneSiteRootBesideAMapFilePath_ThrowsNamingBothSettings (descriptor count) and the other eight partial-pair cases"
+      ]
+    },
+    "FR-007": {
+      "title": "SearchLimit, SearchDebounce and MaximumGpsAccuracyMetres keep their range checks and a blank value counts as not set",
+      "tasks": [
+        "T008",
+        "T010",
+        "T013"
+      ],
+      "tests": [
+        "Service_FactoryWayfindingMapProviderTests::AddFactoryWayfinding_WithASearchLimitBelowOne_ThrowsArgumentOutOfRangeException",
+        "AddFactoryWayfinding_WithANegativeSearchDebounce_ThrowsArgumentOutOfRangeException",
+        "AddFactoryWayfinding_WithAnInvalidMaximumGpsAccuracy_ThrowsArgumentOutOfRangeException"
+      ]
+    },
+    "FR-008": {
+      "title": "The namespace, the ServiceCollectionExtensions type, both AddFactoryWayfinding overloads and every option name stay unchanged",
+      "tasks": [
+        "T010",
+        "T012"
+      ],
+      "tests": [
+        "ServiceCollectionExtensionsTests::ServiceCollectionExtensions_KeepsItsNamespaceAndExactlyTheTwoAddFactoryWayfindingOverloads",
+        "FactoryWayfindingOptions_ExposesExactlyTheEightExistingOptions",
+        "InfrastructureNamespace_ExposesOnlyTheOptionsAndTheRegistrationType"
+      ]
+    },
+    "FR-009": {
+      "title": "No new public option, enum or strict mode; the precedence order is the one default for both overloads and nested scopes",
+      "tasks": [
+        "T007",
+        "T012"
+      ],
+      "tests": [
+        "ServiceCollectionExtensionsTests::AddFactoryWayfinding_BothOverloadsConfiguredTheSameWay_RegisterTheSameServices",
+        "AddFactoryWayfinding_ResolvedFromANestedScope_SeesTheSameOptionsProviderAndSessionAsTheRoot"
+      ]
+    },
+    "FR-010": {
+      "title": "The direct Core registrations of the validated map, the asset search service and the route service exist only for a validated map",
+      "tasks": [
+        "T013"
+      ],
+      "tests": [
+        "Service_FactoryWayfindingMapProviderTests::AddFactoryWayfinding_WithAValidatedMap_RegistersTheDirectCoreServices",
+        "AddFactoryWayfinding_WithAMapFilePath_RegistersNoDirectCoreService",
+        "AddFactoryWayfinding_WithACompleteSitePair_RegistersNoDirectCoreService"
+      ]
+    },
+    "FR-011": {
+      "title": "Options and map provider stay shared across nested scopes and the page, view model and control stay per resolution",
+      "tasks": [
+        "T012"
+      ],
+      "tests": [
+        "ServiceCollectionExtensionsTests::AddFactoryWayfinding_ResolvedFromANestedScope_SeesTheSameOptionsProviderAndSessionAsTheRoot",
+        "AddFactoryWayfinding_ViewModel_IsCreatedPerResolution",
+        "AddFactoryWayfinding_PageAndControl_AreTransientRegistrationsOfTheirOwnTypes"
+      ]
+    },
+    "FR-012": {
+      "title": "The host guide and the XML documentation of the options and both overloads state the precedence, the pair rejection and the Core registrations",
+      "tasks": [
+        "T007",
+        "T010",
+        "T014",
+        "T015",
+        "T018"
+      ],
+      "assumes": "docs/factory-wayfinding/README.md, README.md and the XML docs were read against the data-model combination table by the implement step; no automated test asserts their wording."
+    },
+    "FR-013": {
+      "title": "Each check W12.01, W12.02 and W12.03 owns one distinct task through the public surface and runs inside the local Wayfinding gate",
+      "tasks": [
+        "T003",
+        "T008",
+        "T012",
+        "T013",
+        "T017",
+        "T023"
+      ],
+      "tests": [
+        "eng/verify-libraries.ps1 runs MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests inside the Wayfinding branch; proven by breaking an assertion (exit 1) and by eng/check-layout.py failing without the solution entry"
+      ]
+    }
+  },
+  "step_summaries": {
+    "specify": {
+      "summary": "Specified the Factory Wayfinding options contract: documented precedence validated map over map file over site pair, partial SiteRoot/Site rejection, unchanged namespace, overloads, nested scopes and validated-map-only Core registrations.",
+      "key_finding": "The registration guard accepts any number of sources and silently ignores a partial site pair beside another source, while the option doc already states validated map takes precedence over file paths."
+    },
+    "plan": {
+      "summary": "Planned the options contract fix in the Wayfinding adapter: documented precedence with losing sources unopened, partial SiteRoot/Site rejection, source-driven plan folder, unchanged public surface, and a new Windows-targeted test project wired into the local gate.",
+      "key_finding": "eng/check-layout.py pins Factory_Wayfinding.Tests to net10.0, so the registration and provider can only be tested from a new Windows-targeted project; the plan-folder bug lives in the provider ResolvePlanDirectory fall-through, not in the guard."
+    },
+    "tasks": {
+      "summary": "23 tasks in 7 phases: Setup (new MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests project plus solution, verify-libraries and check-layout wiring, T001-T004), empty Foundational, four P1 story phases (US1 T005-T008, US2 T009-T011, US3 T012, US4 T013) and Polish T014-T023; checks W12.01 on T008, W12.02 on T012, W12.03 on T013"
+    },
+    "implement": {
+      "summary": "Implemented the W12 options contract: documented map-source precedence with the losing source unopened and out of the plan folder, partial SiteRoot/Site rejection moved into Infrastructure, unchanged public surface, and 48 new Windows-targeted assertions wired into the Wayfinding gate."
+    }
+  },
+  "classification": {
+    "projectedFiles": 7,
+    "projectedTasks": 8,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Document one map source precedence rule, reject partial SiteRoot/Site pairs, keep namespace and registrations compatible",
+  "size": "normal",
+  "source": "W12",
+  "workflow_name": "Default",
+  "planBlocks": [
+    "calls"
+  ],
+  "planBlocksPicked": [
+    "calls"
+  ],
+  "verified": [
+    {
+      "what": "The plan's diagrams and code references",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/020-map-storage-options-contract --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "[plan-check] plan.md: 3 call paths, 14 lines. Every cited file and line checks out."
+    },
+    {
+      "what": "Requirements check of the change against the 13 Functional Requirements by an independent worker",
+      "result": "13 met, 0 missing, 0 at risk, 0 conflict in the first answer; recorded in section 7 of mtm-verification.md"
+    },
+    {
+      "what": "Wayfinding gate fails when the new tests fail and the layout contract fails when the project leaves the solution",
+      "result": "eng/verify-libraries.ps1 -Library Wayfinding exited 1 with 1 failed of 48; eng/check-layout.py exited 1 with 'Solution missing MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests'; both restored and re-run green"
+    },
+    {
+      "what": "New Windows-targeted Wayfinding tests",
+      "command": "dotnet test MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests.csproj -c Release -p:Platform=x64 --nologo",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 6.6,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests\\bin\\x64\\Release\\net10.0-windows10.0.22621.0\\MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:    48, Skipped:     0, Total:    48, Duration: 200 ms - MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests.dll (net10.0)",
+      "commit": "c5f6287",
+      "tree": "d79a39766c03860196890cf72e424dcab0a4869c"
+    },
+    {
+      "what": "Existing Wayfinding Core and CLI tests",
+      "command": "dotnet test MTM_WinUI3_Library.Factory_Wayfinding.Tests/MTM_WinUI3_Library.Factory_Wayfinding.Tests.csproj -c Release -p:Platform=x64 --nologo",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.1,
+      "result": "Test run for ~\\Source\\repos\\MTM_WinUI3_Library\\MTM_WinUI3_Library.Factory_Wayfinding.Tests\\bin\\x64\\Release\\net10.0\\MTM_WinUI3_Library.Factory_Wayfinding.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:    89, Skipped:     0, Total:    89, Duration: 1 s - MTM_WinUI3_Library.Factory_Wayfinding.Tests.dll (net10.0)",
+      "commit": "c5f6287",
+      "tree": "0821173a1af95cc92f45036cb288788092653c4b"
+    },
+    {
+      "what": "Solution build Release x64",
+      "command": "dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -c Release -p:Platform=x64 --nologo",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 9.6,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:09.44",
+      "commit": "c5f6287",
+      "tree": "6b72d28a39fbd8b1d8c2586da29d6b44d21acc38"
+    },
+    {
+      "what": "Flow lint",
+      "command": "python -B MTM_DeepSeek/tools/flow.py lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "51 cards, 180 checks. References and dependency graph passed.",
+      "commit": "c5f6287",
+      "tree": "3b6d44d1ecd252460d2172ad0773a87aa092b3f8"
+    },
+    {
+      "what": "Local CI gate full (verify-ci.ps1)",
+      "command": "pwsh -NoProfile -File eng/verify-ci.ps1",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 88.0,
+      "result": "All 33 checks passed. · PASS  Spec Kit setup verification (3.4s) · Local CI passed in 87.8s.",
+      "commit": "c5f6287",
+      "tree": "81538013299940008938dd062c7527bc272775ff"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Place the W12 checks in a new Windows-targeted test project MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests",
+      "why": "eng/check-layout.py pins Factory_Wayfinding.Tests to net10.0, which cannot reference the net10.0-windows adapter, and eng/verify-libraries.ps1 runs only that net10.0 project",
+      "rejected": "Retargeting the existing test project, an internal Core seam, or a TestHost-driven check",
+      "by": "agent",
+      "at": "2027-01-02T10:18:51.855Z"
+    },
+    {
+      "decision": "Assert lifetimes by resolving options, provider and view model from a container root and a nested scope, and read page and control lifetimes from service descriptors",
+      "why": "The page and control constructors call InitializeComponent and need the XAML runtime; the view model constructor is plain C#",
+      "rejected": "Resolving every registered type, or asserting descriptors only",
+      "by": "agent",
+      "at": "2027-01-02T10:18:51.855Z"
+    },
+    {
+      "decision": "Enforce the source rule in two places only: the registration rejects the partial pair and the empty configuration, and the provider derives the plan folder from the branch that won",
+      "why": "The shared ResolvePlanDirectory helper is the defect: it checked PlanDirectory first for every source and fell through to SiteRoot with Site",
+      "rejected": "A single helper with a source-kind parameter, or conditions inside the existing fall-through",
+      "by": "agent",
+      "at": "2027-01-02T10:18:51.855Z"
+    },
+    {
+      "decision": "Keep the current zero-source message verbatim and add one partial-pair message naming both settings and the missing half",
+      "why": "The zero-source text is pinned in the spec exact-values list and already names all three ways to configure a source",
+      "rejected": "A new combined message, or a neutral message that does not name the missing half",
+      "by": "agent",
+      "at": "2027-01-02T10:18:51.855Z"
+    },
+    {
+      "decision": "Move ServiceCollectionExtensions.cs into Infrastructure/ with namespace, type and overloads unchanged",
+      "why": "Constitution II requires the folder path to match the namespace; the file is rewritten anyway and hosts import the namespace",
+      "rejected": "Leaving the file at the project root",
+      "by": "agent",
+      "at": "2027-01-02T10:18:51.855Z"
+    },
+    {
+      "decision": "Leave the view model plan-directory fallback alone",
+      "why": "It reads session.PlanDirectory first, which the provider publishes for any branch that produces a session, so the rest is unreachable and the view model is outside this card",
+      "rejected": "Collapsing it to session.PlanDirectory only",
+      "by": "agent",
+      "at": "2027-01-02T10:18:51.855Z"
+    },
+    {
+      "decision": "Do not edit Factory_Wayfinding_Spec.md",
+      "why": "Narrative specs hold the shipped baseline and the card finding text is the operative requirement",
+      "rejected": "Adding an options-contract paragraph to the baseline spec",
+      "by": "agent",
+      "at": "2027-01-02T10:18:51.855Z"
+    },
+    {
+      "decision": "Add the new test project to the layout contract in eng/check-layout.py",
+      "why": "The contract docstring says deliberate layout changes update it, and it keeps the new project framework and solution membership pinned",
+      "rejected": "Leaving check-layout.py untouched",
+      "by": "agent",
+      "at": "2027-01-02T10:18:51.855Z"
+    },
+    {
+      "decision": "Compare a map loaded from disk by Site and Floors.Length instead of record equality, and use Assert.Same only where the provider republishes the same validated instance",
+      "why": "FactoryMap is a record whose members are arrays, so record equality compares array references and a deserialized map never equals the serialized one",
+      "rejected": "Asserting whole record equality for loaded maps, which fails for a reason unrelated to the options contract",
+      "by": "agent",
+      "at": "2027-01-02T10:40:21.254Z"
+    },
+    {
+      "decision": "Extend the .WinUI.Tests suffix in eng/check-layout.py to both families instead of adding a one-off project branch",
+      "why": "The new project is the Wayfinding counterpart of the Screenshots WinUI test project, and the suffix list stays one line",
+      "rejected": "A separate Wayfinding-only entry, which duplicates the framework and reference checks",
+      "by": "agent",
+      "at": "2027-01-02T10:40:21.254Z"
+    },
+    {
+      "decision": "Leave the four local review gates (T022) and the implement step close to the orchestrator's independent agents",
+      "why": "The implement step must not claim PASS lines for gates only their own agents can run, and finish requires all spec tasks closed",
+      "rejected": "Self-running verify-tasks, verify.run, review.run and tdd.verify and ticking T022",
+      "by": "agent",
+      "at": "2027-01-02T10:40:21.254Z"
+    }
+  ],
+  "approach": "Reject a partial SiteRoot/Site pair and an empty configuration in AddFactoryWayfinding before any service is added, delete the provider ResolvePlanDirectory fall-through so each source branch publishes its own plan folder, move the registration file into Infrastructure/, update the XML docs, host guide and README, and pin the contract with a new Windows-targeted xUnit project added to the solution, eng/verify-libraries.ps1 and eng/check-layout.py.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Created MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests and wired it into the solution, the Wayfinding gate and the layout contract",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests.csproj;MTM_WinUI3_Library.Workflow_Screenshots.slnx;eng/verify-libraries.ps1;eng/check-layout.py"
+      ],
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Created MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests and wired it into the solution, the Wayfinding gate and the layout contract",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests.csproj;MTM_WinUI3_Library.Workflow_Screenshots.slnx;eng/verify-libraries.ps1;eng/check-layout.py"
+      ],
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Created MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests and wired it into the solution, the Wayfinding gate and the layout contract",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests.csproj;MTM_WinUI3_Library.Workflow_Screenshots.slnx;eng/verify-libraries.ps1;eng/check-layout.py"
+      ],
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Created MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests and wired it into the solution, the Wayfinding gate and the layout contract",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests.csproj;MTM_WinUI3_Library.Workflow_Screenshots.slnx;eng/verify-libraries.ps1;eng/check-layout.py"
+      ],
+      "wave": "T001-T004"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Reproduced the plan-folder coupling red, derived the validated-map plan folder from the winning branch, documented the source rule on the options and asserted the W12.01 precedence matrix",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/Service_FactoryWayfindingMapProviderTests.cs;MTM_WinUI3_Library.Factory_Wayfinding/Services/IService_FactoryWayfindingMapProvider.cs;MTM_WinUI3_Library.Factory_Wayfinding/Infrastructure/FactoryWayfindingOptions.cs"
+      ],
+      "wave": "T005-T008"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Reproduced the plan-folder coupling red, derived the validated-map plan folder from the winning branch, documented the source rule on the options and asserted the W12.01 precedence matrix",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/Service_FactoryWayfindingMapProviderTests.cs;MTM_WinUI3_Library.Factory_Wayfinding/Services/IService_FactoryWayfindingMapProvider.cs;MTM_WinUI3_Library.Factory_Wayfinding/Infrastructure/FactoryWayfindingOptions.cs"
+      ],
+      "wave": "T005-T008"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Reproduced the plan-folder coupling red, derived the validated-map plan folder from the winning branch, documented the source rule on the options and asserted the W12.01 precedence matrix",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/Service_FactoryWayfindingMapProviderTests.cs;MTM_WinUI3_Library.Factory_Wayfinding/Services/IService_FactoryWayfindingMapProvider.cs;MTM_WinUI3_Library.Factory_Wayfinding/Infrastructure/FactoryWayfindingOptions.cs"
+      ],
+      "wave": "T005-T008"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Reproduced the plan-folder coupling red, derived the validated-map plan folder from the winning branch, documented the source rule on the options and asserted the W12.01 precedence matrix",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/Service_FactoryWayfindingMapProviderTests.cs;MTM_WinUI3_Library.Factory_Wayfinding/Services/IService_FactoryWayfindingMapProvider.cs;MTM_WinUI3_Library.Factory_Wayfinding/Infrastructure/FactoryWayfindingOptions.cs"
+      ],
+      "wave": "T005-T008"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Reproduced the lone SiteRoot acceptance red, moved the registration into Infrastructure with the partial-pair guard and overload docs, and asserted the partial-pair matrix",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/ServiceCollectionExtensionsTests.cs;MTM_WinUI3_Library.Factory_Wayfinding/Infrastructure/ServiceCollectionExtensions.cs;MTM_WinUI3_Library.Factory_Wayfinding/ServiceCollectionExtensions.cs"
+      ],
+      "wave": "T009-T011"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Reproduced the lone SiteRoot acceptance red, moved the registration into Infrastructure with the partial-pair guard and overload docs, and asserted the partial-pair matrix",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/ServiceCollectionExtensionsTests.cs;MTM_WinUI3_Library.Factory_Wayfinding/Infrastructure/ServiceCollectionExtensions.cs;MTM_WinUI3_Library.Factory_Wayfinding/ServiceCollectionExtensions.cs"
+      ],
+      "wave": "T009-T011"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Reproduced the lone SiteRoot acceptance red, moved the registration into Infrastructure with the partial-pair guard and overload docs, and asserted the partial-pair matrix",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/ServiceCollectionExtensionsTests.cs;MTM_WinUI3_Library.Factory_Wayfinding/Infrastructure/ServiceCollectionExtensions.cs;MTM_WinUI3_Library.Factory_Wayfinding/ServiceCollectionExtensions.cs"
+      ],
+      "wave": "T009-T011"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Pinned W12.02: namespace and two overloads by reflection, eight option names, shared options/provider across nested scopes, transient view model, and page/control descriptors",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/ServiceCollectionExtensionsTests.cs"
+      ]
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Pinned W12.03: zero/one/multiple/incomplete source outcomes, the verbatim zero-source message, range checks and validated-map-only direct Core registrations",
+      "files": [
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/Service_FactoryWayfindingMapProviderTests.cs"
+      ]
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Documented the precedence rule, partial-pair rejection, plan folder per source and the validated-map-only Core registrations in the host guide and root README, plus the new test command",
+      "files": [
+        "docs/factory-wayfinding/README.md;README.md"
+      ],
+      "wave": "T014-T015"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Documented the precedence rule, partial-pair rejection, plan folder per source and the validated-map-only Core registrations in the host guide and root README, plus the new test command",
+      "files": [
+        "docs/factory-wayfinding/README.md;README.md"
+      ],
+      "wave": "T014-T015"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Built the solution and the format check clean, scanned touched paths for TODO markers and recorded the SonarQube limitation, then opened the verification report",
+      "files": [
+        "specs/020-map-storage-options-contract/mtm-verification.md"
+      ]
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Proved the Wayfinding gate runs the 48 new tests, fails when an assertion breaks and fails the layout contract when the project leaves the solution, then restored and re-ran green",
+      "files": [
+        "specs/020-map-storage-options-contract/mtm-verification.md"
+      ]
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Wrote the check-to-test map with the red-then-green receipts and the doc-vs-data-model review, and recorded all five MCP dispositions",
+      "files": [
+        "specs/020-map-storage-options-contract/mtm-verification.md;specs/020-map-storage-options-contract/mtm-mcp.json"
+      ],
+      "wave": "T018-T019"
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Wrote the check-to-test map with the red-then-green receipts and the doc-vs-data-model review, and recorded all five MCP dispositions",
+      "files": [
+        "specs/020-map-storage-options-contract/mtm-verification.md;specs/020-map-storage-options-contract/mtm-mcp.json"
+      ],
+      "wave": "T018-T019"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Wrote the W12 run record with per-check results and verification receipts, and ticked the three card checkboxes",
+      "files": [
+        "MTM_DeepSeek/.run/W12.json;MTM_DeepSeek/tasks/W12.md"
+      ],
+      "wave": "T020-T021"
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "Wrote the W12 run record with per-check results and verification receipts, and ticked the three card checkboxes",
+      "files": [
+        "MTM_DeepSeek/.run/W12.json;MTM_DeepSeek/tasks/W12.md"
+      ],
+      "wave": "T020-T021"
+    },
+    "T023": {
+      "status": "DONE",
+      "did": "Ran the full local CI gate and the flow lint to exit 0 and wrote their commands, counts and exit codes into the verification report",
+      "files": [
+        "specs/020-map-storage-options-contract/mtm-verification.md"
+      ]
+    },
+    "T022": {
+      "status": "DONE",
+      "did": "Dispatched the four independent gates; recorded their real receipts and dispositions in mtm-verification.md section 8 (verify-tasks PASS 22/22, verify.run PASS 13/13 FRs, review.run PASS approve-with-notes, tdd.verify PASS independent audit with installed command BLOCKED); applied review and TDD follow-ups: AGENTS.md row and command, per-test application-folder cleanup, precedence wording in four doc sites, nested-scope view-model assertion, cancelled-token and unsafe-site-name edge tests; final full eng/verify-ci.ps1 exit 0 in 85.1s with 50 new WinUI tests",
+      "files": [
+        "specs/020-map-storage-options-contract/mtm-verification.md",
+        "specs/020-map-storage-options-contract/mtm-mcp.json",
+        "specs/020-map-storage-options-contract/verify-tasks-report.md",
+        "AGENTS.md",
+        "README.md",
+        "docs/factory-wayfinding/README.md",
+        "MTM_WinUI3_Library.Factory_Wayfinding/Infrastructure/FactoryWayfindingOptions.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding/Infrastructure/ServiceCollectionExtensions.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/Service_FactoryWayfindingMapProviderTests.cs",
+        "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/ServiceCollectionExtensionsTests.cs"
+      ]
+    }
+  },
+  "last_action": "Closed T001-T021 and T023; T022 (the four local review gates) stays open for the orchestrator's independent agents, and the implement step was not advanced.",
+  "requirements_check": {
+    "ran": "worker",
+    "found": 0
+  },
+  "least_sure": "That the transient lifetimes of FactoryWayfindingPage and FactoryMapControl are proven as strongly as the spec wants: they are asserted from service descriptors only, because constructing either calls InitializeComponent, so no test ever instantiates the two XAML types.",
+  "risk": {
+    "tier": "normal",
+    "computed": "normal",
+    "reasons": [
+      "14 files changed"
+    ]
+  }
+}

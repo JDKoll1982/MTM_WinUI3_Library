@@ -1,0 +1,22 @@
+{
+  "id": "W12",
+  "status": "verified",
+  "feature_dir": "specs/020-map-storage-options-contract",
+  "results": {
+    "W12.01": "Chose documented precedence (validated map over map file path over a complete SiteRoot/Site pair): the provider's ResolvePlanDirectory fall-through was deleted and ResolveValidatedMapPlanDirectory now serves the validated-map branch, so a complete site pair no longer becomes the plan folder for a validated map, and AddFactoryWayfinding rejects a lone SiteRoot or Site naming the missing half. File, site and validated-snapshot paths exercised; 15 precedence and plan-folder tests plus 10 partial-pair tests pass in MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests.",
+    "W12.02": "Namespace MTM_WinUI3_Library.Factory_Wayfinding.Infrastructure, type ServiceCollectionExtensions, both AddFactoryWayfinding overloads and the eight existing option names are unchanged and pinned by reflection; no new public option, enum or strict mode; FactoryWayfindingOptions and IService_FactoryWayfindingMapProvider are the same instances from the root provider and a nested CreateScope, the view model is fresh per resolution and the page and control keep transient descriptors. 7 compatibility and scope tests pass.",
+    "W12.03": "Zero, one, multiple and incomplete sources asserted against the data-model matrix: the zero-source message is verbatim for unset and for blank settings, a lone SiteRoot or Site throws ArgumentException, SearchLimit, SearchDebounce and MaximumGpsAccuracyMetres still throw ArgumentOutOfRangeException, and FactoryMap, IAssetSearchService and IRouteService resolve only when ValidatedMap is set. 15 registration tests pass."
+  },
+  "views": {},
+  "evidence_files": [
+    "specs/020-map-storage-options-contract/mtm-verification.md",
+    "specs/020-map-storage-options-contract/mtm-mcp.json",
+    "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/Service_FactoryWayfindingMapProviderTests.cs",
+    "MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/ServiceCollectionExtensionsTests.cs",
+    "MTM_WinUI3_Library.Factory_Wayfinding/Infrastructure/ServiceCollectionExtensions.cs",
+    "MTM_WinUI3_Library.Factory_Wayfinding/Services/IService_FactoryWayfindingMapProvider.cs"
+  ],
+  "verification": "Windows_NT x64, .NET 10 SDK, Windows App SDK 2.7.0. Red before the fixes: dotnet test MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests.csproj -c Release -p:Platform=x64 -> 1 failed of 1 for the validated-map plan folder (exit 1) and 1 failed of 1 for the lone SiteRoot beside a map file (exit 1). Green after: that command -> 50 passed, 0 failed, 0 skipped, exit 0 (48 at the implement run; the two added after the review gates are the cancelled-token and path-separator-site edge tests); dotnet test MTM_WinUI3_Library.Factory_Wayfinding.Tests/MTM_WinUI3_Library.Factory_Wayfinding.Tests.csproj -c Release -p:Platform=x64 -> 89 passed, 0 failed, exit 0; dotnet build MTM_WinUI3_Library.Workflow_Screenshots.slnx -c Release -p:Platform=x64 -> Build succeeded, 0 Warning(s), 0 Error(s), exit 0; dotnet format MTM_WinUI3_Library.Workflow_Screenshots.slnx --verify-no-changes -> exit 0; pwsh -NoProfile -File eng/verify-ci.ps1 -> Local CI passed in 93.5s, exit 0; python -B MTM_DeepSeek/tools/flow.py lint -> 51 cards, 180 checks, exit 0. Gate proof: breaking one assertion made eng/verify-libraries.ps1 -Library Wayfinding exit 1 (dotnet exited 1, 1 failed of 48), and removing the new project from the solution made eng/check-layout.py fail with Solution missing MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests (exit 1); both restored and the gate re-ran green.",
+  "reason": "",
+  "passed_at": "2027-01-02T11:13:36.678942+00:00"
+}

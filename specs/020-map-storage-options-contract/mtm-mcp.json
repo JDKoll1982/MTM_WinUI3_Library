@@ -1,0 +1,31 @@
+{
+  "card": "W12",
+  "servers": {
+    "serena": {
+      "status": "used",
+      "tool": "serena-serena_repl (s.lsp.find_symbol, s.lsp.find_referencing_symbols)",
+      "target": "MTM_WinUI3_Library.Factory_Wayfinding.Infrastructure/ServiceCollectionExtensions/AddFactoryWayfinding[0] and [1] in Infrastructure/ServiceCollectionExtensions.cs after the file move",
+      "result": "find_symbol resolved both overloads at lines 19-23 and 36-105 of the moved file under Infrastructure/, and find_referencing_symbols on the FactoryMap overload returned only MTM_WinUI3_Library.Factory_Wayfinding.WinUI.Tests/ServiceCollectionExtensionsTests.cs line 216, so no production caller broke when ServiceCollectionExtensions.cs moved out of the project root."
+    },
+    "microsoft-learn": {
+      "status": "used",
+      "tool": "microsoft-learn-microsoft_docs_fetch",
+      "target": "https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection (.NET dependency injection: service lifetimes and scope scenarios)",
+      "result": "The article confirms singleton registrations are shared for the container lifetime so a nested CreateScope resolves the same singleton instances while transient descriptors are created per resolution; this is the semantics the W12.02 nested-scope and ServiceDescriptor assertions pin."
+    },
+    "context7": {
+      "status": "out-of-scope",
+      "reason": "This card touches no third-party API: Mapsui.WinUI 5.2.0, SkiaSharp 3.119.4, CommunityToolkit.Mvvm 8.4.2 and Microsoft.Extensions.DependencyInjection.Abstractions 10.0.9 are unchanged, and the one test-only package Microsoft.Extensions.DependencyInjection 10.0.9 is already pinned in MTM_WinUI3_Library.Workflow_Screenshots.TestHost."
+    },
+    "winapp": {
+      "status": "out-of-scope",
+      "reason": "W12 changes no screen, control or interaction: the registration guard, the options XML documentation and the map provider plan folder are asserted through xUnit tests and the page and control are never constructed, so no TestHost UI Automation session applies."
+    },
+    "sonarqube": {
+      "status": "unavailable",
+      "reason": "The connected SonarQube MCP server lists only MTM_Waitlist, MTM_WIP_Application and MTM_Receiving_Application, so no SonarQube project covers MTM_WinUI3_Library and the touched files have no server-side analysis to read.",
+      "fallback": "Ran the build-time .NET analyzers through dotnet build Release x64 (0 Warning(s), 0 Error(s)), the local xUnit suites (89 existing and 50 new passing at closeout; 48 when the implement step ran, two edge tests added after the review gates), dotnet format --verify-no-changes (exit 0) and a ripgrep scan for TODO, FIXME, HACK and XXX over every touched path (no matches).",
+      "result": "No SonarQube rule findings were available for the touched files, so this check rests on the local analyzer, test and format results; no clean server scan is claimed."
+    }
+  }
+}
